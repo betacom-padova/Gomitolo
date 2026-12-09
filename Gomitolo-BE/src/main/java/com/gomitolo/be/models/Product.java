@@ -14,7 +14,7 @@ import lombok.ToString;
 
 @Getter
 @Setter
-@Entity
+@Entity 
 @ToString
 @Table(name = "product")
 public class Product {
