@@ -22,7 +22,7 @@ import lombok.ToString;
 @Setter
 @Entity
 @ToString
-@Table(name = "order")
+@Table(name = "orders")
 public class Orders {
 
 	@Id
