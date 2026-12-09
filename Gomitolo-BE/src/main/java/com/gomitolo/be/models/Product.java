@@ -34,6 +34,9 @@ public class Product {
             scale = 2
     )
     private BigDecimal price;
+    
+    @Column(name = "image_url", length = 255)
+    private String imageUrl;
 
     @ManyToOne
     @JoinColumn(

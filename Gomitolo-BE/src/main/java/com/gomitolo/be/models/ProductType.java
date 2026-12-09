@@ -9,14 +9,14 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-
+ 
 @Getter
 @Setter
 @Entity
 @ToString
 @Table(name = "product_type")
 public class ProductType {
-
+ 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
