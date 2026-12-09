@@ -1,5 +1,5 @@
 package com.gomitolo.be.models;
-
+ 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
