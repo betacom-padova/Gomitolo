@@ -15,7 +15,7 @@ import lombok.ToString;
 @Setter
 @Entity
 @ToString
-@Table(name="cart")
+@Table(name = "cart")
 public class Cart {
 
 	@Id
@@ -23,7 +23,7 @@ public class Cart {
 	private Integer id;
 
 	@ManyToOne
-	@JoinColumn(name = "id_user")
+	@JoinColumn(name = "id_user", unique = true)
 	private User user;
 
 }

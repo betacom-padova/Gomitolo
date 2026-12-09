@@ -1,6 +1,5 @@
 package com.gomitolo.be.models;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -12,7 +11,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.ToString;
 
 @Entity
 @Table(name="cart_item",
@@ -31,7 +29,7 @@ public class CartItem {
 	private Integer id;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@Column(name="id_cart", nullable=false)
+	@JoinColumn(name="id_cart", nullable=false)
 	private Cart cart;
 
 	@ManyToOne(fetch=FetchType.LAZY)
@@ -39,7 +37,5 @@ public class CartItem {
 	private Product product;
 
 	private Integer quantity;
-	
-	
 	
 }

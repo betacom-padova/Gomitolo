@@ -1,8 +1,10 @@
 package com.gomitolo.be.models;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import com.gomitolo.be.enums.OrderStatus;
+import com.gomitolo.be.enums.PaymentMethod;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -30,35 +32,20 @@ public class Order {
 	@ManyToOne
 	@JoinColumn(name = "id_user")
 	private User user;
-	
-	@Column(
-			name = "created_at",
-			nullable = false
-			)
-	private LocalDate date;
-	
-	@Column(
-			name = "status",
-			nullable = false
-			)
+
+	@Column(name = "created_at", nullable = false)
+	private LocalDateTime createdAt;
+
+	@Column(name = "status", nullable = false)
 	private OrderStatus status;
-	
-	@Column(
-			name = "total",
-			nullable = false
-			)
-	private double total;
-	
-	@Column(
-			name = "payment_method",
-			nullable = false
-			)
-	private String paymentMethod;
-	
-	@Column(
-			name = "shipping_address",
-			nullable = false
-			)
+
+	@Column(name = "total", nullable = false, precision = 8, scale = 2)
+	private BigDecimal total;
+
+	@Column(name = "payment_method", nullable = false)
+	private PaymentMethod paymentMethod;
+
+	@Column(name = "shipping_address", nullable = false)
 	private String shippingAddress;
-	
+
 }
