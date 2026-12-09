@@ -23,7 +23,7 @@ import lombok.ToString;
 @Entity
 @ToString
 @Table(name = "order")
-public class Order {
+public class Orders {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
