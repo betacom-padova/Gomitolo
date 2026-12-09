@@ -33,5 +33,4 @@ build/
 .vscode/
 
 # SQL files
-define.sql
-drop.sql
+*.sql
