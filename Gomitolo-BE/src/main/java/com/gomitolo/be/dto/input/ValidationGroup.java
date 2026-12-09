@@ -1,5 +1,9 @@
 package com.gomitolo.be.dto.input;
 
-public class ValidationGroup {
+public interface ValidationGroup {
+	
+	interface Create {}
+	
+	interface Update {}
 
 }
