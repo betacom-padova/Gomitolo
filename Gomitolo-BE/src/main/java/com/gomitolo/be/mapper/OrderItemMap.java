@@ -8,19 +8,19 @@ import com.gomitolo.be.models.OrderItem;
 public class OrderItemMap {
 	
 	
-	public static List<OrderItemDTO> buildCartItemDTO(List<OrderItem> lC){
-		return lC.stream()
-				.map(c -> buildCartItemDTO(c)).toList();
+	public static List<OrderItemDTO> buildOrderItemDTO(List<OrderItem> lO){
+		return lO.stream()
+				.map(o -> buildOrderItemDTO(o)).toList();
 	}
 	
-	public static OrderItemDTO buildCartItemDTO(OrderItem c) {
+	public static OrderItemDTO buildOrderItemDTO(OrderItem o) {
 		return OrderItemDTO.builder()
-				.id(c.getId())
-				.orderID(c.getOrder().getId())
-				.productID(c.getProduct().getId())
-				.quantity(c.getQuantity())
-				.unitPrice(c.getUnitPrice())
-				.productName(c.getProductName())
+				.id(o.getId())
+				.orderID(o.getOrder().getId())
+				.productID(o.getProduct().getId())
+				.quantity(o.getQuantity())
+				.unitPrice(o.getUnitPrice())
+				.productName(o.getProductName())
 				.build();
 	}
 	
