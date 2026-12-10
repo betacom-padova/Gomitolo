@@ -9,7 +9,6 @@ import com.gomitolo.be.models.CartItem;
 public interface ICartItemRepository extends JpaRepository<CartItem, Integer>{
 
 	Boolean existsByCart_IdAndProduct_Id(Integer cartID, Integer prodID);
-	List<CartItem> findByProduct_Name(String name);
 	List<CartItem> findByCart_Id(Integer id);
 	
 }

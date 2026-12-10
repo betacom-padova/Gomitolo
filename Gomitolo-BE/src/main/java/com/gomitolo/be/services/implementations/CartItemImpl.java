@@ -64,17 +64,17 @@ public class CartItemImpl implements ICartItemServices{
 				.orElseThrow(() -> new GomitoloException("item-no-id"));
 		ciR.delete(ci);
 	}
-
+	
 	@Override
-	public List<CartItemDTO> listByName(String name) throws Exception {
-		List<CartItem> lCI = ciR.findByProduct_Name(name);
-		return CartItemMap.buildCartItemDTO(lCI);
-	}
-
-	@Override
-	public List<CartItemDTO> list(Integer id) throws Exception {
-		// TODO Auto-generated method stub
+	public List<CartItemDTO> list() throws Exception {
+		List<CartItem> lCI = ciR.findAll();
 		return null;
+	}
+	
+	@Override
+	public List<CartItemDTO> listByCar(Integer id) throws Exception {
+		List<CartItem> lCI = ciR.findByCart_Id(id);
+		return CartItemMap.buildCartItemDTO(lCI);
 	}
 
 }

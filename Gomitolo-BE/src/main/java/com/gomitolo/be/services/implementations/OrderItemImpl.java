@@ -40,7 +40,7 @@ public class OrderItemImpl implements IOrderItemServices{
 		Product prod = pR.findById(prodID)
 				.orElseThrow(()-> new GomitoloException("product-no-id"));
 		
-		if(oiR.existCartProduct(orderID, prodID)) {
+		if(oiR.existsByOrders_IdAndProduct_Id(orderID, prodID)) {
 			throw new GomitoloException("item-already-exists");
 		}
 		ci.setOrder(order);
