@@ -7,16 +7,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.gomitolo.be.repositories.IUserRepository;
-import com.gomitolo.be.services.interfaces.ICartServices;
-import com.gomitolo.be.services.interfaces.IUserServices;
-import com.gomitolo.be.dto.input.CartReq;
 import com.gomitolo.be.dto.input.UserReq;
 import com.gomitolo.be.dto.output.UserDTO;
 import com.gomitolo.be.enums.UserRole;
 import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.UserMap;
 import com.gomitolo.be.models.User;
+import com.gomitolo.be.repositories.IUserRepository;
+import com.gomitolo.be.services.interfaces.ICartServices;
+import com.gomitolo.be.services.interfaces.IUserServices;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -57,11 +56,8 @@ public class UserImpl implements IUserServices {
 	    user.setRole(UserRole.CUSTOMER);
 
 	    usrR.save(user);
-	    
-	    // Automatically creates a cart for the new user
-        CartReq cartReq = new CartReq();
 
-        cartS.create(cartReq, user.getIdUser());
+        cartS.create(user.getIdUser());
         
 	}
 	

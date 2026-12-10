@@ -2,7 +2,6 @@ package com.gomitolo.be.services.implementations;
 
 import org.springframework.stereotype.Service;
 
-import com.gomitolo.be.dto.input.CartReq;
 import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.models.Cart;
 import com.gomitolo.be.models.User;
@@ -24,10 +23,7 @@ public class CartImpl implements ICartServices {
 
 	@Override
 	@Transactional
-	public void create(CartReq req, Integer userID) throws Exception {
-		log.debug("create {}", req);
-		if (cartR.existsById(req.getId()))
-			throw new GomitoloException("cart-id-exists");
+	public void create(Integer userID) throws Exception {
 
 		User u = userR.findById(userID)
 				.orElseThrow(() -> new GomitoloException("usr-no-id"));
