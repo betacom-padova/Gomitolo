@@ -13,5 +13,6 @@ public interface IUserServices {
 	
 	List<UserDTO> list();
 	UserDTO getByUsername(String username) throws Exception;
+	UserDTO getById(Integer idUser) throws Exception;
 
 }
