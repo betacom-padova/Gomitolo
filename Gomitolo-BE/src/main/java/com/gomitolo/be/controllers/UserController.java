@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.gomitolo.be.dto.input.UserReq;
 import com.gomitolo.be.dto.input.ValidationGroup;
 import com.gomitolo.be.dto.output.ResponseDTO;
+import com.gomitolo.be.services.interfaces.IUserServices;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -76,11 +77,14 @@ public class UserController {
 	// DELETE USER
 	// ==============================
 	
-	@DeleteMapping("/delete/{username}")
+	@DeleteMapping("/delete/{idUser}")
 	public ResponseEntity<ResponseDTO> delete(
-	        @PathVariable String userName) throws Exception {
+	        @PathVariable Integer idUser) throws Exception {
 
-		usrS.delete(userName);
+	    UserReq req = new UserReq();
+	    req.setIdUser(idUser);
+
+	    usrS.delete(req);
 
 	    return ResponseEntity.ok(
 	            ResponseDTO.builder()
