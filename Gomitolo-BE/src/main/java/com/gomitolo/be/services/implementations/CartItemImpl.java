@@ -65,14 +65,17 @@ public class CartItemImpl implements ICartItemServices{
 		ciR.delete(ci);
 	}
 	
+	// list per tutti i prodotti in tutti i carrelli
+	// utile per statistiche o consigli di acquisti
 	@Override
 	public List<CartItemDTO> list() throws Exception {
 		List<CartItem> lCI = ciR.findAll();
 		return CartItemMap.buildCartItemDTO(lCI);
 	}
 	
+	// list dei prodotti di un singolo carrello
 	@Override
-	public List<CartItemDTO> listByCar(Integer id) throws Exception {
+	public List<CartItemDTO> listByCart(Integer id) throws Exception {
 		List<CartItem> lCI = ciR.findByCart_Id(id);
 		return CartItemMap.buildCartItemDTO(lCI);
 	}

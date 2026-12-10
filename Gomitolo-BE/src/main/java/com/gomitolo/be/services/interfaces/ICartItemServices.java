@@ -12,6 +12,6 @@ public interface ICartItemServices {
 	void delete(Integer id) throws Exception;
 	
 	List<CartItemDTO> list() throws Exception;
-	List<CartItemDTO> listByCar(Integer id) throws Exception;
+	List<CartItemDTO> listByCart(Integer id) throws Exception;
 	
 }

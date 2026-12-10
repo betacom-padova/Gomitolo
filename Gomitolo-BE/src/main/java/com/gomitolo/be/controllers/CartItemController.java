@@ -69,7 +69,7 @@ public class CartItemController {
 	@GetMapping("listByUser")
 	public ResponseEntity<Object> listByCar(@RequestParam Integer userID) 
 				throws Exception {
-		return ResponseEntity.ok(ciS.listByCar(userID));
+		return ResponseEntity.ok(ciS.listByCart(userID));
 	}
 
 }
