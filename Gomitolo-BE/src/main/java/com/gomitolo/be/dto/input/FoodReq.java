@@ -3,35 +3,25 @@ package com.gomitolo.be.dto.input;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @ToString
-public class FoodReq {
-
-	@NotNull(groups = ValidationGroup.Update.class, message = "food-no-id")
-	private Integer id;
-
-	@NotNull(groups = ValidationGroup.Create.class, message = "food-no-name")
-	@NotBlank(groups = ValidationGroup.Create.class, message = "food-no-name")
-	private String name;
-
-	@NotNull(groups = ValidationGroup.Create.class, message = "food-no-description")
-	@NotBlank(groups = ValidationGroup.Create.class, message = "food-no-description")
-	private String description;
-
-	@NotNull(groups = ValidationGroup.Create.class, message = "food-no-price")
-	private BigDecimal price;
-
-	private String imageUrl;
-
-	@NotNull(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "food-no-ptype")
-	private Integer productTypeID;
+@SuperBuilder
+@JsonPropertyOrder({"id", "name", "description", "price", "imageUrl", "productTypeId",
+		"foodType", "expirationDate", "weight", "brand", "ageCategory"})
+public class FoodReq extends ProductReq {
 
 	@NotNull(groups = ValidationGroup.Create.class, message = "food-no-foodType")
 	private String foodType;
