@@ -3,7 +3,7 @@ name: Maven Tests and Coverage
 
 on:
   push:
-    branches: [ main, feature/Mapper ]
+    branches: [ main, develop ]
   pull_request:
   workflow_dispatch:
 
