@@ -68,7 +68,7 @@ public class CartItemImpl implements ICartItemServices{
 	@Override
 	public List<CartItemDTO> list() throws Exception {
 		List<CartItem> lCI = ciR.findAll();
-		return null;
+		return CartItemMap.buildCartItemDTO(lCI);
 	}
 	
 	@Override
