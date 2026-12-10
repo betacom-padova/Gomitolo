@@ -1,0 +1,17 @@
+package com.gomitolo.be.services.interfaces;
+
+import java.util.List;
+
+import com.gomitolo.be.dto.input.UserReq;
+import com.gomitolo.be.dto.output.UserDTO;
+
+public interface IUserServices {
+	
+	void create(UserReq req) throws Exception; 
+	void update(UserReq req) throws Exception;
+	void delete(UserReq req) throws Exception;
+	
+	List<UserDTO> list();
+	UserDTO getByUsername(String username) throws Exception;
+
+}
