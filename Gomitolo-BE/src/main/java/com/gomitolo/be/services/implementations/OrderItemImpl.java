@@ -40,7 +40,7 @@ public class OrderItemImpl implements IOrderItemServices{
 		Product prod = pR.findById(prodID)
 				.orElseThrow(()-> new GomitoloException("product-no-id"));
 		
-		if(oiR.existsByOrders_IdAndProduct_Id(orderID, prodID)) {
+		if(oiR.existsByOrder_IdAndProduct_Id(orderID, prodID)) {
 			throw new GomitoloException("item-already-exists");
 		}
 		ci.setOrder(order);
@@ -56,7 +56,7 @@ public class OrderItemImpl implements IOrderItemServices{
 		log.debug("update {}", req);
 		OrderItem ci = oiR.findById(req.getId())
 				.orElseThrow(()->new GomitoloException("item-no-id"));
-		if(req.getQuantity() <= 0) new GomitoloException("item-invalid-quantity");
+		if(req.getQuantity() <= 0) throw new GomitoloException("item-invalid-quantity");
 		ci.setQuantity(req.getQuantity());
 		oiR.save(ci);
 	}
@@ -77,15 +77,10 @@ public class OrderItemImpl implements IOrderItemServices{
 	
 	@Override
 	public List<OrderItemDTO> listByUser(Integer id) throws Exception {
-		List<OrderItem> lCI = oiR.listByUser(id);
+		List<OrderItem> lCI = oiR.findByOrder_User_IdUser(id);
 		return OrderItemMap.buildOrderItemDTO(lCI);
 	}
 	
 
-	@Override
-	public List<OrderItemDTO> listByName(String name) throws Exception {
-		List<OrderItem> lCI = oiR.listByName(name);
-		return OrderItemMap.buildOrderItemDTO(lCI);
-	}
 
 }

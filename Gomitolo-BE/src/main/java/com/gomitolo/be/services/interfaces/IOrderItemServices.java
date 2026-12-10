@@ -11,7 +11,6 @@ public interface IOrderItemServices {
 	void update(OrderItemReq req) throws Exception;
 	void delete(Integer id) throws Exception;
 	
-	List<OrderItemDTO> listByName(String name) throws Exception;
 	List<OrderItemDTO> listByUser(Integer id) throws Exception;
 	List<OrderItemDTO> list() throws Exception;
 }
