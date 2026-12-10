@@ -1,0 +1,92 @@
+package com.gomitolo.be.controllers;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.gomitolo.be.dto.input.UserReq;
+import com.gomitolo.be.dto.input.ValidationGroup;
+import com.gomitolo.be.dto.output.ResponseDTO;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/rest/user")
+public class UserController {
+	
+	private final IUserServices usrS;
+	
+	// ==============================
+	// CREATE USER
+	// ==============================
+	
+	@PostMapping("/create")
+	public ResponseEntity<ResponseDTO> create (
+			@Validated(ValidationGroup.Create.class)
+			@RequestBody UserReq req) throws Exception {
+		
+		usrS.create(req);
+		
+		 return ResponseEntity.status(HttpStatus.CREATED)
+		            .body(ResponseDTO.builder()
+		                    .msg("create successful")
+		                    .build());
+	}
+	
+	// ==============================
+	// USER LIST
+	// ==============================
+	
+	@GetMapping("/list")
+	public ResponseEntity<Object> list()
+						throws Exception{
+			return ResponseEntity.ok(usrS.list());
+	}
+	
+	// ==============================
+	// UPDATE USER
+	// ==============================
+	
+	@PatchMapping("/update")
+	public ResponseEntity<ResponseDTO> update(
+	        @Validated(ValidationGroup.Update.class)
+	        @RequestBody UserReq req) throws Exception {
+
+		usrS.update(req);
+
+	    return ResponseEntity.ok(
+	            ResponseDTO.builder()
+	                    .msg("update successful")
+	                    .build()
+	    );
+	}
+	
+	// ==============================
+	// DELETE USER
+	// ==============================
+	
+	@DeleteMapping("/delete/{username}")
+	public ResponseEntity<ResponseDTO> delete(
+	        @PathVariable String userName) throws Exception {
+
+		usrS.delete(userName);
+
+	    return ResponseEntity.ok(
+	            ResponseDTO.builder()
+	                    .msg("delete successful")
+	                    .build()
+	    );
+	}
+
+}
