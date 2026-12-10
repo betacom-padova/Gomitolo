@@ -1,8 +1,11 @@
 package com.gomitolo.be.services.implementations;
 
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 
 import com.gomitolo.be.dto.input.CartReq;
+import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.models.Cart;
 import com.gomitolo.be.models.User;
 import com.gomitolo.be.repositories.ICartRepository;
@@ -20,15 +23,16 @@ public class CartImpl implements ICartServices {
 
 	private final ICartRepository cartR;
 	private final IUserRepository userR;
+	private final ICartServices cartS;
 
 	@Override
 	@Transactional
-	public void create(CartReq req) throws Exception {
+	public void create(CartReq req, Integer userID) throws Exception {
 		log.debug("create {}", req);
 		if (cartR.existsById(req.getId()))
 			throw new GomitoloException("cart-id-exists");
 
-		User u = userR.findById(req.getUserID())
+		User u = userR.findById(userID)
 				.orElseThrow(() -> new GomitoloException("usr-no-id"));
 
 		Cart c = new Cart();
@@ -39,12 +43,17 @@ public class CartImpl implements ICartServices {
 
 	@Override
 	@Transactional
-	public void delete(CartReq req) throws Exception {
-		log.debug("delete {}", req);
-		Cart c = cartR.findById(req.getId())
+	public void delete(Integer id) throws Exception {
+		log.debug("delete cart {}", id);
+		Cart c = cartS.findByUserId(id)
 				.orElseThrow(() -> new GomitoloException("cart-ntfnd"));
 
 		cartR.delete(c);
+	}
+
+	@Override
+	public Optional<Cart> findByUserId(Integer userId) throws Exception {
+		return cartR.findByUserId(userId);
 	}
 
 }
