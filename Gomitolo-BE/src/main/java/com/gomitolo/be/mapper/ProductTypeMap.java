@@ -17,6 +17,8 @@ public class ProductTypeMap {
     }
 
     public static List<ProductTypeDTO> buildProductTypeDTO(List<ProductType> l) {
-        return l.stream().map(ProductTypeMap::buildProductTypeDTO).toList();
+        return l.stream()
+                .map(t -> ProductTypeMap.buildProductTypeDTO(t))
+                .toList();
     }
 }
