@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gomitolo.be.dto.input.ProductTypeReq;
 import com.gomitolo.be.dto.output.ProductTypeDTO;
+import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.ProductTypeMap;
 import com.gomitolo.be.models.ProductType;
 import com.gomitolo.be.repositories.IProductRepository;
@@ -26,8 +27,13 @@ public class ProductTypeImpl implements IProductTypeServices {
 
     @Transactional
     @Override
-    public void create(ProductTypeReq req) throws Exception {
+    public void create(ProductTypeReq req) throws GomitoloException {
         log.debug("Create ProductType: {}", req);
+
+        if (req.getDescription() != null
+                && productTypeR.findByDescriptionIgnoreCase(req.getDescription()).isPresent()) {
+            throw new GomitoloException("prod-type-exists");
+        }
 
         ProductType pt = new ProductType();
         pt.setDescription(req.getDescription());
@@ -37,11 +43,11 @@ public class ProductTypeImpl implements IProductTypeServices {
 
     @Transactional
     @Override
-    public void update(Integer id, ProductTypeReq req) throws Exception {
+    public void update(Integer id, ProductTypeReq req) throws GomitoloException {
         log.debug("Update ProductType id: {} - req: {}", id, req);
 
         ProductType pt = productTypeR.findById(id)
-                .orElseThrow(() -> new Exception("product-type-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("prod-type-ntfnd"));
 
         if (req.getDescription() != null)
             pt.setDescription(req.getDescription());
@@ -51,30 +57,30 @@ public class ProductTypeImpl implements IProductTypeServices {
 
     @Transactional
     @Override
-    public void delete(Integer id) throws Exception {
+    public void delete(Integer id) throws GomitoloException {
         log.debug("Delete ProductType id: {}", id);
 
         ProductType pt = productTypeR.findById(id)
-                .orElseThrow(() -> new Exception("product-type-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("prod-type-ntfnd"));
 
-        if (productR.existsByProductType_Id(id)) {
-            throw new Exception("product-type-in-use");
+        if (!productR.findByProductTypeId(id).isEmpty()) {
+            throw new GomitoloException("prod-type-in-use");
         }
 
         productTypeR.delete(pt);
     }
 
     @Override
-    public ProductTypeDTO getById(Integer id) throws Exception {
+    public ProductTypeDTO getById(Integer id) throws GomitoloException {
         log.debug("Get ProductType by id: {}", id);
 
         ProductType pt = productTypeR.findById(id)
-                .orElseThrow(() -> new Exception("product-type-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("prod-type-ntfnd"));
         return ProductTypeMap.buildProductTypeDTO(pt);
     }
 
     @Override
-    public List<ProductTypeDTO> list() throws Exception {
+    public List<ProductTypeDTO> list() throws GomitoloException {
         log.debug("List ProductTypes");
 
         List<ProductType> lPt = productTypeR.findAll();

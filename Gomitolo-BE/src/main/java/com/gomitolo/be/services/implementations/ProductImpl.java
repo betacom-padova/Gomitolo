@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gomitolo.be.dto.input.ProductReq;
 import com.gomitolo.be.dto.output.ProductDTO;
+import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.ProductMap;
 import com.gomitolo.be.models.Product;
 import com.gomitolo.be.models.ProductType;
@@ -27,11 +28,11 @@ public class ProductImpl implements IProductServices {
 
     @Transactional
     @Override
-    public void create(ProductReq req) throws Exception {
+    public void create(ProductReq req) throws GomitoloException {
         log.debug("Create Product: {}", req);
 
-        ProductType pt = productTypeR.findById(req.getIdProductType())
-                .orElseThrow(() -> new Exception("product-type-ntfnd"));
+        ProductType pt = productTypeR.findById(req.getProductTypeId())
+                .orElseThrow(() -> new GomitoloException("prod-type-ntfnd"));
 
         Product p = new Product();
         p.setName(req.getName());
@@ -45,11 +46,11 @@ public class ProductImpl implements IProductServices {
 
     @Transactional
     @Override
-    public void update(Integer id, ProductReq req) throws Exception {
+    public void update(Integer id, ProductReq req) throws GomitoloException {
         log.debug("Update Product id: {} - req: {}", id, req);
 
         Product p = productR.findById(id)
-                .orElseThrow(() -> new Exception("product-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("prod-ntfnd"));
 
         if (req.getName() != null)
             p.setName(req.getName());
@@ -59,9 +60,9 @@ public class ProductImpl implements IProductServices {
             p.setPrice(req.getPrice());
         if (req.getImageUrl() != null)
             p.setImageUrl(req.getImageUrl());
-        if (req.getIdProductType() != null) {
-            ProductType pt = productTypeR.findById(req.getIdProductType())
-                    .orElseThrow(() -> new Exception("product-type-ntfnd"));
+        if (req.getProductTypeId() != null) {
+            ProductType pt = productTypeR.findById(req.getProductTypeId())
+                    .orElseThrow(() -> new GomitoloException("prod-type-ntfnd"));
             p.setProductType(pt);
         }
 
@@ -69,19 +70,43 @@ public class ProductImpl implements IProductServices {
     }
 
     @Override
-    public ProductDTO getById(Integer id) throws Exception {
+    public ProductDTO getById(Integer id) throws GomitoloException {
         log.debug("Get Product by id: {}", id);
 
         Product p = productR.findById(id)
-                .orElseThrow(() -> new Exception("product-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("prod-ntfnd"));
         return ProductMap.buildProductDTO(p);
     }
 
     @Override
-    public List<ProductDTO> list() throws Exception {
+    public List<ProductDTO> list() throws GomitoloException {
         log.debug("List Products");
 
         List<Product> lP = productR.findAll();
+        return ProductMap.buildProductDTO(lP);
+    }
+
+    @Override
+    public List<ProductDTO> listBy(
+            Integer id,
+            String name,
+            Integer productTypeId) throws GomitoloException {
+        log.debug("List Products by filters - id: {}, name: {}, productTypeId: {}", id, name, productTypeId);
+
+        List<Product> lP;
+
+        if (id != null) {
+            Product p = productR.findById(id)
+                    .orElseThrow(() -> new GomitoloException("prod-ntfnd"));
+            lP = List.of(p);
+        } else if (productTypeId != null) {
+            lP = productR.findByProductTypeId(productTypeId);
+        } else if (name != null && !name.isBlank()) {
+            lP = productR.findByNameContainingIgnoreCase(name);
+        } else {
+            lP = productR.findAll();
+        }
+
         return ProductMap.buildProductDTO(lP);
     }
 }

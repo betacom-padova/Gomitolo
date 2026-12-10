@@ -4,11 +4,12 @@ import java.util.List;
 
 import com.gomitolo.be.dto.input.ProductTypeReq;
 import com.gomitolo.be.dto.output.ProductTypeDTO;
+import com.gomitolo.be.exceptions.GomitoloException;
 
 public interface IProductTypeServices {
-    void create(ProductTypeReq req) throws Exception;
-    void update(Integer id, ProductTypeReq req) throws Exception;
-    void delete(Integer id) throws Exception;
-    ProductTypeDTO getById(Integer id) throws Exception;
-    List<ProductTypeDTO> list() throws Exception;
+    void create(ProductTypeReq req) throws GomitoloException;
+    void update(Integer id, ProductTypeReq req) throws GomitoloException;
+    void delete(Integer id) throws GomitoloException;
+    ProductTypeDTO getById(Integer id) throws GomitoloException;
+    List<ProductTypeDTO> list() throws GomitoloException;
 }
