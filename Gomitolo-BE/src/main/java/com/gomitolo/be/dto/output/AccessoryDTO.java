@@ -1,28 +1,23 @@
 package com.gomitolo.be.dto.output;
 
-import java.math.BigDecimal;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
-@Builder
+@AllArgsConstructor
 @ToString
-public class AccessoryDTO {
-
-	private Integer id;
-	private String name;
-	private String description;
-	private BigDecimal price;
-	private String imageUrl;
-	private String productType;
+@SuperBuilder
+@JsonPropertyOrder({"id", "name", "description", "price", "imageUrl", "productType",
+		"material", "accessoryType", "size", "color"})
+public class AccessoryDTO extends ProductDTO {
 
 	private String material;
 	private String accessoryType;
