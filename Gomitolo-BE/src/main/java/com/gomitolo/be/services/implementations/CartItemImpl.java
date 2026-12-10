@@ -39,7 +39,7 @@ public class CartItemImpl implements ICartItemServices{
 		Product prod = pR.findById(prodID)
 				.orElseThrow(()-> new GomitoloException("product-no-id"));
 		if(ciR.existCartProduct(cartID, prodID)) {
-			new GomitoloException("item-already-exists");
+			throw new GomitoloException("item-already-exists");
 		}
 		ci.setCart(car);
 		ci.setProduct(prod);

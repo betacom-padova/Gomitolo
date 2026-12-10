@@ -1,7 +1,5 @@
 package com.gomitolo.be.services.implementations;
 
-import java.util.Optional;
-
 import org.springframework.stereotype.Service;
 
 import com.gomitolo.be.dto.input.CartReq;
@@ -23,7 +21,6 @@ public class CartImpl implements ICartServices {
 
 	private final ICartRepository cartR;
 	private final IUserRepository userR;
-	private final ICartServices cartS;
 
 	@Override
 	@Transactional
@@ -45,15 +42,10 @@ public class CartImpl implements ICartServices {
 	@Transactional
 	public void delete(Integer id) throws Exception {
 		log.debug("delete cart {}", id);
-		Cart c = cartS.findByUserId(id)
+		Cart c = cartR.findByUser_IdUser(id)
 				.orElseThrow(() -> new GomitoloException("cart-ntfnd"));
 
 		cartR.delete(c);
 	}
-
-	@Override
-	public Optional<Cart> findByUserId(Integer userId) throws Exception {
-		return cartR.findByUserId(userId);
-	}
-
+	
 }
