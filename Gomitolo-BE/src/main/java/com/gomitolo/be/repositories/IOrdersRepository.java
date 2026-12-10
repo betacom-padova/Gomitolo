@@ -1,6 +1,6 @@
 package com.gomitolo.be.repositories;
 
-import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -8,6 +8,6 @@ import com.gomitolo.be.models.Orders;
 
 public interface IOrdersRepository extends JpaRepository<Orders, Integer> {
 
-	List<Orders> findByUser_IdUser(Integer userId);
+	Optional<Orders> findByUser_IdUser(Integer userId);
 
 }

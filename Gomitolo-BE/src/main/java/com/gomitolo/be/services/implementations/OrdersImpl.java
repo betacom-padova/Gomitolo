@@ -4,6 +4,7 @@ package com.gomitolo.be.services.implementations;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,6 +46,7 @@ public class OrdersImpl implements IOrdersServices {
 
 		log.debug("create order {}", req);
 
+		// 1. Recupero user
 		User user = userR.findById(req.getUserID()).orElseThrow(() -> new GomitoloException("usr-no-id"));
 
 		// 2. Recupero carrello
@@ -135,17 +137,12 @@ public class OrdersImpl implements IOrdersServices {
 
 	@Override
 	@Transactional
-	public void delete(OrdersReq req) throws Exception {
+	public void delete(Integer id) throws Exception {
+		log.debug("delete cart {}", id);
+		Orders o = ordersR.findByUser_IdUser(id)
+				.orElseThrow(() -> new GomitoloException("cart-ntfnd"));
 
-		log.debug("delete order {}", req.getId());
-
-		Orders order = ordersR.findById(req.getId()).orElseThrow(() -> new GomitoloException("order-no-id"));
-
-		List<OrderItem> items = orderItemR.findByOrder_Id(order.getId());
-
-		orderItemR.deleteAll(items);
-
-		ordersR.delete(order);
+		ordersR.delete(o);
 	}
 
 	@Override
@@ -157,8 +154,7 @@ public class OrdersImpl implements IOrdersServices {
 	}
 
 	@Override
-	public List<Orders> findByUserId(Integer userId) {
-
+	public Optional<Orders> findByUserId(Integer userId) {
 		return ordersR.findByUser_IdUser(userId);
 	}
 }
