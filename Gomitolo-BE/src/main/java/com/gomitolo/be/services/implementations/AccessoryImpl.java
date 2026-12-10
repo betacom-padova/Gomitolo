@@ -9,6 +9,7 @@ import com.gomitolo.be.dto.input.AccessoryReq;
 import com.gomitolo.be.dto.output.AccessoryDTO;
 import com.gomitolo.be.enums.AccessorySize;
 import com.gomitolo.be.enums.AccessoryType;
+import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.AccessoryMap;
 import com.gomitolo.be.models.Accessory;
 import com.gomitolo.be.models.ProductType;
@@ -39,7 +40,7 @@ public class AccessoryImpl implements IAccessoryServices {
         a.setImageUrl(req.getImageUrl());
 
         ProductType productType = productTypeR.findById(req.getProductTypeId())
-                .orElseThrow(() -> new RuntimeException("ptype-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("ptype-ntfnd"));
         a.setProductType(productType);
 
         a.setMaterial(req.getMaterial());
@@ -56,7 +57,7 @@ public class AccessoryImpl implements IAccessoryServices {
         log.debug("update {}", req);
 
         Accessory a = accessoryR.findById(req.getId())
-                .orElseThrow(() -> new RuntimeException("accessory-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("accessory-ntfnd"));
 
         if (req.getName() != null) a.setName(req.getName());
         if (req.getDescription() != null) a.setDescription(req.getDescription());
@@ -64,7 +65,7 @@ public class AccessoryImpl implements IAccessoryServices {
         if (req.getImageUrl() != null) a.setImageUrl(req.getImageUrl());
         if (req.getProductTypeId() != null) {
             ProductType productType = productTypeR.findById(req.getProductTypeId())
-                    .orElseThrow(() -> new RuntimeException("ptype-ntfnd"));
+                    .orElseThrow(() -> new GomitoloException("ptype-ntfnd"));
             a.setProductType(productType);
         }
         if (req.getMaterial() != null) a.setMaterial(req.getMaterial());
@@ -79,7 +80,7 @@ public class AccessoryImpl implements IAccessoryServices {
     public void delete(Integer id) throws Exception {
         log.debug("delete {}", id);
         Accessory a = accessoryR.findById(id)
-                .orElseThrow(() -> new RuntimeException("accessory-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("accessory-ntfnd"));
 
         accessoryR.delete(a);
     }

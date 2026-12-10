@@ -9,6 +9,7 @@ import com.gomitolo.be.dto.input.FoodReq;
 import com.gomitolo.be.dto.output.FoodDTO;
 import com.gomitolo.be.enums.AgeCategory;
 import com.gomitolo.be.enums.FoodType;
+import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.FoodMap;
 import com.gomitolo.be.models.Food;
 import com.gomitolo.be.models.ProductType;
@@ -39,7 +40,7 @@ public class FoodImpl implements IFoodServices {
         f.setImageUrl(req.getImageUrl());
 
         ProductType productType = productTypeR.findById(req.getProductTypeId())
-                .orElseThrow(() -> new RuntimeException("ptype-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("ptype-ntfnd"));
         f.setProductType(productType);
 
         f.setFoodType(FoodType.valueOf(req.getFoodType().toUpperCase()));
@@ -57,7 +58,7 @@ public class FoodImpl implements IFoodServices {
         log.debug("update {}", req);
 
         Food f = foodR.findById(req.getId())
-                .orElseThrow(() -> new RuntimeException("food-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("food-ntfnd"));
 
         if (req.getName() != null) f.setName(req.getName());
         if (req.getDescription() != null) f.setDescription(req.getDescription());
@@ -65,7 +66,7 @@ public class FoodImpl implements IFoodServices {
         if (req.getImageUrl() != null) f.setImageUrl(req.getImageUrl());
         if (req.getProductTypeId() != null) {
             ProductType productType = productTypeR.findById(req.getProductTypeId())
-                    .orElseThrow(() -> new RuntimeException("ptype-ntfnd"));
+                    .orElseThrow(() -> new GomitoloException("ptype-ntfnd"));
             f.setProductType(productType);
         }
         if (req.getFoodType() != null) f.setFoodType(FoodType.valueOf(req.getFoodType().toUpperCase()));
@@ -81,7 +82,7 @@ public class FoodImpl implements IFoodServices {
     public void delete(Integer id) throws Exception {
         log.debug("delete {}", id);
         Food f = foodR.findById(id)
-                .orElseThrow(() -> new RuntimeException("food-ntfnd"));
+                .orElseThrow(() -> new GomitoloException("food-ntfnd"));
 
         foodR.delete(f);
     }
