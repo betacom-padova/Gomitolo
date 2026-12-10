@@ -12,9 +12,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.gomitolo.be.dto.input.OrderItemReq;
+import com.gomitolo.be.dto.input.CartItemReq;
 import com.gomitolo.be.dto.input.ValidationGroup;
 import com.gomitolo.be.dto.output.ResponseDTO;
+import com.gomitolo.be.services.interfaces.ICartItemServices;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,12 +26,12 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/rest/cartItem")
 public class CartItemController {
 
-	private final ICartItemService ciS;
+	private final ICartItemServices ciS;
 	
 	@PostMapping("/create")
 	public ResponseEntity<ResponseDTO> create(
 			@Validated(ValidationGroup.Create.class)
-			@RequestBody OrderItemReq req) throws Exception{
+			@RequestBody CartItemReq req) throws Exception{
 
 		ciS.create(req);
 		return ResponseEntity.ok(ResponseDTO.builder()
@@ -42,7 +43,7 @@ public class CartItemController {
 	@PatchMapping("/update")
 	public ResponseEntity<ResponseDTO> update(
 			@Validated(ValidationGroup.Update.class)
-			@RequestBody OrderItemReq req) throws Exception{
+			@RequestBody CartItemReq req) throws Exception{
 			
 		ciS.update(req);			
 		return ResponseEntity.ok(ResponseDTO.builder()
@@ -66,14 +67,9 @@ public class CartItemController {
 	}
 	
 	@GetMapping("listByUser")
-	public ResponseEntity<Object> listByUser(@RequestParam Integer userID) 
+	public ResponseEntity<Object> listByCar(@RequestParam Integer userID) 
 				throws Exception {
-		return ResponseEntity.ok(ciS.listBySocio(userID));
+		return ResponseEntity.ok(ciS.listByCar(userID));
 	}
-	
-	@GetMapping("listByName")
-	public ResponseEntity<Object> listByName(@RequestParam String name) 
-				throws Exception {
-		return ResponseEntity.ok(ciS.listByName(name));
-	}
+
 }

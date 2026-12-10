@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.gomitolo.be.dto.input.OrderItemReq;
 import com.gomitolo.be.dto.input.ValidationGroup;
 import com.gomitolo.be.dto.output.ResponseDTO;
+import com.gomitolo.be.services.interfaces.IOrderItemServices;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/rest/orderItem")
 public class OrderItemController {
 
-	private final IOrderItemService oiS;
+	private final IOrderItemServices oiS;
 	
 	@PostMapping("/create")
 	public ResponseEntity<ResponseDTO> create(
@@ -68,12 +69,7 @@ public class OrderItemController {
 	@GetMapping("listByUser")
 	public ResponseEntity<Object> listByUser(@RequestParam Integer userID) 
 				throws Exception {
-		return ResponseEntity.ok(oiS.listBySocio(userID));
+		return ResponseEntity.ok(oiS.listByUser(userID));
 	}
 	
-	@GetMapping("listByName")
-	public ResponseEntity<Object> listByName(@RequestParam String name) 
-				throws Exception {
-		return ResponseEntity.ok(oiS.listByName(name));
-	}
 }
