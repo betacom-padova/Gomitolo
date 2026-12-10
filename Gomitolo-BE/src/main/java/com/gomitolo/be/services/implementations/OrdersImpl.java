@@ -45,7 +45,6 @@ public class OrdersImpl implements IOrdersServices {
 
 		log.debug("create order {}", req);
 
-		// 1. Recupero utente
 		User user = userR.findById(req.getUserID()).orElseThrow(() -> new GomitoloException("usr-no-id"));
 
 		// 2. Recupero carrello
