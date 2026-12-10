@@ -38,7 +38,7 @@ public class CartItemImpl implements ICartItemServices{
 				.orElseThrow(()->new GomitoloException("cart-no-id"));
 		Product prod = pR.findById(prodID)
 				.orElseThrow(()-> new GomitoloException("product-no-id"));
-		if(ciR.existCartProduct(cartID, prodID)) {
+		if(ciR.existsByCart_IdAndProduct_Id(cartID, prodID)) {
 			throw new GomitoloException("item-already-exists");
 		}
 		ci.setCart(car);
@@ -52,7 +52,7 @@ public class CartItemImpl implements ICartItemServices{
 		log.debug("update {}", req);
 		CartItem ci = ciR.findById(req.getId())
 				.orElseThrow(()->new GomitoloException("item-no-id"));
-		if(req.getQuantity() <= 0) new GomitoloException("item-invalid-quantity");
+		if(req.getQuantity() <= 0) throw new GomitoloException("item-invalid-quantity");
 		ci.setQuantity(req.getQuantity());
 		ciR.save(ci);
 	}
@@ -66,15 +66,15 @@ public class CartItemImpl implements ICartItemServices{
 	}
 
 	@Override
-	public List<CartItemDTO> list(Integer id) throws Exception {
-		List<CartItem> lCI = ciR.findAll();
+	public List<CartItemDTO> listByName(String name) throws Exception {
+		List<CartItem> lCI = ciR.findByProduct_Name(name);
 		return CartItemMap.buildCartItemDTO(lCI);
 	}
 
 	@Override
-	public List<CartItemDTO> listByName(String name) throws Exception {
-		List<CartItem> lCI = ciR.findByName(name);
-		return CartItemMap.buildCartItemDTO(lCI);
+	public List<CartItemDTO> list(Integer id) throws Exception {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 }
