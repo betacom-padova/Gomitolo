@@ -10,4 +10,5 @@ public interface IOrderItemRepository extends JpaRepository<OrderItem, Integer>{
 	Boolean existCartProduct(Integer cartID, Integer prodID);
 	List<OrderItem> listByName(String name);
 	List<OrderItem> listByUser(Integer id);
+	List<OrderItem> findByOrder_Id(Integer id);
 }
