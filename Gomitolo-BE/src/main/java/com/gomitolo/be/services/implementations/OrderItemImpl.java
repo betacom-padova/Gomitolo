@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 import com.gomitolo.be.dto.input.OrderItemReq;
 import com.gomitolo.be.dto.output.OrderItemDTO;
+import com.gomitolo.be.exceptions.GomitoloException;
+import com.gomitolo.be.mapper.OrderItemMap;
 import com.gomitolo.be.models.OrderItem;
 import com.gomitolo.be.models.Orders;
 import com.gomitolo.be.models.Product;
@@ -63,27 +65,27 @@ public class OrderItemImpl implements IOrderItemServices{
 	public void delete(Integer orderItemID) throws Exception {
 		log.debug("delete {}", orderItemID);
 		OrderItem oi = oiR.findById(orderItemID)
-				.orElseThrow(() -> new AcademyException("item-no-id"));
+				.orElseThrow(() -> new GomitoloException("item-no-id"));
 		oiR.delete(oi);
 	}
 
 	@Override
 	public List<OrderItemDTO> list() throws Exception {
 		List<OrderItem> lCI = oiR.findAll();
-		return OrderItemMap.buildCartItemDTO(lCI);
+		return OrderItemMap.buildOrderItemDTO(lCI);
 	}
 	
 	@Override
 	public List<OrderItemDTO> listByUser(Integer id) throws Exception {
 		List<OrderItem> lCI = oiR.listByUser(id);
-		return OrderItemMap.buildCartItemDTO(lCI);
+		return OrderItemMap.buildOrderItemDTO(lCI);
 	}
 	
 
 	@Override
 	public List<OrderItemDTO> listByName(String name) throws Exception {
 		List<OrderItem> lCI = oiR.listByName(name);
-		return OrderItemMap.buildCartItemDTO(lCI);
+		return OrderItemMap.buildOrderItemDTO(lCI);
 	}
 
 }

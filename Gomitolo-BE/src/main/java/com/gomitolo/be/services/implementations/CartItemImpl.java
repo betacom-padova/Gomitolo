@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 import com.gomitolo.be.dto.input.CartItemReq;
 import com.gomitolo.be.dto.output.CartItemDTO;
+import com.gomitolo.be.exceptions.GomitoloException;
+import com.gomitolo.be.mapper.CartItemMap;
 import com.gomitolo.be.models.Cart;
 import com.gomitolo.be.models.CartItem;
 import com.gomitolo.be.models.Product;
@@ -59,13 +61,13 @@ public class CartItemImpl implements ICartItemServices{
 	public void delete(Integer cartItemID) throws Exception {
 		log.debug("delete {}", cartItemID);
 		CartItem ci = ciR.findById(cartItemID)
-				.orElseThrow(() -> new AcademyException("item-no-id"));
+				.orElseThrow(() -> new GomitoloException("item-no-id"));
 		ciR.delete(ci);
 	}
 
 	@Override
 	public List<CartItemDTO> list(Integer id) throws Exception {
-		List<CartItemDTO> lCI = ciR.findAll();
+		List<CartItem> lCI = ciR.findAll();
 		return CartItemMap.buildCartItemDTO(lCI);
 	}
 
