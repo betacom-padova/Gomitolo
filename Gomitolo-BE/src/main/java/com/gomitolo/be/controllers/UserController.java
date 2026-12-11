@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gomitolo.be.dto.input.LoginReq;
 import com.gomitolo.be.dto.input.UserReq;
 import com.gomitolo.be.dto.input.ValidationGroup;
+import com.gomitolo.be.dto.output.LoginDTO;
 import com.gomitolo.be.dto.output.ResponseDTO;
 import com.gomitolo.be.services.interfaces.IUserServices;
 
@@ -91,6 +93,18 @@ public class UserController {
 	                    .msg("delete successful")
 	                    .build()
 	    );
+	}
+	
+	// ==============================
+	// LOGIN USER
+	// ==============================
+
+	@PostMapping("/login")
+	public ResponseEntity<LoginDTO> login(
+	        @Validated(ValidationGroup.Create.class)
+	        @RequestBody LoginReq req) throws Exception {
+
+	    return ResponseEntity.ok(usrS.login(req));
 	}
 
 }

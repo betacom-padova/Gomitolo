@@ -7,7 +7,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gomitolo.be.dto.input.LoginReq;
 import com.gomitolo.be.dto.input.UserReq;
+import com.gomitolo.be.dto.output.LoginDTO;
 import com.gomitolo.be.dto.output.UserDTO;
 import com.gomitolo.be.enums.UserRole;
 import com.gomitolo.be.exceptions.GomitoloException;
@@ -162,6 +164,25 @@ public class UserImpl implements IUserServices {
 		// Delete the user
 		usrR.delete(user);
 
+	}
+
+	@Override
+	public LoginDTO login(LoginReq req) throws Exception {
+
+	    log.debug("login user {}", req.getUsername());
+
+	    User user = usrR.findByUsername(req.getUsername())
+	            .orElseThrow(() -> new GomitoloException("user-ntfnd"));
+
+	    if (!passwordEncoder.matches(req.getPassword(), user.getPassword()))
+	        throw new GomitoloException("user-ntfnd");
+
+	    return LoginDTO.builder()
+	            .idUser(user.getIdUser())
+	            .username(user.getUsername())
+	            .role(user.getRole().toString())
+	            .msg("login successful")
+	            .build();
 	}
 
 }
