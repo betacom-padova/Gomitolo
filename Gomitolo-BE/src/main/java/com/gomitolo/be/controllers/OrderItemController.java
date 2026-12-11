@@ -28,17 +28,16 @@ public class OrderItemController {
 
 	private final IOrderItemServices oiS;
 	
-	@PostMapping("/create")
-	public ResponseEntity<ResponseDTO> create(
-			@Validated(ValidationGroup.Create.class)
-			@RequestBody OrderItemReq req) throws Exception{
-
-		oiS.create(req);
-		return ResponseEntity.ok(ResponseDTO.builder()
-				.msg("create sucessfull")
-				.build()
-				);	
-		}
+	/*
+	 * @PostMapping("/create") public ResponseEntity<ResponseDTO> create(
+	 * 
+	 * @Validated(ValidationGroup.Create.class)
+	 * 
+	 * @RequestBody OrderItemReq req) throws Exception{
+	 * 
+	 * oiS.create(req); return ResponseEntity.ok(ResponseDTO.builder()
+	 * .msg("create sucessfull") .build() ); }
+	 */
 	
 	@PatchMapping("/update")
 	public ResponseEntity<ResponseDTO> update(
