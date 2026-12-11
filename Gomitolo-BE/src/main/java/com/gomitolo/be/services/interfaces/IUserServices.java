@@ -2,7 +2,9 @@ package com.gomitolo.be.services.interfaces;
 
 import java.util.List;
 
+import com.gomitolo.be.dto.input.LoginReq;
 import com.gomitolo.be.dto.input.UserReq;
+import com.gomitolo.be.dto.output.LoginDTO;
 import com.gomitolo.be.dto.output.UserDTO;
 
 public interface IUserServices {
@@ -14,5 +16,7 @@ public interface IUserServices {
 	List<UserDTO> list();
 	UserDTO getByUsername(String username) throws Exception;
 	UserDTO getById(Integer idUser) throws Exception;
+	
+	LoginDTO login(LoginReq req) throws Exception;
 
 }
