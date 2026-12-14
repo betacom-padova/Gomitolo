@@ -11,8 +11,6 @@ import lombok.ToString;
 @ToString
 public class CartItemReq {
 	
-	private Integer id;
-	
 	@NotNull(groups = ValidationGroup.Create.class , message = "cart-no-id" )	
 	private Integer cartID;
 
