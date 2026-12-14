@@ -52,14 +52,14 @@ public class CartItemController {
 					);
 		}
 	
-	@DeleteMapping("/delete/{id}")
-	public ResponseEntity<ResponseDTO> delete(@PathVariable Integer id) throws Exception{
-		ciS.delete(id);
-		return ResponseEntity.ok(ResponseDTO.builder()
-				.msg("delete sucessfull")
-				.build()
-				);
-	}
+//	@DeleteMapping("/delete/{id}")
+//	public ResponseEntity<ResponseDTO> delete(@PathVariable Integer id) throws Exception{
+//		ciS.delete(id);
+//		return ResponseEntity.ok(ResponseDTO.builder()
+//				.msg("delete sucessfull")
+//				.build()
+//				);
+//	}
 	
 	@GetMapping("list")
 	public ResponseEntity<Object> list() throws Exception{

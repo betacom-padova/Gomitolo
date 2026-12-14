@@ -41,5 +41,10 @@ public class TestHelper {
                             .get(url,params));
     }
     
+    public ResultActions get(String url) throws Exception{
+        return mock.perform(MockMvcRequestBuilders
+                            .get(url));
+    }
+    
     
 }

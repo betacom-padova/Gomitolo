@@ -57,13 +57,13 @@ public class CartItemImpl implements ICartItemServices{
 		ciR.save(ci);
 	}
 
-	@Override
-	public void delete(Integer cartItemID) throws Exception {
-		log.debug("delete {}", cartItemID);
-		CartItem ci = ciR.findById(cartItemID)
-				.orElseThrow(() -> new GomitoloException("item-no-id"));
-		ciR.delete(ci);
-	}
+//	@Override
+//	public void delete(Integer cartItemID) throws Exception {
+//		log.debug("delete {}", cartItemID);
+//		CartItem ci = ciR.findById(cartItemID)
+//				.orElseThrow(() -> new GomitoloException("item-no-id"));
+//		ciR.delete(ci);
+//	}
 	
 	// list per tutti i prodotti in tutti i carrelli
 	// utile per statistiche o consigli di acquisti
@@ -76,8 +76,12 @@ public class CartItemImpl implements ICartItemServices{
 	// list dei prodotti di un singolo carrello
 	@Override
 	public List<CartItemDTO> listByCart(Integer id) throws Exception {
+		if(!cR.existsById(id)) {
+			throw new GomitoloException("cart-no-id");
+		}
 		List<CartItem> lCI = ciR.findByCart_Id(id);
 		return CartItemMap.buildCartItemDTO(lCI);
 	}
+	
 
 }

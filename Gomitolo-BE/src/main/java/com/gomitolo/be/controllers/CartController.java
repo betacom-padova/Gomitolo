@@ -1,0 +1,49 @@
+package com.gomitolo.be.controllers;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.gomitolo.be.dto.input.CartItemReq;
+import com.gomitolo.be.dto.input.ValidationGroup;
+import com.gomitolo.be.dto.output.ResponseDTO;
+import com.gomitolo.be.services.interfaces.ICartServices;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/rest/cart")
+public class CartController {
+//remove(CartItemReq req) add(CartItemReq req  / showCart(Integer cartID
+	private final ICartServices cS;
+	
+	@PatchMapping("/updateItem")
+	public ResponseEntity<ResponseDTO> updateItem(
+			@Validated(ValidationGroup.Update.class)
+			@RequestBody CartItemReq req) throws Exception{
+			
+		cS.updateItem(req);			
+		return ResponseEntity.ok(ResponseDTO.builder()
+					.msg("update sucessfull")
+					.build()
+					);
+		}
+	
+	
+	@GetMapping("showCart")
+	public ResponseEntity<Object> showCart(@RequestParam Integer cartID) 
+				throws Exception {
+		return ResponseEntity.ok(cS.showCart(cartID));
+	}
+	
+	
+	
+}

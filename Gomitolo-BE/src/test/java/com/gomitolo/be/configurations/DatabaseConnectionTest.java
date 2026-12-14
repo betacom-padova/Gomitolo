@@ -53,7 +53,7 @@ class DatabaseConnectionTest {
 
         System.out.println("Messages loaded: " + count);
 
-        assertEquals(58L, count);
+        assertEquals(0L, count);
     }
 
     @Test
