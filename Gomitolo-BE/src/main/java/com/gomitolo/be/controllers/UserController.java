@@ -1,5 +1,7 @@
 package com.gomitolo.be.controllers;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -18,6 +20,7 @@ import com.gomitolo.be.dto.input.ValidationGroup;
 import com.gomitolo.be.dto.output.LoginDTO;
 import com.gomitolo.be.dto.output.ResponseDTO;
 import com.gomitolo.be.services.interfaces.IUserServices;
+import com.gomitolo.be.dto.output.UserDTO;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -106,5 +109,36 @@ public class UserController {
 
 	    return ResponseEntity.ok(usrS.login(req));
 	}
+	
+	// ==============================
+	// GET USER BY USERNAME
+	// ==============================
 
+	@GetMapping("/getByUsername/{username}")
+	public ResponseEntity<UserDTO> getByUsername(
+	        @PathVariable String username) throws Exception {
+
+	    // Retrieve the user by username through the service
+	    UserDTO user = usrS.getByUsername(username);
+
+	    // Return HTTP 200 with the user information
+	    // The DTO does not contain the user's password
+	    return ResponseEntity.ok(user);
+	}
+
+	// ==============================
+	// SEARCH USERS BY USERNAME
+	// ==============================
+
+	@GetMapping("/searchByUsername/{username}")
+	public ResponseEntity<List<UserDTO>> searchByUsername(
+	        @PathVariable String username) throws Exception {
+
+	    // Search for users matching the provided text
+	    List<UserDTO> users = usrS.searchByUsername(username);
+
+	    // Return HTTP 200 with the matching users
+	    return ResponseEntity.ok(users);
+	}
+	
 }

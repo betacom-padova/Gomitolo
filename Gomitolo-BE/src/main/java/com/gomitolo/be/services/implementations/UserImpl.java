@@ -179,4 +179,17 @@ public class UserImpl implements IUserServices {
 	            .build();
 	}
 
+	@Override
+	public List<UserDTO> searchByUsername(String username) throws Exception {
+
+	    log.debug("search users by username {}", username);
+
+	    // Retrieve all users matching the partial username
+	    List<User> users = usrR.findByUsernameContainingIgnoreCase(username);
+
+	    // Convert the list of entities into DTOs
+	    // Passwords are not included in the response
+	    return UserMap.buildUserDTO(users);
+	}
+	
 }
