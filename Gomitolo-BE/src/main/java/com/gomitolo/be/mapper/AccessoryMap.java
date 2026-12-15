@@ -12,6 +12,7 @@ public class AccessoryMap {
             return null;
         return AccessoryDTO.builder()
                 .id(a.getId())
+                .code(a.getCode()) // aggiunto code per codice prodotto
                 .name(a.getName())
                 .description(a.getDescription())
                 .price(a.getPrice())

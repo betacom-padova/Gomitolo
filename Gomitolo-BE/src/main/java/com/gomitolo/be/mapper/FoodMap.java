@@ -12,6 +12,7 @@ public class FoodMap {
             return null;
         return FoodDTO.builder()
                 .id(f.getId())
+                .code(f.getCode()) // aggiunto code per codice prodotto
                 .name(f.getName())
                 .description(f.getDescription())
                 .price(f.getPrice())

@@ -12,10 +12,11 @@ import com.gomitolo.be.enums.AccessoryType;
 import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.AccessoryMap;
 import com.gomitolo.be.models.Accessory;
-import com.gomitolo.be.models.ProductType;
+// import com.gomitolo.be.models.ProductType; // ProductType lookup delegated to productS
 import com.gomitolo.be.repositories.IAccessoryRepository;
-import com.gomitolo.be.repositories.IProductTypeRepository;
+// import com.gomitolo.be.repositories.IProductTypeRepository; // Replaced by IProductServices delegation
 import com.gomitolo.be.services.interfaces.IAccessoryServices;
+import com.gomitolo.be.services.interfaces.IProductServices; // Added base product service dependency
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +27,8 @@ import lombok.extern.slf4j.Slf4j;
 public class AccessoryImpl implements IAccessoryServices {
 
     private final IAccessoryRepository accessoryR;
-    private final IProductTypeRepository productTypeR;
+    // private final IProductTypeRepository productTypeR; // Delegated to productS
+    private final IProductServices productS; // Injected to delegate base Product fields
 
     @Transactional
     @Override
@@ -34,6 +36,8 @@ public class AccessoryImpl implements IAccessoryServices {
         log.debug("create {}", req);
 
         Accessory a = new Accessory();
+        // Delegated base Product fields and ACCESSORY productType resolution to productS.create
+        /*
         a.setName(req.getName());
         a.setDescription(req.getDescription());
         a.setPrice(req.getPrice());
@@ -42,6 +46,8 @@ public class AccessoryImpl implements IAccessoryServices {
         ProductType productType = productTypeR.findById(req.getProductTypeId())
                 .orElseThrow(() -> new GomitoloException("ptype-ntfnd"));
         a.setProductType(productType);
+        */
+        productS.create(a, req, "ACCESSORY");
 
         a.setMaterial(req.getMaterial());
         a.setAccessoryType(AccessoryType.valueOf(req.getAccessoryType().toUpperCase()));
@@ -59,6 +65,8 @@ public class AccessoryImpl implements IAccessoryServices {
         Accessory a = accessoryR.findById(req.getId())
                 .orElseThrow(() -> new GomitoloException("accessory-ntfnd"));
 
+        // Delegated base Product field updates to productS.update
+        /*
         if (req.getName() != null) a.setName(req.getName());
         if (req.getDescription() != null) a.setDescription(req.getDescription());
         if (req.getPrice() != null) a.setPrice(req.getPrice());
@@ -68,6 +76,9 @@ public class AccessoryImpl implements IAccessoryServices {
                     .orElseThrow(() -> new GomitoloException("ptype-ntfnd"));
             a.setProductType(productType);
         }
+        */
+        productS.update(a, req);
+
         if (req.getMaterial() != null) a.setMaterial(req.getMaterial());
         if (req.getAccessoryType() != null) a.setAccessoryType(AccessoryType.valueOf(req.getAccessoryType().toUpperCase()));
         if (req.getSize() != null) a.setSize(AccessorySize.valueOf(req.getSize().toUpperCase()));

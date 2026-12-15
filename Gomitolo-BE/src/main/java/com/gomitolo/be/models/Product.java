@@ -1,5 +1,7 @@
 package com.gomitolo.be.models;
+
 import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -14,6 +16,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+// Entità base per tutti i prodotti con strategia di ereditarietà JOINED
 @Getter
 @Setter
 @Entity
@@ -26,23 +29,19 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(
-            nullable = false
-    )
+    // Codice prodotto obbligatorio e univoco
+    @Column(nullable = false, unique = true, length = 50)
+    private String code;
+
+    @Column(nullable = false)
     private String name;
 
-    @Column(
-            nullable = false
-    )
+    @Column(nullable = false)
     private String description;
 
-    @Column(
-            nullable = false,
-            precision = 8,
-            scale = 2
-    )
+    @Column(nullable = false, precision = 8, scale = 2)
     private BigDecimal price;
-    
+
     @Column(name = "image_url", length = 255)
     private String imageUrl;
 

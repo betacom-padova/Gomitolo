@@ -2,7 +2,9 @@ package com.gomitolo.be.mapper;
 
 import java.util.List;
 
+import com.gomitolo.be.dto.output.OrderItemDTO;
 import com.gomitolo.be.dto.output.OrdersDTO;
+import com.gomitolo.be.models.CartItem;
 import com.gomitolo.be.models.Orders;
 
 public class OrdersMap {
@@ -22,4 +24,8 @@ public class OrdersMap {
 				.shippingAddress(o.getShippingAddress().toString())
 				.build();
 	}
+
+	
+	
+	
 }

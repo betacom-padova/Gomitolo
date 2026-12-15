@@ -8,6 +8,8 @@ import com.gomitolo.be.enums.PaymentMethod;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -36,12 +38,14 @@ public class Orders {
 	@Column(name = "created_at", nullable = false)
 	private LocalDateTime createdAt;
 
+	@Enumerated(EnumType.STRING)
 	@Column(name = "status", nullable = false)
 	private OrderStatus status;
 
 	@Column(name = "total", nullable = false, precision = 8, scale = 2)
 	private BigDecimal total;
 
+	@Enumerated(EnumType.STRING)
 	@Column(name = "payment_method", nullable = false)
 	private PaymentMethod paymentMethod;
 

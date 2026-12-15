@@ -40,6 +40,13 @@ public class User {
 //    @Column(name = "shipping_address", length = 255)
 //    private String shippingAddress;
     
+    @OneToOne(
+    		mappedBy = "user",
+    		cascade = CascadeType.ALL,
+    		orphanRemoval = true
+    		)
+    private Cart cart;
+    
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private UserRole role = UserRole.CUSTOMER;

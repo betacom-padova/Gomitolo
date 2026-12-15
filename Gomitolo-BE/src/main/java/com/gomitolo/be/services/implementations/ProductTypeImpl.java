@@ -30,13 +30,14 @@ public class ProductTypeImpl implements IProductTypeServices {
     public void create(ProductTypeReq req) throws GomitoloException {
         log.debug("Create ProductType: {}", req);
 
+        // Check duplicate description case-insensitively
         if (req.getDescription() != null
-                && productTypeR.findByDescriptionIgnoreCase(req.getDescription()).isPresent()) {
+                && productTypeR.findByDescriptionIgnoreCase(req.getDescription().trim()).isPresent()) {
             throw new GomitoloException("prod-type-exists");
         }
 
         ProductType pt = new ProductType();
-        pt.setDescription(req.getDescription());
+        pt.setDescription(req.getDescription().trim());
 
         productTypeR.save(pt);
     }
@@ -49,8 +50,14 @@ public class ProductTypeImpl implements IProductTypeServices {
         ProductType pt = productTypeR.findById(id)
                 .orElseThrow(() -> new GomitoloException("prod-type-ntfnd"));
 
-        if (req.getDescription() != null)
-            pt.setDescription(req.getDescription());
+        if (req.getDescription() != null && !req.getDescription().isBlank()) {
+            String newDesc = req.getDescription().trim();
+            var existing = productTypeR.findByDescriptionIgnoreCase(newDesc);
+            if (existing.isPresent() && !existing.get().getId().equals(id)) {
+                throw new GomitoloException("prod-type-exists");
+            }
+            pt.setDescription(newDesc);
+        }
 
         productTypeR.save(pt);
     }
@@ -63,6 +70,7 @@ public class ProductTypeImpl implements IProductTypeServices {
         ProductType pt = productTypeR.findById(id)
                 .orElseThrow(() -> new GomitoloException("prod-type-ntfnd"));
 
+        // Prevent deleting a category referenced by existing products
         if (!productR.findByProductTypeId(id).isEmpty()) {
             throw new GomitoloException("prod-type-in-use");
         }
@@ -86,4 +94,5 @@ public class ProductTypeImpl implements IProductTypeServices {
         List<ProductType> lPt = productTypeR.findAll();
         return ProductTypeMap.buildProductTypeDTO(lPt);
     }
+
 }

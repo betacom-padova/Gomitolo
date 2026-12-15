@@ -7,16 +7,17 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.gomitolo.be.repositories.IUserRepository;
-import com.gomitolo.be.services.interfaces.ICartServices;
-import com.gomitolo.be.services.interfaces.IUserServices;
-import com.gomitolo.be.dto.input.CartReq;
+import com.gomitolo.be.dto.input.LoginReq;
 import com.gomitolo.be.dto.input.UserReq;
+import com.gomitolo.be.dto.output.LoginDTO;
 import com.gomitolo.be.dto.output.UserDTO;
 import com.gomitolo.be.enums.UserRole;
 import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.UserMap;
 import com.gomitolo.be.models.User;
+import com.gomitolo.be.repositories.IUserRepository;
+import com.gomitolo.be.services.interfaces.ICartServices;
+import com.gomitolo.be.services.interfaces.IUserServices;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,95 +26,94 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class UserImpl implements IUserServices {
-	
+
 	private final IUserRepository usrR;
 
 	private final PasswordEncoder passwordEncoder;
-	
+
 	private final ICartServices cartS;
-	
+
 	@Transactional
 	@Override
 	public void create(UserReq req) throws Exception {
 
-	    log.debug("create {}", req);
+		log.debug("create {}", req);
 
-	    if (usrR.existsByUsername(req.getUsername()))
-	        throw new GomitoloException("usrn-exists");
+		if (usrR.existsByUsername(req.getUsername()))
+			throw new GomitoloException("usrn-exists");
 
-	    if (usrR.existsByEmail(req.getEmail()))
-	        throw new GomitoloException("email-exists");
+		if (usrR.existsByEmail(req.getEmail()))
+			throw new GomitoloException("email-exists");
 
-	    if (req.getPhoneNumber() != null &&
-	    		usrR.existsByPhoneNumber(req.getPhoneNumber()))
-	        throw new GomitoloException("phone-exists");
+		if (req.getPhoneNumber() != null && usrR.existsByPhoneNumber(req.getPhoneNumber()))
+			throw new GomitoloException("phone-exists");
 
-	    User user = new User();
+		User user = new User();
 
-	    user.setUsername(req.getUsername());
-	    user.setPassword(passwordEncoder.encode(req.getPassword()));
-	    user.setEmail(req.getEmail());
-	    user.setPhoneNumber(req.getPhoneNumber());
-	    user.setRole(UserRole.CUSTOMER);
+		user.setUsername(req.getUsername());
+		user.setPassword(passwordEncoder.encode(req.getPassword()));
+		user.setEmail(req.getEmail());
+		user.setPhoneNumber(req.getPhoneNumber());
+		user.setRole(UserRole.CUSTOMER);
 
-	    usrR.save(user);
-	    
-	    // Automatically creates a cart for the new user
-        CartReq cartReq = new CartReq();
+		usrR.save(user);
 
-        cartS.create(cartReq, user.getIdUser());
-        
+		cartS.create(user.getIdUser());
+
 	}
-	
+
 	@Override
-	@Transactional
+	@Transactional(rollbackFor = Exception.class)
 	public void update(UserReq req) throws Exception {
-		
+
 		log.debug("update user {}", req.getIdUser());
 
-	    // Find the user by ID
-	    User user = usrR.findById(req.getIdUser())
-	            .orElseThrow(() -> new GomitoloException("usr-not-found"));
+		// Find the user by ID
+		User user = usrR.findById(req.getIdUser()).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Update username
-	    if (req.getUsername() != null) {
+		// Update username
+		if (req.getUsername() != null) {
+			if (usrR.existsByUsername(req.getUsername()))
+				throw new GomitoloException("usrn-exists");
+			user.setUsername(req.getUsername());
+		}
+		
+		// Update email
+		if (req.getEmail() != null) {
+			//!req.getEmail().equals(user.getEmail()) && 
+			if (usrR.existsByEmail(req.getEmail()))
+				throw new GomitoloException("email-exists");
+			user.setEmail(req.getEmail());
+		}
 
-	        if (!req.getUsername().equals(user.getUsername()) &&
-	        		usrR.existsByUsername(req.getUsername()))
-	            throw new GomitoloException("usrn-exists");
+		// Update phone number
+		if (req.getPhoneNumber() != null) {
 
-	        user.setUsername(req.getUsername());
-	    }
+			if (usrR.existsByPhoneNumber(req.getPhoneNumber()))
+				throw new GomitoloException("phone-exists");
 
-	    // Update email
-	    if (req.getEmail() != null) {
+			user.setPhoneNumber(req.getPhoneNumber());
+		}
 
-	        if (!req.getEmail().equals(user.getEmail()) &&
-	        		usrR.existsByEmail(req.getEmail()))
-	            throw new GomitoloException("email-exists");
+		// Update password
+		Optional.ofNullable(req.getPassword()).filter(password -> !password.isBlank())
+				.ifPresent(password -> user.setPassword(passwordEncoder.encode(password)));
 
-	        user.setEmail(req.getEmail());
-	    }
+		// Update role
+		if (req.getRole() != null) {
 
-	    // Update phone number
-	    if (req.getPhoneNumber() != null) {
+			try {
+				UserRole newRole = UserRole.valueOf(req.getRole().trim().toUpperCase(java.util.Locale.ROOT));
 
-	        if (!req.getPhoneNumber().equals(user.getPhoneNumber()) &&
-	        		usrR.existsByPhoneNumber(req.getPhoneNumber()))
-	            throw new GomitoloException("phone-exists");
+				user.setRole(newRole);
 
-	        user.setPhoneNumber(req.getPhoneNumber());
-	    }
+			} catch (IllegalArgumentException e) {
+				throw new GomitoloException("role-ntfnd");
+			}
+		}
 
-	    // Update password
-	    Optional.ofNullable(req.getPassword())
-	            .filter(password -> !password.isBlank())
-	            .ifPresent(password ->
-	                    user.setPassword(passwordEncoder.encode(password)));
-
-	    // Save changes
-	    usrR.save(user);
-	    
+		// Save changes
+		usrR.save(user);
 	}
 
 	@Override
@@ -122,33 +122,29 @@ public class UserImpl implements IUserServices {
 		List<User> lU = usrR.findAll();
 		return UserMap.buildUserDTO(lU);
 	}
-	
+
 	@Override
 	public UserDTO getById(Integer idUser) throws Exception {
 
-	    log.debug("get user by id {}", idUser);
+		log.debug("get user by id {}", idUser);
 
-	    // Retrieve the user from the database
-	    User user = usrR.findById(idUser)
-	            .orElseThrow(() ->
-	                    new GomitoloException("usr-not-found"));
+		// Retrieve the user from the database
+		User user = usrR.findById(idUser).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Return the DTO without password
-	    return UserMap.buildUserDTO(user);
+		// Return the DTO without password
+		return UserMap.buildUserDTO(user);
 	}
-	
+
 	@Override
 	public UserDTO getByUsername(String username) throws Exception {
 
-	    log.debug("get user by username {}", username);
+		log.debug("get user by username {}", username);
 
-	    // Retrieve the user by username
-	    User user = usrR.findByUsername(username)
-	            .orElseThrow(() ->
-	                    new GomitoloException("usr-not-found"));
+		// Retrieve the user by username
+		User user = usrR.findByUsername(username).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Return the DTO without password
-	    return UserMap.buildUserDTO(user);
+		// Return the DTO without password
+		return UserMap.buildUserDTO(user);
 	}
 
 	@Override
@@ -156,17 +152,44 @@ public class UserImpl implements IUserServices {
 
 		log.debug("delete user {}", req.getIdUser());
 
-	    // Check if the user exists
-	    User user = usrR.findById(req.getIdUser())
-	            .orElseThrow(() ->
-	                    new GomitoloException("usr-not-found"));
+		// Check if the user exists
+		User user = usrR.findById(req.getIdUser()).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Delete the cart associated with the user
-	    cartS.delete(req.getIdUser());
+		// Delete the user, il Delete Cart viene gestito tramite Hibernate
+		usrR.delete(user);
 
-	    // Delete the user
-	    usrR.delete(user);
-		
 	}
 
+	@Override
+	public LoginDTO login(LoginReq req) throws Exception {
+
+	    log.debug("login user {}", req.getUsername());
+
+	    User user = usrR.findByUsername(req.getUsername())
+	            .orElseThrow(() -> new GomitoloException("user-ntfnd"));
+
+	    if (!passwordEncoder.matches(req.getPassword(), user.getPassword()))
+	        throw new GomitoloException("user-ntfnd");
+
+	    return LoginDTO.builder()
+	            .idUser(user.getIdUser())
+	            .username(user.getUsername())
+	            .role(user.getRole().toString())
+	            .msg("login successful")
+	            .build();
+	}
+
+	@Override
+	public List<UserDTO> searchByUsername(String username) throws Exception {
+
+	    log.debug("search users by username {}", username);
+
+	    // Retrieve all users matching the partial username
+	    List<User> users = usrR.findByUsernameContainingIgnoreCase(username);
+
+	    // Convert the list of entities into DTOs
+	    // Passwords are not included in the response
+	    return UserMap.buildUserDTO(users);
+	}
+	
 }

@@ -13,31 +13,39 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
- 
+
+// DTO di input base per prodotti e sottoclassi
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
 @SuperBuilder
-@JsonPropertyOrder({"id", "name", "description", "price", "imageUrl", "productTypeId"})
+@JsonPropertyOrder({"id", "code", "name", "description", "price", "imageUrl", "productTypeId"})
 public class ProductReq {
 
     @NotNull(groups = ValidationGroup.Update.class, message = "prod-no-id")
     private Integer id;
 
-    @NotBlank(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "prod-no-name")
+    // Obbligatorio in creazione; opzionale in aggiornamento parziale
+    @NotNull(groups = ValidationGroup.Create.class, message = "prod-no-code")
+    @NotBlank(groups = ValidationGroup.Create.class, message = "prod-no-code")
+    private String code;
+
+    @NotNull(groups = ValidationGroup.Create.class, message = "prod-no-name")
+    @NotBlank(groups = ValidationGroup.Create.class, message = "prod-no-name")
     private String name;
 
-    @NotBlank(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "prod-no-description")
+   
     private String description;
 
-    @NotNull(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "prod-no-price")
+    @NotNull(groups = ValidationGroup.Create.class, message = "prod-no-price")
     @PositiveOrZero(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "prod-price-invalid")
     private BigDecimal price;
 
     private String imageUrl;
 
-    @NotNull(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "prod-no-type-id")
+    // Impostato automaticamente dal service in base alla tipologia in creazione; opzionale in update
     private Integer productTypeId;
+
 }

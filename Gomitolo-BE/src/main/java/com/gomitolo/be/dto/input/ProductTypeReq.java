@@ -10,7 +10,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
- 
+
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,4 +26,5 @@ public class ProductTypeReq {
 
     @NotBlank(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class}, message = "type-no-description")
     private String description;
+
 }

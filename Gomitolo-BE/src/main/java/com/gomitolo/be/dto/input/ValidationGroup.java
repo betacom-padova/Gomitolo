@@ -5,5 +5,7 @@ public interface ValidationGroup {
 	interface Create {}
 	
 	interface Update {}
+	
+	interface Delete {}
 
 }
