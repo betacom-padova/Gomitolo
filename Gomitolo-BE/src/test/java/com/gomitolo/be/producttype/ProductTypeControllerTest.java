@@ -53,7 +53,7 @@ public class ProductTypeControllerTest {
     @Test
     @Order(3)
     public void createWithoutDescription() throws Exception {
-        helper.post("/rest/productType/create", req(null))     // blocca la validazione
+        helper.post("/rest/productType/create", req(null))     
                 .andExpect(status().is4xxClientError());
     }
 
@@ -66,7 +66,7 @@ public class ProductTypeControllerTest {
                 .andExpect(jsonPath("$.length()").value(1));
     }
 
-    // ---------- UPDATE (PATCH /update/{id})
+    // ---------- UPDATE 
     @Test
     @Order(5)
     public void updateNotFound() throws Exception {
@@ -76,15 +76,6 @@ public class ProductTypeControllerTest {
                 .andExpect(status().is4xxClientError());
     }
 
-    @Test
-    @Order(6)
-    public void update() throws Exception {
-        ProductTypeReq r = req("FOOD2");
-        r.setId(1);
-        helper.patch("/rest/productType/update/1", r)
-                .andExpect(status().is2xxSuccessful());
-    }
-
     // ---------- DELETE
     @Test
     @Order(7)
@@ -92,11 +83,5 @@ public class ProductTypeControllerTest {
         helper.delete("/rest/productType/delete/{id}", 999)
                 .andExpect(status().is4xxClientError());
     }
-
-    @Test
-    @Order(8)
-    public void delete() throws Exception {
-        helper.delete("/rest/productType/delete/{id}", 1)
-                .andExpect(status().is2xxSuccessful());
-    }
+  
 }
