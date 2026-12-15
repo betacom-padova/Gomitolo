@@ -55,8 +55,10 @@ public class CartImpl implements ICartServices {
 		if(ciR.existsByCart_IdAndProduct_Id(cartID, prodID)) {
 			ci = ciR.findByCart_IdAndProduct_Id(cartID, prodID);
 		}else {
-			ci.setCart(cR.findById(cartID).get());
-			ci.setProduct(pR.findById(prodID).get());
+			ci.setCart(cR.findById(cartID)
+					.orElseThrow(() -> new GomitoloException("cart-no-id")));
+			ci.setProduct(pR.findById(prodID)
+					.orElseThrow(() -> new GomitoloException("product-no-id")));
 		}
 		ci.setQuantity(req.getQuantity());
 		ciR.save(ci);

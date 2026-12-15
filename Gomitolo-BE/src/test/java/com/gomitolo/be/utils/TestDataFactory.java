@@ -10,15 +10,18 @@ import org.springframework.stereotype.Component;
 import com.gomitolo.be.controllers.FoodController;
 import com.gomitolo.be.controllers.UserController;
 import com.gomitolo.be.dto.input.FoodReq;
+import com.gomitolo.be.dto.input.ProductTypeReq;
 import com.gomitolo.be.enums.UserRole;
 import com.gomitolo.be.models.Cart;
 import com.gomitolo.be.models.Food;
 import com.gomitolo.be.models.User;
 import com.gomitolo.be.repositories.ICartRepository;
 import com.gomitolo.be.repositories.IFoodRepository;
+import com.gomitolo.be.repositories.IProductTypeRepository;
 import com.gomitolo.be.repositories.IUserRepository;
 import com.gomitolo.be.services.interfaces.ICartServices;
 import com.gomitolo.be.services.interfaces.IFoodServices;
+import com.gomitolo.be.services.interfaces.IProductTypeServices;
 import com.gomitolo.be.services.interfaces.IUserServices;
 
 @Component
@@ -39,11 +42,16 @@ public class TestDataFactory {
 	private ICartServices cartS;
 	@Autowired
 	private ICartRepository cartR;
+	@Autowired
+	private IProductTypeServices productTypeS;
+	@Autowired
+	private IProductTypeRepository productTypeR;
 	
 	
 	@Autowired
 	private FoodController foodC;
-	private final PasswordEncoder passwordEncoder = null;
+	@Autowired
+	private PasswordEncoder passwordEncoder;
 
 	TestDataFactory(ICartRepository ICartRepository) {
 		this.ICartRepository = ICartRepository;
@@ -66,6 +74,12 @@ public class TestDataFactory {
 	}
 	
 	public Food createProduct() throws Exception {
+		if (productTypeR.findByDescriptionIgnoreCase("FOOD").isEmpty()) {
+			ProductTypeReq pt = new ProductTypeReq();
+			pt.setDescription("FOOD");
+			productTypeS.create(pt);
+		}
+		
 		FoodReq food = new FoodReq();
 		
 		food.setCode("F100");

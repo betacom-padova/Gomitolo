@@ -17,7 +17,7 @@ public class CartItemReq {
 	@NotNull(groups = ValidationGroup.Create.class , message = "product-no-id" )	
 	private Integer productID;
 
-	@NotNull(groups = ValidationGroup.Create.class , message = "item-no-quantity" )
+	@NotNull(groups = {ValidationGroup.Create.class, ValidationGroup.Update.class} , message = "item-no-quantity" )
 	@Positive (groups = {ValidationGroup.Create.class, ValidationGroup.Update.class} ,message = "item-invalid-quantity")
 	private Integer quantity;
 
