@@ -73,26 +73,23 @@ public class UserImpl implements IUserServices {
 
 		// Update username
 		if (req.getUsername() != null) {
-
-			if (!req.getUsername().equals(user.getUsername()) && usrR.existsByUsername(req.getUsername()))
+			if (usrR.existsByUsername(req.getUsername()))
 				throw new GomitoloException("usrn-exists");
-
 			user.setUsername(req.getUsername());
 		}
-
+		
 		// Update email
 		if (req.getEmail() != null) {
-
-			if (!req.getEmail().equals(user.getEmail()) && usrR.existsByEmail(req.getEmail()))
+			//!req.getEmail().equals(user.getEmail()) && 
+			if (usrR.existsByEmail(req.getEmail()))
 				throw new GomitoloException("email-exists");
-
 			user.setEmail(req.getEmail());
 		}
 
 		// Update phone number
 		if (req.getPhoneNumber() != null) {
 
-			if (!req.getPhoneNumber().equals(user.getPhoneNumber()) && usrR.existsByPhoneNumber(req.getPhoneNumber()))
+			if (usrR.existsByPhoneNumber(req.getPhoneNumber()))
 				throw new GomitoloException("phone-exists");
 
 			user.setPhoneNumber(req.getPhoneNumber());
@@ -158,10 +155,7 @@ public class UserImpl implements IUserServices {
 		// Check if the user exists
 		User user = usrR.findById(req.getIdUser()).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-		// Delete the cart associated with the user
-		cartS.delete(req.getIdUser());
-
-		// Delete the user
+		// Delete the user, il Delete Cart viene gestito tramite Hibernate
 		usrR.delete(user);
 
 	}
@@ -185,4 +179,17 @@ public class UserImpl implements IUserServices {
 	            .build();
 	}
 
+	@Override
+	public List<UserDTO> searchByUsername(String username) throws Exception {
+
+	    log.debug("search users by username {}", username);
+
+	    // Retrieve all users matching the partial username
+	    List<User> users = usrR.findByUsernameContainingIgnoreCase(username);
+
+	    // Convert the list of entities into DTOs
+	    // Passwords are not included in the response
+	    return UserMap.buildUserDTO(users);
+	}
+	
 }

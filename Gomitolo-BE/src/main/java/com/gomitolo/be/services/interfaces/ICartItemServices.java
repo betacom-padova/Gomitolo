@@ -7,9 +7,9 @@ import com.gomitolo.be.dto.output.CartItemDTO;
 
 public interface ICartItemServices {
 
-	void create(CartItemReq req) throws Exception;
-	void update(CartItemReq req) throws Exception;
-	void delete(Integer id) throws Exception;
+//	void create(CartItemReq req) throws Exception;
+//	void update(CartItemReq req) throws Exception;
+//	void delete(Integer id) throws Exception;
 	
 	List<CartItemDTO> list() throws Exception;
 	List<CartItemDTO> listByCart(Integer id) throws Exception;

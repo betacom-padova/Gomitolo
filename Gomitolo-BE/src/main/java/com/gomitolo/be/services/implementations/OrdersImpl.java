@@ -10,9 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.gomitolo.be.dto.input.OrdersReq;
+import com.gomitolo.be.dto.output.OrderItemDTO;
 import com.gomitolo.be.dto.output.OrdersDTO;
 import com.gomitolo.be.enums.OrderStatus;
 import com.gomitolo.be.exceptions.GomitoloException;
+import com.gomitolo.be.mapper.OrderItemMap;
 import com.gomitolo.be.mapper.OrdersMap;
 import com.gomitolo.be.models.Cart;
 import com.gomitolo.be.models.CartItem;
@@ -69,41 +71,13 @@ public class OrdersImpl implements IOrdersServices {
 		order.setShippingAddress(req.getShippingAddress());
 
 		// 5. Calcolo totale
-		BigDecimal total = BigDecimal.ZERO;
-
-		for (CartItem item : cartItems) {
-
-			if (item.getQuantity() == null || item.getQuantity() <= 0) {
-				throw new GomitoloException("item-invalid-quantity");
-			}
-
-			BigDecimal price = item.getProduct().getPrice();
-
-			total = total.add(price.multiply(BigDecimal.valueOf(item.getQuantity())));
-		}
-
-		order.setTotal(total);
+		order.setTotal(priceOf(cartItems));
 
 		// 6. Salvo ordine
 		Orders savedOrder = ordersR.save(order);
 
-		// 7. Creo OrderItem
-		List<OrderItem> orderItems = cartItems.stream().map(item -> {
-
-			OrderItem orderItem = new OrderItem();
-
-			orderItem.setOrder(savedOrder);
-			orderItem.setProduct(item.getProduct());
-			orderItem.setQuantity(item.getQuantity());
-
-			orderItem.setUnitPrice(item.getProduct().getPrice());
-
-			orderItem.setProductName(item.getProduct().getName());
-
-			return orderItem;
-
-		}).toList();
-
+		// 7. Creo OrderItems
+		List<OrderItem> orderItems = OrderItemMap.transform(cartItems, savedOrder);
 		orderItemR.saveAll(orderItems);
 
 		// 8. Svuoto il carrello
@@ -157,4 +131,20 @@ public class OrdersImpl implements IOrdersServices {
 	public Optional<Orders> findByUserId(Integer userId) {
 		return ordersR.findByUser_IdUser(userId);
 	}
+
+	private BigDecimal priceOf(List<CartItem> cartItems) {
+		return cartItems.stream()
+				.map(this::priceOf)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+	
+	private BigDecimal priceOf(CartItem item) {
+		return item.getProduct().getPrice()
+				.multiply(BigDecimal.valueOf(item.getQuantity()));
+	}
+	
+	
+	
+	
+	
 }

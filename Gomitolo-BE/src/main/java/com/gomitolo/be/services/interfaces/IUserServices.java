@@ -18,5 +18,8 @@ public interface IUserServices {
 	UserDTO getById(Integer idUser) throws Exception;
 	
 	LoginDTO login(LoginReq req) throws Exception;
+	
+	// Search users by partial username
+	List<UserDTO> searchByUsername(String username) throws Exception;
 
 }

@@ -9,4 +9,5 @@ import com.gomitolo.be.models.Cart;
 public interface ICartRepository extends JpaRepository<Cart, Integer> {
 
 	Optional<Cart> findByUser_IdUser(Integer userId);
+	boolean existsById(Integer cartID);
 }

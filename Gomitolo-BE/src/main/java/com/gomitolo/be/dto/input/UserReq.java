@@ -13,17 +13,17 @@ import lombok.ToString;
 @ToString
 public class UserReq {
 
-	@NotNull(groups = ValidationGroup.Update.class, message = "usr-no-id")
+	@NotNull(groups = {ValidationGroup.Update.class, ValidationGroup.Delete.class}, message = "usr-no-id")
 	private Integer idUser;
 
-	@NotBlank(groups = { ValidationGroup.Update.class, ValidationGroup.Create.class }, message = "usrn-ntfnd")
+	@NotBlank(groups = ValidationGroup.Create.class , message = "usrn-ntfnd")
 	private String username;
 
 	@ToString.Exclude
 	@NotBlank(groups = ValidationGroup.Create.class, message = "pwd-ntfnd")
 	private String password;
 
-	@NotBlank(groups = { ValidationGroup.Create.class, ValidationGroup.Update.class }, message = "email-ntfnd")
+	@NotBlank(groups = ValidationGroup.Create.class, message = "email-ntfnd")
 	@Email(groups = { ValidationGroup.Create.class, ValidationGroup.Update.class }, message = "email-invalid")
 	private String email;
 
