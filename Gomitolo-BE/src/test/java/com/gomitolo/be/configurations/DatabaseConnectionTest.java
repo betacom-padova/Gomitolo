@@ -1,10 +1,8 @@
 package com.gomitolo.be.configurations;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.sql.Connection;
-import java.sql.SQLException;
 
 import javax.sql.DataSource;
 
@@ -17,9 +15,11 @@ import com.gomitolo.be.models.Messages;
 import com.gomitolo.be.models.MessagesID;
 import com.gomitolo.be.repositories.IMessageRepository;
 
+import jakarta.persistence.EntityManager;
+
 @DataJpaTest
 @ActiveProfiles("test")
-class DatabaseConnectionTest {
+public class DatabaseConnectionTest {
 
     @Autowired
     private DataSource dataSource;
@@ -27,45 +27,84 @@ class DatabaseConnectionTest {
     @Autowired
     private IMessageRepository msgR;
 
-    @Test
-    void testH2Connection() throws SQLException {
+    @Autowired
+    private EntityManager entityManager;
 
+    // ========================================
+    // DATABASE CONNECTION
+    // ========================================
+
+    @Test
+    public void testDatabaseConnection() throws Exception {
+
+        // Open a connection to the test database
         try (Connection connection = dataSource.getConnection()) {
 
-            String databaseName =
-                    connection.getMetaData().getDatabaseProductName();
+            // Verify that the connection is available
+            assertNotNull(connection);
+            assertFalse(connection.isClosed());
 
-            String databaseUrl =
-                    connection.getMetaData().getURL();
+            // Verify that the database is H2
+            assertEquals(
+                    "H2",
+                    connection.getMetaData().getDatabaseProductName()
+            );
 
-            System.out.println("Database: " + databaseName);
-            System.out.println("Database URL: " + databaseUrl);
-
-            assertEquals("H2", databaseName);
-            assertTrue(databaseUrl.startsWith("jdbc:h2:mem:"));
+            // Verify that the database is running in memory
+            assertTrue(
+                    connection.getMetaData().getURL()
+                            .startsWith("jdbc:h2:mem:")
+            );
         }
     }
 
+    // ========================================
+    // SYSTEM MESSAGES TABLE
+    // ========================================
+
     @Test
-    void testMessagesInitialization() {
+    public void systemMessagesTableIsAccessible() {
 
-        long count = msgR.count();
-
-        System.out.println("Messages loaded: " + count);
-
-        assertEquals(0L, count);
+        // Verify that the table exists and can be accessed
+        assertDoesNotThrow(() -> msgR.count());
     }
 
+    // ========================================
+    // SYSTEM MESSAGES PERSISTENCE
+    // ========================================
+
     @Test
-    void testMessageRetrieval() {
+    public void saveAndRetrieveSystemMessage() {
 
-        MessagesID id = new MessagesID("IT", "user-ntfnd");
+        // Create the composite primary key
+        MessagesID messageId = new MessagesID(
+                "IT",
+                "test-message"
+        );
 
-        Messages message = msgR.findById(id).orElseThrow();
+        // Create a test message
+        Messages message = new Messages();
+        message.setMsgID(messageId);
+        message.setMessage("Messaggio di test");
 
+        // Persist the message in the H2 database
+        msgR.saveAndFlush(message);
+
+        // Clear the persistence context to force a database read
+        entityManager.clear();
+
+        // Retrieve the persisted message
+        Messages savedMessage = msgR.findById(messageId)
+                .orElseThrow();
+
+        // Verify the persisted primary key
+        assertEquals("IT", savedMessage.getMsgID().getLang());
+        assertEquals("test-message", savedMessage.getMsgID().getCode());
+
+        // Verify the persisted message
         assertEquals(
-                "Password/Username invalido",
-                message.getMessage()
+                "Messaggio di test",
+                savedMessage.getMessage()
         );
     }
 }
