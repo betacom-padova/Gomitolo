@@ -1,7 +1,5 @@
 package com.gomitolo.be.dto.input;
 
-import com.gomitolo.be.enums.PaymentMethod;
-
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,7 +17,7 @@ public class OrdersReq {
 	private Integer userID;
 	
 	@NotNull(groups = ValidationGroup.Create.class, message = "order-no-paymethod")
-	private PaymentMethod paymentMethod;
+	private String paymentMethod;
 	
 	@NotNull(groups = ValidationGroup.Create.class, message = "order-no-address")
 	private String shippingAddress;

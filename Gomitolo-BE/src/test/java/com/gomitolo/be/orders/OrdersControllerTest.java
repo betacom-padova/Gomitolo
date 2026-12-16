@@ -11,9 +11,8 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
-
+import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -23,7 +22,6 @@ import org.springframework.test.context.ActiveProfiles;
 
 import com.gomitolo.be.dto.input.CartItemReq;
 import com.gomitolo.be.dto.input.OrdersReq;
-import com.gomitolo.be.enums.PaymentMethod;
 import com.gomitolo.be.models.Cart;
 import com.gomitolo.be.models.Food;
 import com.gomitolo.be.models.User;
@@ -92,7 +90,7 @@ public class OrdersControllerTest {
         // Creo la richiesta ordine
         OrdersReq req = new OrdersReq();
         req.setUserID(user.getIdUser());
-        req.setPaymentMethod(PaymentMethod.CREDIT_CARD);
+        req.setPaymentMethod("CREDIT_CARD");
         req.setShippingAddress("indirizzo");
 
         // Chiamata al controller
@@ -125,7 +123,7 @@ public class OrdersControllerTest {
         OrdersReq req = new OrdersReq();
 
         req.setUserID(999999);
-        req.setPaymentMethod(PaymentMethod.CREDIT_CARD);
+        req.setPaymentMethod("CREDIT_CARD");
         req.setShippingAddress("indirizzo");
 
         helper.post("/rest/orders/create", req)

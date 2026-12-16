@@ -10,9 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.gomitolo.be.dto.input.OrdersReq;
-import com.gomitolo.be.dto.output.OrderItemDTO;
 import com.gomitolo.be.dto.output.OrdersDTO;
 import com.gomitolo.be.enums.OrderStatus;
+import com.gomitolo.be.enums.PaymentMethod;
 import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.OrderItemMap;
 import com.gomitolo.be.mapper.OrdersMap;
@@ -67,7 +67,7 @@ public class OrdersImpl implements IOrdersServices {
 		order.setUser(user);
 		order.setCreatedAt(LocalDateTime.now());
 		order.setStatus(OrderStatus.PENDING);
-		order.setPaymentMethod(req.getPaymentMethod());
+		order.setPaymentMethod(PaymentMethod.valueOf(req.getPaymentMethod()));
 		order.setShippingAddress(req.getShippingAddress());
 
 		// 5. Calcolo totale
@@ -99,7 +99,7 @@ public class OrdersImpl implements IOrdersServices {
 		}
 
 		if (req.getPaymentMethod() != null) {
-			order.setPaymentMethod(req.getPaymentMethod());
+			order.setPaymentMethod(PaymentMethod.valueOf(req.getPaymentMethod()));
 		}
 
 		if (req.getShippingAddress() != null) {
