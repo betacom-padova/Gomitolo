@@ -18,6 +18,7 @@ import com.gomitolo.be.models.User;
 import com.gomitolo.be.repositories.IUserRepository;
 import com.gomitolo.be.services.interfaces.ICartServices;
 import com.gomitolo.be.services.interfaces.IUserServices;
+import com.gomitolo.be.security.jwt.JwtService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,6 +33,9 @@ public class UserImpl implements IUserServices {
 	private final PasswordEncoder passwordEncoder;
 
 	private final ICartServices cartS;
+	
+	// Service responsible for generating JWT access tokens
+    private final JwtService jwtService;
 
 	@Transactional
 	@Override
@@ -165,17 +169,31 @@ public class UserImpl implements IUserServices {
 
 	    log.debug("login user {}", req.getUsername());
 
+	    // Retrieve the user from the database
 	    User user = usrR.findByUsername(req.getUsername())
 	            .orElseThrow(() -> new GomitoloException("user-ntfnd"));
 
-	    if (!passwordEncoder.matches(req.getPassword(), user.getPassword()))
-	        throw new GomitoloException("user-ntfnd");
+	    // Verify the provided password against the stored password hash
+	    if (!passwordEncoder.matches(
+	            req.getPassword(), user.getPassword())) {
 
+	        throw new GomitoloException("user-ntfnd");
+	    }
+
+	    // Generate a signed JWT only after successful authentication
+	    String accessToken = jwtService.generateAccessToken(user);
+
+	    // Return the authenticated user information and access token
 	    return LoginDTO.builder()
 	            .idUser(user.getIdUser())
 	            .username(user.getUsername())
-	            .role(user.getRole().toString())
+	            .role(user.getRole().name())
 	            .msg("login successful")
+	            .accessToken(accessToken)
+	            // Bearer is the auth scheme used to transmit the JWT to HTTP requests
+	            .tokenType("Bearer")
+	            .expiresIn(
+	                    jwtService.getAccessTokenExpirationInSeconds())
 	            .build();
 	}
 
