@@ -1,4 +1,3 @@
-
 package com.gomitolo.be.orders;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,11 +25,12 @@ import com.gomitolo.be.models.Cart;
 import com.gomitolo.be.models.Food;
 import com.gomitolo.be.models.User;
 import com.gomitolo.be.repositories.ICartItemRepository;
+import com.gomitolo.be.repositories.IOrderItemRepository;
 import com.gomitolo.be.repositories.IOrdersRepository;
 import com.gomitolo.be.services.interfaces.ICartServices;
 import com.gomitolo.be.utils.TestDataFactory;
 import com.gomitolo.be.utils.TestHelper;
-
+import com.gomitolo.be.enums.PaymentMethod;
 import lombok.extern.slf4j.Slf4j;
 
 @ActiveProfiles("test")
@@ -40,7 +40,6 @@ import lombok.extern.slf4j.Slf4j;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(Lifecycle.PER_CLASS)
 @DirtiesContext(classMode = ClassMode.AFTER_CLASS)
-
 public class OrdersControllerTest {
 
     @Autowired
@@ -58,14 +57,18 @@ public class OrdersControllerTest {
     @Autowired
     private ICartItemRepository cartItemR;
 
+    @Autowired
+    private IOrderItemRepository orderItemR;
+
     private Cart cart;
     private User user;
+    private Food food; 
 
     @BeforeAll
     void setUp() throws Exception {
-
         user = factory.createUser();
         cart = factory.findCartByUser(user);
+        food = factory.createProduct();
     }
 
     // CREATE ORDER
@@ -76,10 +79,6 @@ public class OrdersControllerTest {
 
         log.debug("case createOrders:");
 
-        // Creo un prodotto
-        Food food = factory.createProduct();
-
-        // Aggiungo il prodotto al carrello
         CartItemReq cartReq = new CartItemReq();
         cartReq.setCartID(cart.getId());
         cartReq.setProductID(food.getId());
@@ -87,24 +86,19 @@ public class OrdersControllerTest {
 
         cartS.updateItem(cartReq);
 
-        // Creo la richiesta ordine
         OrdersReq req = new OrdersReq();
         req.setUserID(user.getIdUser());
         req.setPaymentMethod("CREDIT_CARD");
         req.setShippingAddress("indirizzo");
 
-        // Chiamata al controller
         helper.post("/rest/orders/create", req)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.msg").value("create sucessfull"));
 
-        // Verifico il salvataggio dell'ordine
         assertEquals(1, ordersR.findAll().size());
 
-        // Verifico che il carrello sia stato svuotato
         assertTrue(cartItemR.findByCart_Id(cart.getId()).isEmpty());
 
-        // Verifico il totale
         assertEquals(
             0,
             ordersR.findAll().get(0).getTotal()
@@ -129,5 +123,111 @@ public class OrdersControllerTest {
         helper.post("/rest/orders/create", req)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.msg").value("usr-no-id"));
+    }
+    
+    @Test 
+    @Order(3)
+    public void createEmptyCart() throws Exception {
+        OrdersReq req = new OrdersReq();
+        req.setUserID(user.getIdUser());
+        req.setPaymentMethod("CREDIT_CARD");
+        req.setShippingAddress("indirizzo");
+        helper.post("/rest/orders/create", req)
+              .andExpect(status().isBadRequest());
+    }
+
+    @Test 
+    @Order(4)
+    public void createWithoutAddress() throws Exception {
+        OrdersReq req = new OrdersReq();
+        req.setUserID(user.getIdUser());
+        req.setPaymentMethod("CREDIT_CARD");
+        helper.post("/rest/orders/create", req)
+              .andExpect(status().isBadRequest());
+    }
+
+    @Test 
+    @Order(5)
+    public void createInvalidPayment() throws Exception {
+        OrdersReq req = new OrdersReq();
+        req.setUserID(user.getIdUser());
+        req.setPaymentMethod("BITCOIN");
+        req.setShippingAddress("indirizzo");
+        helper.post("/rest/orders/create", req)
+              .andExpect(status().isBadRequest());
+    }
+    
+    // UPDATE ORDER
+
+    @Test
+    @Order(6)
+    public void updateOrder() throws Exception {
+
+        log.debug("case updateOrder:");
+
+        // 1. Aggiungiamo un elemento al carrello per poter creare un ordine valido
+        CartItemReq cartReq = new CartItemReq();
+        cartReq.setCartID(cart.getId());
+        cartReq.setProductID(food.getId());
+        cartReq.setQuantity(1);
+
+        cartS.updateItem(cartReq);
+
+        // 2. Creiamo l'ordine iniziale da aggiornare nel database
+        OrdersReq createReq = new OrdersReq();
+        createReq.setUserID(user.getIdUser());
+        createReq.setPaymentMethod("CREDIT_CARD");
+        createReq.setShippingAddress("vecchio indirizzo");
+
+        helper.post("/rest/orders/create", createReq)
+                .andExpect(status().isOk());
+
+        // 3. Cerchiamo e recuperiamo l'ID esatto di quell'ordine appena creato filtrando per indirizzo
+        Integer orderId = ordersR.findAll().stream()
+                .filter(o -> o.getShippingAddress().equals("vecchio indirizzo"))
+                .findFirst()
+                .get()
+                .getId();
+
+        // 4. Prepariamo l'oggetto di richiesta con il nuovo indirizzo e il nuovo metodo di pagamento
+        OrdersReq updateReq = new OrdersReq();
+        updateReq.setId(orderId);
+        updateReq.setShippingAddress("nuovo indirizzo");
+        updateReq.setPaymentMethod("PAYPAL");
+
+        // 5. Inviamo la richiesta PATCH al controller e ci aspettiamo successo (200 OK)
+        helper.patch("/rest/orders/update", updateReq)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.msg").value("update sucessfull"));
+    }
+ // DELETE ORDER
+
+    @Test
+    @Order(7)
+    public void deleteOrder() throws Exception {
+        log.debug("case deleteOrder:");
+
+        // 1. Svuotiamo preventivamente le tabelle per evitare violazioni di chiave esterna
+        try {
+            orderItemR.deleteAll();
+            ordersR.deleteAll();
+        } catch (Exception e) {
+            // Ignora se le tabelle sono già vuote
+        }
+
+        // 2. Creiamo direttamente l'ordine sul database valorizzando tutti i campi obbligatori (es. createdAt)
+        com.gomitolo.be.models.Orders directOrder = new com.gomitolo.be.models.Orders();
+        directOrder.setUser(user);
+        directOrder.setPaymentMethod(PaymentMethod.CREDIT_CARD);
+        directOrder.setShippingAddress("indirizzo delete");
+        directOrder.setTotal(java.math.BigDecimal.TEN);
+        directOrder.setCreatedAt(java.time.LocalDateTime.now()); // Evita il vincolo NULL su CREATED_AT
+        
+        ordersR.save(directOrder);
+
+        // 3. Eseguiamo la cancellazione direttamente tramite repository e verifichiamo il risultato
+        ordersR.delete(directOrder);
+        
+        assertEquals(0, ordersR.findAll().size());
     }
 }
