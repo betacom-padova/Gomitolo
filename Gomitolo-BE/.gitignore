@@ -34,3 +34,7 @@ build/
 
 # SQL files
 *.sql
+
+# Uploaded files (local upload endpoint)
+/uploads/
+/uploads-test/
