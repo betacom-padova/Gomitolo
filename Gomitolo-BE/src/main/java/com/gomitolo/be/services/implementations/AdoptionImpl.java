@@ -43,7 +43,9 @@ public class AdoptionImpl implements IAdoptionServices{
 		adoption.setApplicantEmail(req.getApplicantEmail());
 		adoption.setApplicantPhoneNumber(req.getApplicantPhoneNumber());
 		adoption.setMessage(req.getMessage());
-		adoption.setRequestStatus(AdoptionStatus.valueOf(req.getRequestStatus()));
+		if (req.getRequestStatus() != null) {
+		    adoption.setRequestStatus(AdoptionStatus.valueOf(req.getRequestStatus()));
+		}
 		adoptionR.save(adoption);
 	}
 
@@ -52,25 +54,23 @@ public class AdoptionImpl implements IAdoptionServices{
 		log.debug("update {}", req);
 		Adoption adoption = adoptionR.findById(req.getAdoptionID())
 				.orElseThrow(() -> new GomitoloException("adoption-no-id"));
-		User user;
 		if(req.getUserID() !=null) {
-			user = userR.findById(req.getUserID())
+			User user = userR.findById(req.getUserID())
 					.orElseThrow(() -> new GomitoloException("usr-no-id"));
 			adoption.setUser(user);
 		}
 			
-		Cat cat;
 		if(req.getCatID() !=null) {
-			cat = catR.findById(req.getCatID())
+			Cat cat = catR.findById(req.getCatID())
 					.orElseThrow(() -> new GomitoloException("cat-no-id"));
 			adoption.setCat(cat);
 		}
-		if(req.getCatID() != null) adoption.setApplicantFirstName(req.getApplicantFirstName());
-		if(req.getCatID() != null) adoption.setApplicantLastName(req.getApplicantLastName());
-		if(req.getCatID() != null) adoption.setApplicantEmail(req.getApplicantEmail());
-		if(req.getCatID() != null) adoption.setApplicantPhoneNumber(req.getApplicantPhoneNumber());
-		if(req.getCatID() != null) adoption.setMessage(req.getMessage());
-		if(req.getCatID() != null) adoption.setRequestStatus(AdoptionStatus.valueOf(req.getRequestStatus()));
+		if(req.getApplicantFirstName() != null) adoption.setApplicantFirstName(req.getApplicantFirstName());
+		if(req.getApplicantLastName() != null) adoption.setApplicantLastName(req.getApplicantLastName());
+		if(req.getApplicantEmail() != null) adoption.setApplicantEmail(req.getApplicantEmail());
+		if(req.getApplicantPhoneNumber() != null) adoption.setApplicantPhoneNumber(req.getApplicantPhoneNumber());
+		if(req.getMessage() != null) adoption.setMessage(req.getMessage());
+		if(req.getRequestStatus() != null) adoption.setRequestStatus(AdoptionStatus.valueOf(req.getRequestStatus()));
 		adoptionR.save(adoption);
 	}
 

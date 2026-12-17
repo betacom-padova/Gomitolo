@@ -13,6 +13,6 @@ public interface IAdoptionRepository extends JpaRepository<Adoption, Integer>{
 	@Query(name="adoption.filter")
 	List<Adoption> list(
 		@Param("idCat") Integer idCat, 
-		@Param("idCat") Integer idUser, 
-		@Param("idCat") String status);
+		@Param("idUser") Integer idUser, 
+		@Param("status") String status);
 }

@@ -74,13 +74,13 @@ public class CatImpl implements ICatServices{
 
 	@Override
 	public List<CatDTO> available() {
-		List<Cat> cats = catR.findByAdoptedTrue();
+		List<Cat> cats = catR.findByAdoptedFalse();
 		return CatMap.buildCartDTO(cats);
 	}
 
 	@Override
 	public List<CatDTO> adopted() {
-		List<Cat> cats = catR.findByAdoptedFalse();
+		List<Cat> cats = catR.findByAdoptedTrue();
 		return CatMap.buildCartDTO(cats);
 	}
 	
