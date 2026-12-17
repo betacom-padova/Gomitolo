@@ -2,7 +2,7 @@ package com.gomitolo.be.dto.input;
 
 import java.time.LocalDate;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -15,12 +15,12 @@ public class CatReq {
 
 private Integer idCat;
 	
-	@NotBlank(groups = ValidationGroup.Create.class , message = "usrn-ntfnd")
+	@NotNull(groups = ValidationGroup.Create.class , message = "usrn-ntfnd")
 	private String name;
 	
 	private LocalDate birthYear;
 
-	@NotBlank(groups = ValidationGroup.Create.class , message = "gen-ntfnd")
+	@NotNull(groups = ValidationGroup.Create.class , message = "gen-ntfnd")
 	private Boolean gender;
 	
 	private Integer shelterEntryYear;
@@ -31,6 +31,7 @@ private Integer idCat;
 	
 	private String description;
 	
+	@NotNull(groups = ValidationGroup.Create.class , message = "adopted-ntfnd")
 	private Boolean adopted = false;
 
 }

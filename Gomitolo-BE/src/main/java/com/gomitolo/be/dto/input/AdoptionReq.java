@@ -12,12 +12,13 @@ import lombok.ToString;
 @ToString
 public class AdoptionReq {
 
+	@NotNull(groups = {ValidationGroup.Create.class , ValidationGroup.Update.class}, message = "adoption-no-id")
 	private Integer adoptionID;
 	
-	@NotNull(groups = {ValidationGroup.Create.class , ValidationGroup.Update.class}, message = "usrn-ntfnd")
+	@NotNull(groups = ValidationGroup.Create.class, message = "usrn-ntfnd")
 	private Integer userID;
 	
-	@NotNull(groups = {ValidationGroup.Create.class , ValidationGroup.Update.class}, message = "cat-no-id")
+	@NotNull(groups = ValidationGroup.Create.class , message = "cat-no-id")
 	private Integer catID;
 	
 	@NotNull(groups = ValidationGroup.Create.class, message = "no-name")
@@ -27,7 +28,7 @@ public class AdoptionReq {
 	private String applicantLastName;
 	
 	@NotBlank(groups = ValidationGroup.Create.class, message = "email-ntfnd")
-	@Email(groups = { ValidationGroup.Create.class, ValidationGroup.Update.class }, message = "email-invalid")
+	@Email(groups = ValidationGroup.Create.class, message = "email-invalid")
 	private String applicantEmail;
 	
 	@NotNull(groups = ValidationGroup.Create.class, message = "no-number")
