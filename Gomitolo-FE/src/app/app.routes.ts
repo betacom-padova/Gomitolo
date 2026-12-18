@@ -1,14 +1,50 @@
 import { Routes } from '@angular/router';
+
 import { Home } from './components/home/home';
 import { MainLayout } from './components/main-layout/main-layout';
+
+import { Register } from './auth/register/register';
+import { Login } from './auth/login/login';
+import { UserProfile } from './components/user-profile/user-profile';
+import { ProductsTab } from './components/products-tab/products-tab';
 
 export const routes: Routes = [
   {
     path: '',
     component: MainLayout,
     children: [
-      { path: '', redirectTo: 'home', pathMatch: 'full' },
-      { path: 'home', component: Home },
-    ]
-  }
+      // Home page
+      {
+        path: '',
+        redirectTo: 'home',
+        pathMatch: 'full',
+      },
+      {
+        path: 'home',
+        component: Home,
+      },
+
+      // User registration page
+      {
+        path: 'register',
+        component: Register,
+      },
+
+      // User authentication page
+      {
+        path: 'login',
+        component: Login,
+      },
+
+      // Personal user profile page
+      {
+        path: 'profile',
+        component: UserProfile,
+      },
+      {
+        path: 'negozio',
+        component: ProductsTab,
+      },
+    ],
+  },
 ];
