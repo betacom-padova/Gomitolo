@@ -16,6 +16,9 @@ public class OrdersReq {
 	@NotNull(groups = ValidationGroup.Create.class, message = "order-no-user")
 	private Integer userID;
 	
+	@NotNull(groups = ValidationGroup.Create.class, message = "order-no-status")
+	private String status;
+	
 	@NotNull(groups = ValidationGroup.Create.class, message = "order-no-paymethod")
 	private String paymentMethod;
 	
