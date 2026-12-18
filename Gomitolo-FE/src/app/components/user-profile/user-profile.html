@@ -1,0 +1,72 @@
+<section class="profile-container">
+  @if (authService.isLogged()) {
+    <!-- PROFILE HEADER -->
+
+    <header class="profile-header">
+      <h1>Il mio account</h1>
+
+      <p>Benvenuto, {{ authService.currentUser()?.username }}</p>
+
+      @if (authService.isAdmin()) {
+        <span>Account amministratore</span>
+      } @else if (authService.isCustomer()) {
+        <span>Account cliente</span>
+      }
+    </header>
+
+    <!-- PROFILE SECTION SELECTION -->
+
+    <nav class="profile-navigation" aria-label="Sezioni del profilo">
+      <button
+        type="button"
+        [class.active]="activeSection() === 'details'"
+        [attr.aria-pressed]="activeSection() === 'details'"
+        (click)="selectSection('details')"
+      >
+        Il mio profilo
+      </button>
+
+      <button
+        type="button"
+        [class.active]="activeSection() === 'security'"
+        [attr.aria-pressed]="activeSection() === 'security'"
+        (click)="selectSection('security')"
+      >
+        Sicurezza
+      </button>
+
+      <button
+        type="button"
+        [class.active]="activeSection() === 'delete'"
+        [attr.aria-pressed]="activeSection() === 'delete'"
+        (click)="selectSection('delete')"
+      >
+        Elimina account
+      </button>
+    </nav>
+
+    <!-- PROFILE SECTION CONTENT -->
+
+    <div class="profile-content">
+      @switch (activeSection()) {
+        @case ('details') {
+          <app-profile-details></app-profile-details>
+        }
+
+        @case ('security') {
+          <app-profile-security></app-profile-security>
+        }
+
+        @case ('delete') {
+          <app-profile-delete></app-profile-delete>
+        }
+      }
+    </div>
+  } @else {
+    <!-- GUEST MESSAGE -->
+
+    <h1>Accesso richiesto</h1>
+
+    <p>Devi effettuare il login per visualizzare il tuo profilo.</p>
+  }
+</section>

@@ -1,0 +1,95 @@
+<dialog
+  #deleteDialog
+  class="delete-dialog"
+  aria-labelledby="deleteDialogTitle"
+  aria-describedby="deleteDialogDescription"
+  (close)="onDialogClosed()"
+>
+  <!-- DIALOG HEADER -->
+
+  <header class="dialog-header">
+    <h2 id="deleteDialogTitle">Conferma eliminazione account</h2>
+
+    <button type="button" class="close-button" aria-label="Chiudi finestra" (click)="closeDialog()">
+      &times;
+    </button>
+  </header>
+
+  <!-- DIALOG DESCRIPTION -->
+
+  <p id="deleteDialogDescription">
+    Per confermare l'eliminazione definitiva del tuo account, inserisci la tua password.
+  </p>
+
+  <!-- ACCOUNT DELETION FORM -->
+
+  <form [formGroup]="deleteForm" (ngSubmit)="onSubmit()" novalidate>
+    <!-- CURRENT PASSWORD -->
+
+    <div class="form-field">
+      <label for="deletePassword"> Password * </label>
+
+      <div class="password-field">
+        <input
+          id="deletePassword"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          required
+        />
+
+        <button type="button" (click)="togglePassword()">
+          {{ showPassword() ? 'Nascondi' : 'Mostra' }}
+        </button>
+      </div>
+
+      @if (deleteForm.controls.password.touched && deleteForm.controls.password.invalid) {
+        <small class="error"> Inserisci la tua password. </small>
+      }
+    </div>
+
+    <!-- CONFIRM PASSWORD -->
+
+    <div class="form-field">
+      <label for="deleteConfirmPassword"> Conferma password * </label>
+
+      <div class="password-field">
+        <input
+          id="deleteConfirmPassword"
+          [type]="showConfirmPassword() ? 'text' : 'password'"
+          formControlName="confirmPassword"
+          autocomplete="current-password"
+          required
+        />
+
+        <button type="button" (click)="toggleConfirmPassword()">
+          {{ showConfirmPassword() ? 'Nascondi' : 'Mostra' }}
+        </button>
+      </div>
+
+      @if (deleteForm.controls.confirmPassword.touched) {
+        @if (deleteForm.controls.confirmPassword.hasError('required')) {
+          <small class="error"> Conferma la password. </small>
+        } @else if (deleteForm.hasError('passwordMismatch')) {
+          <small class="error"> Le password non coincidono. </small>
+        }
+      }
+    </div>
+
+    <!-- ERROR MESSAGE -->
+
+    @if (errorMessage()) {
+      <p class="error" role="alert">
+        {{ errorMessage() }}
+      </p>
+    }
+
+    <!-- DIALOG ACTIONS -->
+
+    <div class="dialog-actions">
+      <button type="button" autofocus (click)="closeDialog()">Annulla</button>
+
+      <button type="submit" class="delete-button">Elimina definitivamente</button>
+    </div>
+  </form>
+</dialog>
