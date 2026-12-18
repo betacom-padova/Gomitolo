@@ -1,7 +1,9 @@
 package com.gomitolo.be.orders;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -23,6 +25,7 @@ import com.gomitolo.be.dto.input.CartItemReq;
 import com.gomitolo.be.dto.input.OrdersReq;
 import com.gomitolo.be.models.Cart;
 import com.gomitolo.be.models.Food;
+import com.gomitolo.be.models.Orders;
 import com.gomitolo.be.models.User;
 import com.gomitolo.be.repositories.ICartItemRepository;
 import com.gomitolo.be.repositories.IOrderItemRepository;
@@ -30,7 +33,7 @@ import com.gomitolo.be.repositories.IOrdersRepository;
 import com.gomitolo.be.services.interfaces.ICartServices;
 import com.gomitolo.be.utils.TestDataFactory;
 import com.gomitolo.be.utils.TestHelper;
-import com.gomitolo.be.enums.PaymentMethod;
+
 import lombok.extern.slf4j.Slf4j;
 
 @ActiveProfiles("test")
@@ -208,26 +211,37 @@ public class OrdersControllerTest {
         log.debug("case deleteOrder:");
 
         // 1. Svuotiamo preventivamente le tabelle per evitare violazioni di chiave esterna
-        try {
-            orderItemR.deleteAll();
-            ordersR.deleteAll();
-        } catch (Exception e) {
-            // Ignora se le tabelle sono già vuote
-        }
+        CartItemReq cartReq = new CartItemReq();
+        cartReq.setCartID(cart.getId());
+        cartReq.setProductID(food.getId());
+        cartReq.setQuantity(1);
+        cartS.updateItem(cartReq);
 
         // 2. Creiamo direttamente l'ordine sul database valorizzando tutti i campi obbligatori (es. createdAt)
-        com.gomitolo.be.models.Orders directOrder = new com.gomitolo.be.models.Orders();
-        directOrder.setUser(user);
-        directOrder.setPaymentMethod(PaymentMethod.CREDIT_CARD);
-        directOrder.setShippingAddress("indirizzo delete");
-        directOrder.setTotal(java.math.BigDecimal.TEN);
-        directOrder.setCreatedAt(java.time.LocalDateTime.now()); // Evita il vincolo NULL su CREATED_AT
-        
-        ordersR.save(directOrder);
+        OrdersReq createReq = new OrdersReq();
+        createReq.setUserID(user.getIdUser());
+        createReq.setPaymentMethod("CREDIT_CARD");
+        createReq.setShippingAddress("indirizzo delete");
+
+        helper.post("/rest/orders/create", createReq)
+                .andExpect(status().isOk());
 
         // 3. Eseguiamo la cancellazione direttamente tramite repository e verifichiamo il risultato
-        ordersR.delete(directOrder);
+        Orders order = ordersR.findAll().stream()
+                .filter(o -> o.getShippingAddress()
+                        .equals("indirizzo delete"))
+                .findFirst().get();
+
         
-        assertEquals(0, ordersR.findAll().size());
+        Integer orderId = order.getId();
+        
+     // 4. Chiamiamo il Controller per eliminare l'ordine
+        helper.delete("/rest/orders/delete/{id}", orderId)
+        .andDo(print())
+        .andExpect(status().is2xxSuccessful())
+        .andExpect(jsonPath("$.msg").value("delete sucessfull"));
+
+        // 5. Verifichiamo che l'ordine sia stato eliminato
+        assertFalse(ordersR.existsById(orderId));
     }
 }

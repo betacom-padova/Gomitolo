@@ -14,5 +14,5 @@ public interface IOrdersServices {
 	void delete(Integer id) throws Exception;
 	
 	List<OrdersDTO> list();
-	Optional<Orders> findByUserId(Integer userId);
+	List<OrdersDTO> findByUserId(Integer userId);
 }
