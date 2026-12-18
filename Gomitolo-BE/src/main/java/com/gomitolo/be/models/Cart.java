@@ -1,6 +1,5 @@
 package com.gomitolo.be.models;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;

@@ -10,7 +10,6 @@ import com.gomitolo.be.mapper.CartItemMap;
 import com.gomitolo.be.models.CartItem;
 import com.gomitolo.be.repositories.ICartItemRepository;
 import com.gomitolo.be.repositories.ICartRepository;
-import com.gomitolo.be.repositories.IProductRepository;
 import com.gomitolo.be.services.interfaces.ICartItemServices;
 
 import lombok.RequiredArgsConstructor;
@@ -21,9 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class CartItemImpl implements ICartItemServices{
 	private final ICartItemRepository ciR;
-	private final ICartRepository cR;
-	private final IProductRepository pR;
-	
+	private final ICartRepository cR;	
 
 //	@Override
 //	public void create(CartItemReq req) throws Exception {

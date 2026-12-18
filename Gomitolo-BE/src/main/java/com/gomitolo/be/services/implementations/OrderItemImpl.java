@@ -4,16 +4,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.gomitolo.be.dto.input.OrderItemReq;
 import com.gomitolo.be.dto.output.OrderItemDTO;
-import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.OrderItemMap;
 import com.gomitolo.be.models.OrderItem;
-import com.gomitolo.be.models.Orders;
-import com.gomitolo.be.models.Product;
 import com.gomitolo.be.repositories.IOrderItemRepository;
-import com.gomitolo.be.repositories.IOrdersRepository;
-import com.gomitolo.be.repositories.IProductRepository;
 import com.gomitolo.be.services.interfaces.IOrderItemServices;
 
 import lombok.RequiredArgsConstructor;
