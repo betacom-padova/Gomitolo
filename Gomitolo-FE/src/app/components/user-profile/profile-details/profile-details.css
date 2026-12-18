@@ -1,0 +1,67 @@
+/* Profile details container */
+.details-container {
+  width: 100%;
+  max-width: 500px;
+}
+
+/* Form layout */
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* Individual form field */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Input fields */
+input {
+  width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* Form action buttons */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Buttons */
+button {
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+/* Disabled buttons */
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Error messages */
+.error {
+  color: #b00020;
+  font-size: 14px;
+}
+
+/* Success messages */
+.success {
+  color: #237a35;
+  font-size: 14px;
+}
+
+/* Invalid input fields */
+input.ng-invalid.ng-touched {
+  border: 1px solid #b00020;
+}

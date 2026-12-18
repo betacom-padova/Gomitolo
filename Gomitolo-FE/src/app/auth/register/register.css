@@ -1,0 +1,69 @@
+/* Registration container */
+.register-container {
+  width: 100%;
+  max-width: 450px;
+  margin: 40px auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Registration form layout */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Individual form field */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Input fields */
+input {
+  width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* Password input and visibility button */
+.password-field {
+  display: flex;
+  gap: 8px;
+}
+
+.password-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Buttons */
+button {
+  padding: 10px;
+  cursor: pointer;
+}
+
+/* Disabled buttons */
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Validation and backend errors */
+.error {
+  color: #b00020;
+  font-size: 13px;
+}
+
+/* Success messages */
+.success {
+  color: #237a35;
+  font-size: 14px;
+}
+
+/* Invalid form fields */
+input.ng-invalid.ng-touched {
+  border: 1px solid #b00020;
+}

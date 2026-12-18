@@ -1,0 +1,61 @@
+<section class="login-container">
+  <h1>Accedi</h1>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+    <!-- USERNAME -->
+
+    <div class="form-field">
+      <label for="username">Username *</label>
+
+      <input
+        id="username"
+        type="text"
+        formControlName="username"
+        autocomplete="username"
+        required
+      />
+
+      @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
+        <small class="error"> Inserisci il tuo username. </small>
+      }
+    </div>
+
+    <!-- PASSWORD -->
+
+    <div class="form-field">
+      <label for="password">Password *</label>
+
+      <div class="password-field">
+        <input
+          id="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          required
+        />
+
+        <button type="button" (click)="togglePassword()">
+          {{ showPassword() ? 'Nascondi' : 'Mostra' }}
+        </button>
+      </div>
+
+      @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+        <small class="error"> Inserisci la tua password. </small>
+      }
+    </div>
+
+    <!-- AUTHENTICATION ERROR -->
+
+    @if (errorMessage()) {
+      <p class="error" role="alert">
+        {{ errorMessage() }}
+      </p>
+    }
+
+    <!-- SUBMIT BUTTON -->
+
+    <button type="submit" [disabled]="isLoading()">
+      {{ isLoading() ? 'Accesso in corso...' : 'Accedi' }}
+    </button>
+  </form>
+</section>

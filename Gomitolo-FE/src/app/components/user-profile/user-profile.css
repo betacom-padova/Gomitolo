@@ -1,0 +1,42 @@
+/* Main profile container */
+.profile-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Profile header */
+.profile-header {
+  margin-bottom: 30px;
+}
+
+/* Profile navigation layout */
+.profile-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #ccc;
+}
+
+/* Profile navigation buttons */
+.profile-navigation button {
+  padding: 12px 20px;
+  border: 1px solid #ccc;
+  background-color: white;
+  cursor: pointer;
+}
+
+/* Currently selected section */
+.profile-navigation button.active {
+  background-color: #e5e5e5;
+  font-weight: bold;
+  border-bottom: 3px solid #333;
+}
+
+/* Profile section content */
+.profile-content {
+  padding: 25px 0;
+}

@@ -1,0 +1,151 @@
+<section class="register-container">
+  <h1>Crea un account</h1>
+
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+    <!-- USERNAME -->
+
+    <div class="form-field">
+      <label for="username">Username *</label>
+
+      <input
+        id="username"
+        type="text"
+        formControlName="username"
+        autocomplete="username"
+        maxlength="50"
+        required
+      />
+
+      @if (registerForm.controls.username.touched) {
+        @if (
+          registerForm.controls.username.hasError('required') ||
+          registerForm.controls.username.hasError('pattern')
+        ) {
+          <small class="error"> Inserisci uno username. </small>
+        } @else if (registerForm.controls.username.hasError('maxlength')) {
+          <small class="error"> Lo username non può superare i 50 caratteri. </small>
+        }
+      }
+    </div>
+
+    <!-- PHONE NUMBER -->
+
+    <div class="form-field">
+      <label for="phoneNumber"> Numero di telefono </label>
+
+      <input
+        id="phoneNumber"
+        type="tel"
+        formControlName="phoneNumber"
+        autocomplete="tel"
+        maxlength="20"
+      />
+
+      @if (
+        registerForm.controls.phoneNumber.touched &&
+        registerForm.controls.phoneNumber.hasError('maxlength')
+      ) {
+        <small class="error"> Il numero di telefono non può superare i 20 caratteri. </small>
+      }
+    </div>
+
+    <!-- EMAIL -->
+
+    <div class="form-field">
+      <label for="email">Email *</label>
+
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        maxlength="150"
+        required
+      />
+
+      @if (registerForm.controls.email.touched) {
+        @if (registerForm.controls.email.hasError('required')) {
+          <small class="error"> Inserisci un indirizzo email. </small>
+        } @else if (registerForm.controls.email.hasError('email')) {
+          <small class="error"> Inserisci un indirizzo email valido. </small>
+        } @else if (registerForm.controls.email.hasError('maxlength')) {
+          <small class="error"> L'email non può superare i 150 caratteri. </small>
+        }
+      }
+    </div>
+
+    <!-- PASSWORD -->
+
+    <div class="form-field">
+      <label for="password">Password *</label>
+
+      <div class="password-field">
+        <input
+          id="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="new-password"
+          required
+        />
+
+        <button type="button" (click)="togglePassword()">
+          {{ showPassword() ? 'Nascondi' : 'Mostra' }}
+        </button>
+      </div>
+
+      @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+        <small class="error"> Inserisci una password valida. </small>
+      }
+    </div>
+
+    <!-- CONFIRM PASSWORD -->
+
+    <div class="form-field">
+      <label for="confirmPassword"> Conferma password * </label>
+
+      <div class="password-field">
+        <input
+          id="confirmPassword"
+          [type]="showConfirmPassword() ? 'text' : 'password'"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          required
+        />
+
+        <button type="button" (click)="toggleConfirmPassword()">
+          {{ showConfirmPassword() ? 'Nascondi' : 'Mostra' }}
+        </button>
+      </div>
+
+      @if (registerForm.controls.confirmPassword.touched) {
+        @if (registerForm.controls.confirmPassword.hasError('required')) {
+          <small class="error"> Conferma la password. </small>
+        } @else if (registerForm.hasError('passwordMismatch')) {
+          <small class="error"> Le password non coincidono. </small>
+        }
+      }
+    </div>
+
+    <!-- ERROR MESSAGE -->
+
+    @if (errorMessage()) {
+      <p class="error" role="alert">
+        {{ errorMessage() }}
+      </p>
+    }
+
+    <!-- SUCCESS MESSAGE -->
+
+    @if (successMessage()) {
+      <p class="success" role="status">
+        {{ successMessage() }}
+      </p>
+    }
+
+    <!-- SUBMIT BUTTON -->
+
+    <button type="submit" [disabled]="isLoading()">
+      {{ isLoading() ? 'Registrazione in corso...' : 'Registrati' }}
+    </button>
+  </form>
+</section>

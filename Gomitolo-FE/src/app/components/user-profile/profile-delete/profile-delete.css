@@ -1,0 +1,35 @@
+/* Account deletion section */
+.delete-container {
+  width: 100%;
+  max-width: 600px;
+}
+
+/* Account deletion warning */
+.warning-container {
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid #b00020;
+  background-color: #fff5f5;
+  border-radius: 4px;
+}
+
+/* Warning title */
+.warning-container h3 {
+  color: #b00020;
+  margin-top: 0;
+}
+
+/* Delete account button */
+.delete-button {
+  padding: 12px 20px;
+  background-color: #b00020;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Delete button hover state */
+.delete-button:hover {
+  background-color: #850018;
+}

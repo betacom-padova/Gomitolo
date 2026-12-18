@@ -1,0 +1,23 @@
+<section class="delete-container">
+  <h2>Elimina account</h2>
+
+  <!-- ACCOUNT DELETION WARNING -->
+
+  <div class="warning-container">
+    <h3>Attenzione: questa operazione è irreversibile</h3>
+
+    <p>Eliminando il tuo account perderai l'accesso al tuo profilo e ai servizi associati.</p>
+
+    <p>Una volta completata, questa operazione non potrà essere annullata.</p>
+  </div>
+
+  <!-- DELETE ACCOUNT BUTTON -->
+
+  <button type="button" class="delete-button" (click)="openDialog()">Elimina il mio account</button>
+
+  <!-- ACCOUNT DELETION DIALOG -->
+
+  @if (isDialogOpen()) {
+    <app-account-delete (closed)="closeDialog()"> </app-account-delete>
+  }
+</section>
