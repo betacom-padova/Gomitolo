@@ -25,49 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 public class OrderItemImpl implements IOrderItemServices{
 
 	private final IOrderItemRepository oiR;
-	private final IOrdersRepository oR;
-	private final IProductRepository pR;
-	
-
-	@Override
-	public void create(OrderItemReq req) throws Exception {
-		log.debug("create {}", req);
-		OrderItem ci = new OrderItem();
-		Integer orderID = req.getOrderID();
-		Integer prodID = req.getProductID();
-		Orders order = oR.findById(orderID)
-				.orElseThrow(()->new GomitoloException("cart-no-id"));
-		Product prod = pR.findById(prodID)
-				.orElseThrow(()-> new GomitoloException("product-no-id"));
-		
-		if(oiR.existsByOrder_IdAndProduct_Id(orderID, prodID)) {
-			throw new GomitoloException("item-already-exists");
-		}
-		ci.setOrder(order);
-		ci.setProduct(prod);
-		ci.setQuantity(req.getQuantity());
-		ci.setUnitPrice(req.getUnitPrice());
-		ci.setProductName(req.getProductName());
-		oiR.save(ci);
-	}
-
-	@Override
-	public void update(OrderItemReq req) throws Exception {
-		log.debug("update {}", req);
-		OrderItem ci = oiR.findById(req.getId())
-				.orElseThrow(()->new GomitoloException("item-no-id"));
-		if(req.getQuantity() <= 0) throw new GomitoloException("item-invalid-quantity");
-		ci.setQuantity(req.getQuantity());
-		oiR.save(ci);
-	}
-
-	@Override
-	public void delete(Integer orderItemID) throws Exception {
-		log.debug("delete {}", orderItemID);
-		OrderItem oi = oiR.findById(orderItemID)
-				.orElseThrow(() -> new GomitoloException("item-no-id"));
-		oiR.delete(oi);
-	}
 
 	@Override
 	public List<OrderItemDTO> list() throws Exception {

@@ -28,37 +28,6 @@ public class OrderItemController {
 
 	private final IOrderItemServices oiS;
 	
-	/*
-	 * @PostMapping("/create") public ResponseEntity<ResponseDTO> create(
-	 * 
-	 * @Validated(ValidationGroup.Create.class)
-	 * 
-	 * @RequestBody OrderItemReq req) throws Exception{
-	 * 
-	 * oiS.create(req); return ResponseEntity.ok(ResponseDTO.builder()
-	 * .msg("create sucessfull") .build() ); }
-	 */
-	
-	@PatchMapping("/update")
-	public ResponseEntity<ResponseDTO> update(
-			@Validated(ValidationGroup.Update.class)
-			@RequestBody OrderItemReq req) throws Exception{
-			
-		oiS.update(req);			
-		return ResponseEntity.ok(ResponseDTO.builder()
-					.msg("update sucessfull")
-					.build()
-					);
-		}
-	
-	@DeleteMapping("/delete/{id}")
-	public ResponseEntity<ResponseDTO> delete(@PathVariable Integer id) throws Exception{
-		oiS.delete(id);
-		return ResponseEntity.ok(ResponseDTO.builder()
-				.msg("delete sucessfull")
-				.build()
-				);
-	}
 	
 	@GetMapping("list")
 	public ResponseEntity<Object> list() throws Exception{
