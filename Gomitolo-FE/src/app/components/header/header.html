@@ -1,0 +1,41 @@
+<header class="site-header">
+  <div class="header-container">
+    
+    <!-- Lato Sinistro: Logo -->
+    <div class="header-left">
+      <a routerLink="/" class="logo-area">
+        <img src="img/logo_gomitolo.webp" alt="Gomitolo Logo" class="logo-img">
+      </a>
+    </div>
+
+    <!-- Centro: Menu di navigazione -->
+    <div class="header-center">
+      <nav class="nav-links">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">Home</a>
+        <a routerLink="/gatti" routerLinkActive="active" class="nav-item">Gatti</a>
+        
+        <!-- Menu a tendina Negozio -->
+        <div class="nav-item dropdown">
+          <a routerLink="/negozio" routerLinkActive="active" class="dropdown-toggle">Negozio</a>
+          <div class="dropdown-menu">
+            <a routerLink="/negozio/cibo" class="dropdown-item">Cibo</a>
+            <a routerLink="/negozio/accessori" class="dropdown-item">Accessori</a>
+          </div>
+        </div>
+
+        <a routerLink="/chi-siamo" routerLinkActive="active" class="nav-item">Chi siamo</a>
+      </nav>
+    </div>
+
+    <!-- Lato Destro: Registrati, Accedi e Carrello -->
+    <div class="header-right">
+      <a routerLink="/register" class="auth-link">Registrati</a>
+      <a routerLink="/login" class="auth-link login-btn">Accedi</a>
+      <a routerLink="/cart" class="icon-btn" title="Carrello">
+        <!-- Icona Carrello (SVG) -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+      </a>
+    </div>
+
+  </div>
+</header>
