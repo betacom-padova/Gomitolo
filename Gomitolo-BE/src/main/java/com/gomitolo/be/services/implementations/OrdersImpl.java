@@ -4,7 +4,6 @@ package com.gomitolo.be.services.implementations;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -112,9 +111,9 @@ public class OrdersImpl implements IOrdersServices {
 	@Override
 	@Transactional
 	public void delete(Integer id) throws Exception {
-		log.debug("delete cart {}", id);
-		Orders o = ordersR.findByUser_IdUser(id)
-				.orElseThrow(() -> new GomitoloException("cart-ntfnd"));
+		log.debug("delete orders {}", id);
+		Orders o = ordersR.findById(id)
+				.orElseThrow(() -> new GomitoloException("orders-ntfnd"));
 
 		ordersR.delete(o);
 	}
@@ -128,8 +127,9 @@ public class OrdersImpl implements IOrdersServices {
 	}
 
 	@Override
-	public Optional<Orders> findByUserId(Integer userId) {
-		return ordersR.findByUser_IdUser(userId);
+	public List<OrdersDTO> findByUserId(Integer userId) {
+		List<Orders> orders = ordersR.findByUser_IdUser(userId);
+		return OrdersMap.buildOrdersDTO(orders);
 	}
 
 	private BigDecimal priceOf(List<CartItem> cartItems) {
