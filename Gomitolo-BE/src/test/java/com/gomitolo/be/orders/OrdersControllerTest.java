@@ -244,4 +244,33 @@ public class OrdersControllerTest {
         // 5. Verifichiamo che l'ordine sia stato eliminato
         assertFalse(ordersR.existsById(orderId));
     }
+   
+    
+    @Test
+    @Order(8)
+    public void ListOrder() throws Exception {
+        log.debug("case deleteOrder:");
+
+        // 1. Svuotiamo preventivamente le tabelle per evitare violazioni di chiave esterna
+        CartItemReq cartReq = new CartItemReq();
+        cartReq.setCartID(cart.getId());
+        cartReq.setProductID(food.getId());
+        cartReq.setQuantity(1);
+        cartS.updateItem(cartReq);
+
+        // 2. Creiamo direttamente l'ordine sul database valorizzando tutti i campi obbligatori (es. createdAt)
+        OrdersReq createReq = new OrdersReq();
+        createReq.setUserID(user.getIdUser());
+        createReq.setPaymentMethod("CREDIT_CARD");
+        createReq.setShippingAddress("indirizzo delete");
+
+        helper.post("/rest/orders/create", createReq)
+                .andExpect(status().isOk());
+        
+
+        helper.get("/rest/orders/list")
+                .andExpect(status().isOk());
+    }
+    
+    
 }
