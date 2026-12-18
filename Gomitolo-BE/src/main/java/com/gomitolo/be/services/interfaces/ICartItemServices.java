@@ -2,7 +2,6 @@ package com.gomitolo.be.services.interfaces;
 
 import java.util.List;
 
-import com.gomitolo.be.dto.input.CartItemReq;
 import com.gomitolo.be.dto.output.CartItemDTO;
 
 public interface ICartItemServices {

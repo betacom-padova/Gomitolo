@@ -96,6 +96,10 @@ public class OrdersImpl implements IOrdersServices {
 		if (order.getStatus() != OrderStatus.PENDING) {
 			throw new GomitoloException("order-not-editable");
 		}
+		
+		if (req.getStatus() != null) {
+			order.setStatus(OrderStatus.valueOf(req.getStatus()));
+		}
 
 		if (req.getPaymentMethod() != null) {
 			order.setPaymentMethod(PaymentMethod.valueOf(req.getPaymentMethod()));
