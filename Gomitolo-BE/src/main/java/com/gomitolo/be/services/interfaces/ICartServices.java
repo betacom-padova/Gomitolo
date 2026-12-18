@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.gomitolo.be.dto.input.CartItemReq;
 import com.gomitolo.be.dto.output.CartItemDTO;
-import com.gomitolo.be.dto.output.OrderItemDTO;
 
 public interface ICartServices {
 
