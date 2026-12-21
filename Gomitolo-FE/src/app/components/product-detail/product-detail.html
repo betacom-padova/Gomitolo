@@ -1,0 +1,38 @@
+@if (product; as p) {
+  <div class="product-detail">
+    <img [src]="p.imageUrl" [alt]="p.name" />
+
+    <div class="info">
+      <h2>{{ p.name }}</h2>
+
+      @if (isFood(p)) {
+        <p class="brand">{{ p.brand }}</p>
+      } @else {
+        <p class="brand">{{ p.material }}</p>
+      }
+
+      <div class="price-row">
+        <span class="price">{{ p.price | number: '1.2-2' }}&euro;</span>
+        @if (isFood(p)) {
+          <span class="weight">{{ p.weight }} kg</span>
+          <span class="age-badge">{{ p.ageCategory }}</span>
+        } @else {
+          <span class="weight">{{ p.size }}</span>
+          <span class="age-badge">{{ p.color }}</span>
+        }
+      </div>
+
+      <p class="description">{{ p.description }}</p>
+
+      @if (isFood(p)) {
+        <p class="expiry">
+          DA CONSUMARSI PREFERIBILMENTE ENTRO {{ p.expirationDate | date: 'dd/MM/yyyy' }}
+        </p>
+      }
+
+      <p class="code">cod. {{ p.code }}</p>
+    </div>
+  </div>
+} @else {
+  <p>Prodotto non trovato.</p>
+}

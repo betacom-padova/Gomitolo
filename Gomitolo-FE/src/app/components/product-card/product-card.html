@@ -1,6 +1,8 @@
-<div class="product-card">
+<a class="product-card" [routerLink]="['/negozio', product().id]">
   <img [src]="product().imageUrl" [alt]="product().name" />
   <h3>{{ product().name }}</h3>
   <p class="price">{{ product().price | number: '1.2-2' }}&euro;</p>
-  <button type="button" (click)="onAddToCart()">AGGIUNGI AL CARRELLO</button>
-</div>
+  <button type="button" (click)="onAddToCart(); $event.stopPropagation()">
+    AGGIUNGI AL CARRELLO
+  </button>
+</a>

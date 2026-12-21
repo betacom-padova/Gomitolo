@@ -1,45 +1,75 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ProductCard } from '../product-card/product-card';
 import { FoodService } from '../../services/food-service';
 import { AccessoryService } from '../../services/accessory-service';
-import { Food, Accessory, Product } from '../../models/product';
+import { Product } from '../../models/product';
 
 @Component({
-  imports: [ProductCard],
+  imports: [ProductCard, FormsModule],
   selector: 'app-products-tab',
   styleUrl: './products-tab.css',
   templateUrl: './products-tab.html',
 })
-export class ProductsTab {
+export class ProductsTab implements OnInit {
   private foodS = inject(FoodService);
   private accessoryS = inject(AccessoryService);
 
   activeTab = signal<'cibo' | 'accessori'>('cibo');
-  searchText = signal('');
 
-  foodList = signal<Food[]>([]);
-  accessoryList = signal<Accessory[]>([]);
+  searchText: string = '';
+  foodTypeFilter: string = '';
+  brandFilter: string = '';
+  ageCategoryFilter: string = '';
 
-  products = computed<Product[]>(() => {
-    const list = this.activeTab() === 'cibo' ? this.foodList() : this.accessoryList();
-    const search = this.searchText().trim().toLowerCase();
-    return search ? list.filter((p) => p.name.toLowerCase().includes(search)) : list;
-  });
+  foodTypeLabels: Record<string, string> = { DRY: 'Secco', WET: 'Umido' };
+  ageCategoryLabels: Record<string, string> = { KITTEN: 'Cucciolo', ADULT: 'Adulto', SENIOR: 'Senior' };
 
-  constructor() {
-    this.loadFood();
-    this.loadAccessory();
+  get foodList() {
+    return this.foodS.foodList();
   }
 
-  loadFood() {
-    this.foodS.list().subscribe((list) => this.foodList.set(list));
+  get accessoryList() {
+    return this.accessoryS.accessoryList();
   }
 
-  loadAccessory() {
-    this.accessoryS.list().subscribe((list) => this.accessoryList.set(list));
+  foodTypes = computed(() => [...new Set(this.foodS.foodList().map((f) => f.foodType))]);
+  brands = computed(() => [...new Set(this.foodS.foodList().map((f) => f.brand))]);
+  ageCategories = computed(() => [...new Set(this.foodS.foodList().map((f) => f.ageCategory))]);
+
+  get hasActiveFilters() {
+    return !!this.searchText || !!this.foodTypeFilter || !!this.brandFilter || !!this.ageCategoryFilter;
+  }
+
+  get products(): Product[] {
+    const search = this.searchText.trim().toLowerCase();
+
+    if (this.activeTab() === 'accessori') {
+      const list = this.accessoryList;
+      return search ? list.filter((p) => p.name.toLowerCase().includes(search)) : list;
+    }
+
+    let list = this.foodList;
+    if (search) list = list.filter((p) => p.name.toLowerCase().includes(search));
+    if (this.foodTypeFilter) list = list.filter((p) => p.foodType === this.foodTypeFilter);
+    if (this.brandFilter) list = list.filter((p) => p.brand === this.brandFilter);
+    if (this.ageCategoryFilter) list = list.filter((p) => p.ageCategory === this.ageCategoryFilter);
+    return list;
+  }
+
+  ngOnInit(): void {
+    this.foodS.list();
+    this.accessoryS.list();
   }
 
   selectTab(tab: 'cibo' | 'accessori') {
     this.activeTab.set(tab);
+  }
+
+  clearFilters() {
+    this.searchText = '';
+    this.foodTypeFilter = '';
+    this.brandFilter = '';
+    this.ageCategoryFilter = '';
   }
 }

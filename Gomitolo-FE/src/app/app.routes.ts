@@ -7,6 +7,7 @@ import { Register } from './auth/register/register';
 import { Login } from './auth/login/login';
 import { UserProfile } from './components/user-profile/user-profile';
 import { ProductsTab } from './components/products-tab/products-tab';
+import { ProductDetail } from './components/product-detail/product-detail';
 
 export const routes: Routes = [
   {
@@ -44,6 +45,10 @@ export const routes: Routes = [
       {
         path: 'negozio',
         component: ProductsTab,
+      },
+      {
+        path: 'negozio/:id',
+        component: ProductDetail,
       },
     ],
   },

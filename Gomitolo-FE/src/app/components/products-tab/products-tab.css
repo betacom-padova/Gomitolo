@@ -1,38 +1,100 @@
 .products-tab {
-  padding: 16px;
+  background-color: #a3651d;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.panel {
+  width: 100%;
+  max-width: 1100px;
+  background-color: #c9802c;
+  border-radius: 12px;
+  padding: 24px;
 }
 
 .tabs {
   display: flex;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .tabs button {
-  background: none;
+  background-color: #c9802c;
   border: none;
-  border-bottom: 3px solid transparent;
-  padding: 8px 4px;
-  font-weight: bold;
+  border-radius: 10px 10px 0 0;
+  padding: 10px 22px;
+  font-weight: 600;
+  color: #ffffff;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.tabs button:hover {
+  background-color: #d68f36;
 }
 
 .tabs button.active {
-  border-bottom-color: #e8972a;
+  background-color: #e8972a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .filters {
-  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
 }
 
-.filters input {
-  padding: 6px 10px;
-  border-radius: 20px;
-  border: 1px solid #ccc;
+.filters input,
+.filters select {
+  background-color: #ddbb86;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: none;
+  font-weight: 600;
+  color: #4a3115;
+  height: 40px;
+  box-sizing: border-box;
+}
+
+.filters select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%234a3115' d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+  cursor: pointer;
+}
+
+.filters select option {
+  background-color: #fdf6ea;
+  color: #4a3115;
+  font-weight: 500;
+}
+
+.filters .clear-filters {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid #1f4d2c;
+  background: #ddbb86;
+  color: #1f4d2c;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.filters .clear-filters:hover {
+  background-color: #e7cba0;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
 }

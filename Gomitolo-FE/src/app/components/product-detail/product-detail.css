@@ -1,0 +1,48 @@
+.product-detail {
+  display: flex;
+  gap: 24px;
+  padding: 16px;
+  background-color: #e8972a;
+  border-radius: 8px;
+  color: #ffffff;
+}
+
+.product-detail img {
+  width: 320px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.info {
+  flex: 1;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.price {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.age-badge {
+  background-color: #1f4d2c;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 0.8rem;
+}
+
+.description {
+  margin: 12px 0;
+}
+
+.expiry,
+.code {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}

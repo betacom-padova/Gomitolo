@@ -1,4 +1,5 @@
 <div class="products-tab">
+ <div class="panel">
   <div class="tabs">
     <button type="button" [class.active]="activeTab() === 'cibo'" (click)="selectTab('cibo')">
       CIBO
@@ -9,17 +10,40 @@
   </div>
 
   <div class="filters">
-    <input
-      type="text"
-      placeholder="Cerca..."
-      [value]="searchText()"
-      (input)="searchText.set($any($event.target).value)"
-    />
+    <input type="text" placeholder="Cerca..." name="search" [(ngModel)]="searchText" />
+
+    @if (activeTab() === 'cibo') {
+      <select name="foodType" [(ngModel)]="foodTypeFilter">
+        <option value="" disabled>Tipo di cibo</option>
+        @for (type of foodTypes(); track type) {
+          <option [value]="type">{{ foodTypeLabels[type] ?? type }}</option>
+        }
+      </select>
+
+      <select name="brand" [(ngModel)]="brandFilter">
+        <option value="" disabled>Marca</option>
+        @for (brand of brands(); track brand) {
+          <option [value]="brand">{{ brand }}</option>
+        }
+      </select>
+
+      <select name="ageCategory" [(ngModel)]="ageCategoryFilter">
+        <option value="" disabled>Età</option>
+        @for (age of ageCategories(); track age) {
+          <option [value]="age">{{ ageCategoryLabels[age] ?? age }}</option>
+        }
+      </select>
+    }
+
+    @if (hasActiveFilters) {
+      <button type="button" class="clear-filters" (click)="clearFilters()">Cancella filtri</button>
+    }
   </div>
 
   <div class="grid">
-    @for (product of products(); track product.id) {
+    @for (product of products; track product.id) {
       <app-product-card [product]="product" />
     }
   </div>
+ </div>
 </div>
