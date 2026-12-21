@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../services/auth-service';
@@ -16,6 +17,7 @@ export class Login {
 
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   // COMPONENT STATE
 
@@ -81,13 +83,12 @@ export class Login {
       )
       .subscribe({
         next: () => {
-          // Clear credentials after successful authentication
+          // Clear sensitive form data
           this.loginForm.reset();
-
-          // Restore password visibility
           this.showPassword.set(false);
 
-          // The root component automatically displays the user profile
+          // Redirect the authenticated user to the profile page
+          this.router.navigate(['/profile']);
         },
 
         error: (error) => {
