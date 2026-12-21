@@ -4,6 +4,9 @@ import java.util.List;
 
 import com.gomitolo.be.dto.input.ProductReq;
 import com.gomitolo.be.dto.output.ProductDTO;
+import com.gomitolo.be.enums.AccessoryType;
+import com.gomitolo.be.enums.AgeCategory;
+import com.gomitolo.be.enums.FoodType;
 import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.models.Product;
 
@@ -22,5 +25,14 @@ public interface IProductServices {
             Integer id,
             String name,
             Integer productTypeId) throws GomitoloException;
+    
+    List<ProductDTO> filter(
+    	    		String name,
+    	    		String code,
+    	    		String productType,
+    	    		AccessoryType accessoryType,
+    	    		FoodType foodType,
+    	    		String brand,
+    	    		AgeCategory ageCategory) throws GomitoloException;
 
 }
