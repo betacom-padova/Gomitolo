@@ -13,26 +13,39 @@
     <input type="text" placeholder="Cerca..." name="search" [(ngModel)]="searchText" />
 
     @if (activeTab() === 'cibo') {
-      <select name="foodType" [(ngModel)]="foodTypeFilter">
-        <option value="" disabled>Tipo di cibo</option>
-        @for (type of foodTypes(); track type) {
-          <option [value]="type">{{ foodTypeLabels[type] ?? type }}</option>
-        }
-      </select>
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-select
+          name="foodType"
+          [(ngModel)]="foodTypeFilter"
+          panelClass="filter-panel" disableOptionCentering="true" hideSingleSelectionIndicator="true"
+          placeholder="Tipo di cibo"
+        >
+          @for (type of foodTypes(); track type) {
+            <mat-option [value]="type">{{ foodTypeLabels[type] ?? type }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
 
-      <select name="brand" [(ngModel)]="brandFilter">
-        <option value="" disabled>Marca</option>
-        @for (brand of brands(); track brand) {
-          <option [value]="brand">{{ brand }}</option>
-        }
-      </select>
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-select name="brand" [(ngModel)]="brandFilter" panelClass="filter-panel" disableOptionCentering="true" hideSingleSelectionIndicator="true" placeholder="Marca">
+          @for (brand of brands(); track brand) {
+            <mat-option [value]="brand">{{ brand }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
 
-      <select name="ageCategory" [(ngModel)]="ageCategoryFilter">
-        <option value="" disabled>Età</option>
-        @for (age of ageCategories(); track age) {
-          <option [value]="age">{{ ageCategoryLabels[age] ?? age }}</option>
-        }
-      </select>
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-select
+          name="ageCategory"
+          [(ngModel)]="ageCategoryFilter"
+          panelClass="filter-panel" disableOptionCentering="true" hideSingleSelectionIndicator="true"
+          placeholder="Età"
+        >
+          @for (age of ageCategories(); track age) {
+            <mat-option [value]="age">{{ ageCategoryLabels[age] ?? age }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
     }
 
     @if (hasActiveFilters) {

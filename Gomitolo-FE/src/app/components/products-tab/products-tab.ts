@@ -1,12 +1,14 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { ProductCard } from '../product-card/product-card';
 import { FoodService } from '../../services/food-service';
 import { AccessoryService } from '../../services/accessory-service';
 import { Product } from '../../models/product';
 
 @Component({
-  imports: [ProductCard, FormsModule],
+  imports: [ProductCard, FormsModule, MatFormFieldModule, MatSelectModule],
   selector: 'app-products-tab',
   styleUrl: './products-tab.css',
   templateUrl: './products-tab.html',

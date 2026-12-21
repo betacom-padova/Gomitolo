@@ -49,8 +49,7 @@
   margin-bottom: 24px;
 }
 
-.filters input,
-.filters select {
+.filters input {
   background-color: #ddbb86;
   padding: 9px 16px;
   border-radius: 999px;
@@ -61,21 +60,70 @@
   box-sizing: border-box;
 }
 
-.filters select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%234a3115' d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 14px;
-  cursor: pointer;
+.filter-field {
+  width: 170px;
 }
 
-.filters select option {
-  background-color: #fdf6ea;
-  color: #4a3115;
-  font-weight: 500;
+::ng-deep .filter-field .mat-mdc-text-field-wrapper {
+  background-color: #ddbb86;
+  border-radius: 999px !important;
+}
+
+
+::ng-deep .filter-field .mdc-notched-outline__leading,
+::ng-deep .filter-field .mdc-notched-outline__notch,
+::ng-deep .filter-field .mdc-notched-outline__trailing {
+  border-color: transparent !important;
+  border-radius: 999px !important;
+}
+
+::ng-deep .filter-field .mat-mdc-form-field-infix {
+  min-height: 40px;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+::ng-deep .filter-field .mdc-floating-label,
+::ng-deep .filter-field .mat-mdc-select-value {
+  color: #4a3115 !important;
+  font-weight: 600;
+}
+
+::ng-deep .filter-field .mat-mdc-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+::ng-deep .filter-field .mat-mdc-select-value {
+  text-align: center;
+  flex: none;
+}
+
+::ng-deep .filter-field .mat-mdc-select-arrow-wrapper {
+  display: none;
+}
+
+.filter-field {
+  position: relative;
+}
+
+.filter-field::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%234a3115' d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 14px;
+  pointer-events: none;
+}
+
+::ng-deep .filter-field .mat-mdc-form-field-subscript-wrapper {
+  display: none;
 }
 
 .filters .clear-filters {
