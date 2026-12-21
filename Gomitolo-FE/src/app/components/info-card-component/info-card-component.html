@@ -1,0 +1,15 @@
+<article class="info-card">
+    <div class="image-container">
+        <img [src]="image()" [alt]="alt()">
+    </div>
+
+    <div class="info-content">
+        <h2>{{title()}} </h2>
+        <p>{{description()}} </p>
+        @if (buttonText() && route()) {
+            <a class="info-button" [routerLink]="route()">
+                {{buttonText()}}
+            </a>
+        }
+    </div>
+</article>
