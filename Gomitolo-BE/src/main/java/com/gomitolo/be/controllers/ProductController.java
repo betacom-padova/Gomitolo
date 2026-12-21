@@ -1,11 +1,17 @@
 package com.gomitolo.be.controllers;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gomitolo.be.dto.output.ProductDTO;
+import com.gomitolo.be.enums.AccessoryType;
+import com.gomitolo.be.enums.AgeCategory;
+import com.gomitolo.be.enums.FoodType;
 import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.services.interfaces.IProductServices;
 
@@ -33,6 +39,22 @@ public class ProductController {
             @RequestParam(required = false) Integer productTypeId) throws GomitoloException {
         log.info("listBy products - id: {}, name: {}, productTypeId: {}", id, name, productTypeId);
         return ResponseEntity.ok(prodS.listBy(id, name, productTypeId));
+    }
+    
+    @GetMapping("/filter")
+    public List<ProductDTO> filter(
+        @RequestParam(required = false) String name,
+        @RequestParam(required = false) String code,
+        @RequestParam(required = false) String productType,
+        @RequestParam(required = false) AccessoryType accessoryType,
+        @RequestParam(required = false) FoodType foodType,
+        @RequestParam(required = false) String brand,
+        @RequestParam(required = false) AgeCategory ageCategory
+    ) {
+        return prodS.filter(
+            name, code, productType, accessoryType,
+            foodType, brand, ageCategory
+        );
     }
 
 }

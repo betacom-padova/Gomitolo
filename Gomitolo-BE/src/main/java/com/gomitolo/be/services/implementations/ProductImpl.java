@@ -7,6 +7,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gomitolo.be.dto.input.ProductReq;
 import com.gomitolo.be.dto.output.ProductDTO;
+import com.gomitolo.be.enums.AccessoryType;
+import com.gomitolo.be.enums.AgeCategory;
+import com.gomitolo.be.enums.FoodType;
 import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.ProductMap;
 import com.gomitolo.be.models.Product;
@@ -118,5 +121,23 @@ public class ProductImpl implements IProductServices {
 
         return ProductMap.buildProductDTO(filtered);
     }
+
+	@Override
+	public List<ProductDTO> filter(
+		    String name,
+		    String code,
+		    String productType,
+		    AccessoryType accessoryType,
+		    FoodType foodType,
+		    String brand,
+		    AgeCategory ageCategory
+		) {
+		    return ProductMap.buildProductDTO(
+		        productR.filter(
+		            name, code, productType, accessoryType,
+		            foodType, brand, ageCategory
+		        )
+		    );
+		}
 
 }
