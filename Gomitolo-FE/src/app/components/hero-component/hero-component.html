@@ -1,0 +1,11 @@
+<section class="hero">
+    <img [src]="image()" [alt]="alt()">
+
+    <div class="hero-overlay">
+        <h1>{{tittle()}} </h1>
+        @if (description()) {
+            <p>{{description()}} </p>
+        }
+    </div>
+</section>
+
