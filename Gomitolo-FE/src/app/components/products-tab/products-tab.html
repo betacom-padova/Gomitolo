@@ -1,0 +1,25 @@
+<div class="products-tab">
+  <div class="tabs">
+    <button type="button" [class.active]="activeTab() === 'cibo'" (click)="selectTab('cibo')">
+      CIBO
+    </button>
+    <button type="button" [class.active]="activeTab() === 'accessori'" (click)="selectTab('accessori')">
+      ACCESSORI
+    </button>
+  </div>
+
+  <div class="filters">
+    <input
+      type="text"
+      placeholder="Cerca..."
+      [value]="searchText()"
+      (input)="searchText.set($any($event.target).value)"
+    />
+  </div>
+
+  <div class="grid">
+    @for (product of products(); track product.id) {
+      <app-product-card [product]="product" />
+    }
+  </div>
+</div>
