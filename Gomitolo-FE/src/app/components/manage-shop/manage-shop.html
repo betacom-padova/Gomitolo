@@ -1,0 +1,40 @@
+<!-- <div class="search-row">
+  <mat-form-field>
+    <mat-label>Nome</mat-label>
+    <input matInput type="text" name="nome" placeholder="Nome" [(ngModel)]="" />
+    @if (nome) {
+      <button mat-icon-button matSuffix (click)="nome = null" matTooltip="cancella">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Cognome</mat-label>
+    <input matInput type="text" name="cognome" placeholder="Cognome" [(ngModel)]="cognome" />
+    @if (cognome) {
+      <button mat-icon-button matSuffix (click)="cognome = null" matTooltip="cancella">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Attività</mat-label>
+    <mat-select name="attivita" [(ngModel)]="attivita">
+      @for (at of attivitaList; track at.id) {
+        <mat-option value="{{ at.id }}">{{ at.descrizione }}</mat-option>
+      }
+    </mat-select>
+    @if (attivita) {
+      <button mat-icon-button matSuffix (click)="attivita = null" matTooltip="cancella">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </mat-form-field>
+  
+  <button mat-mini-fab (click)="search()" aria-label="cerca soci" class="search-button">
+    <mat-icon>search</mat-icon>
+  </button>
+</div>
+ -->
