@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
-
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
 import { LoginRequest } from '../../models/login-request';
 
@@ -16,6 +16,7 @@ export class Login {
 
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   // COMPONENT STATE
 
@@ -80,14 +81,18 @@ export class Login {
         finalize(() => this.isLoading.set(false)),
       )
       .subscribe({
-        next: () => {
+        next: (response) => {
           // Clear credentials after successful authentication
           this.loginForm.reset();
 
           // Restore password visibility
           this.showPassword.set(false);
 
-          // The root component automatically displays the user profile
+          if (response.role === 'ADMIN') {
+            this.router.navigate(['/home']);
+          } else {
+            this.router.navigate(['/profile']);
+          }
         },
 
         error: (error) => {
