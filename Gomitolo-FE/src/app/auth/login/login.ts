@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize } from 'rxjs';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
+
 import { AuthService } from '../../services/auth-service';
 import { LoginRequest } from '../../models/login-request';
 
@@ -81,12 +82,13 @@ export class Login {
         finalize(() => this.isLoading.set(false)),
       )
       .subscribe({
-        next: (response) => {
-          // Clear credentials after successful authentication
+        next: () => {
+          // Clear sensitive form data
           this.loginForm.reset();
-
-          // Restore password visibility
           this.showPassword.set(false);
+
+          // Redirect the authenticated user to the profile page
+          this.router.navigate(['/profile']);
         },
 
         error: (error) => {
