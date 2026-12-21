@@ -87,12 +87,6 @@ export class Login {
 
           // Restore password visibility
           this.showPassword.set(false);
-
-          if (response.role === 'ADMIN') {
-            this.router.navigate(['/home']);
-          } else {
-            this.router.navigate(['/profile']);
-          }
         },
 
         error: (error) => {
