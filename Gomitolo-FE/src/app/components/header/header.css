@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,500,35;0,9..144,600,35;1,9..144,500,35&display=swap');
 
 :root {
@@ -5,41 +6,72 @@
   --font-display: 'Fraunces', Georgia, serif;
 }
 
-
 .site-header,
 .site-header a,
-.nav-item, 
-.dropdown-toggle, 
-.dropdown-item, 
+.nav-item,
+.dropdown-toggle,
+.dropdown-item,
 .auth-link {
   font-family: var(--font-sans, 'DM Sans', sans-serif) !important;
 }
 
+
+/* =========================================
+   HEADER FROSTED GLASS
+========================================= */
+
 .site-header {
   width: 100%;
-  height: 70px;
-  background-color: #ffffff;
-  border-bottom: 1px solid #eaeaea;
+  min-height: 70px;
+
+  background: rgba(255, 255, 255, 0.78);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  border-bottom: 1px solid rgba(234, 234, 234, 0.65);
+
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.095);
+
   display: flex;
   align-items: center;
+
   position: sticky;
   top: 0;
   z-index: 1000;
+
   box-sizing: border-box;
+
+  transition:
+    background 0.3s ease,
+    backdrop-filter 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
+
+
+/* =========================================
+   CONTENITORE
+========================================= */
 
 .header-container {
   max-width: 1480px;
   width: 100%;
   margin: 0 auto;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
+
   padding: 0 24px;
   box-sizing: border-box;
 }
 
-/* Lato Sinistro (Logo) */
+
+/* =========================================
+   LOGO
+========================================= */
+
 .header-left {
   flex: 1;
   display: flex;
@@ -53,7 +85,17 @@
   object-fit: contain;
 }
 
-/* Centro (Voci di menu) */
+
+/* =========================================
+   MENU CENTRALE
+========================================= */
+
+.header-collapse {
+  flex: 3;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .header-center {
   flex: 2;
   display: flex;
@@ -77,44 +119,86 @@
   cursor: pointer;
 }
 
-.nav-item:hover, 
+.nav-item:hover,
 .nav-item.active,
 .dropdown-toggle:hover {
   color: #e36b02;
 }
 
-/* Menu a tendina */
+
+/* =========================================
+   DROPDOWN NEGOZIO
+========================================= */
+
 .dropdown {
   position: relative;
   display: inline-block;
 }
 
-.dropdown-menu {
+/* CHEVRON */
+
+.dropdown-chevron {
+  width: 15px;
+  height: 15px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* NASCONDE FRECCIA BOOTSTRAP */
+
+.dropdown-toggle::after {
+  display: none !important;
+}
+
+/* MENU A TENDINA */
+
+.site-header .dropdown-menu {
   display: none;
+
   position: absolute;
   top: 100%;
   left: 50%;
+
   transform: translateX(-50%);
-  background-color: #ffffff;
+
+  background-color: rgba(255, 255, 255, 0.96);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
   border-radius: 6px;
+
   min-width: 130px;
   padding: 8px 0;
+
   z-index: 1000;
+
   border: 1px solid #eaeaea;
 }
 
-.dropdown:hover .dropdown-menu {
+/* MENU APERTO DA BOOTSTRAP */
+
+.site-header .dropdown-menu.show {
   display: flex;
   flex-direction: column;
 }
 
+/* VOCI DROPDOWN */
+
 .dropdown-item {
   padding: 8px 16px;
+
   color: #4a5568;
+
   text-decoration: none;
   font-size: 0.9rem;
-  transition: background-color 0.2s ease, color 0.2s ease;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
   white-space: nowrap;
 }
 
@@ -123,20 +207,28 @@
   color: #e36b02;
 }
 
-/* Lato Destro (Registrati, Accedi + Carrello) */
+
+/* =========================================
+   MENU DESTRO
+========================================= */
+
 .header-right {
   flex: 1;
+
   display: flex;
   justify-content: flex-end;
   align-items: center;
+
   gap: 16px;
 }
 
 .auth-link {
   text-decoration: none;
   color: #4a5568;
+
   font-weight: 500;
   font-size: 0.95rem;
+
   transition: color 0.2s;
 }
 
@@ -144,29 +236,316 @@
   color: #e36b02;
 }
 
+
+/* =========================================
+   PULSANTE ACCEDI
+========================================= */
+
 .login-btn {
   padding: 6px 14px;
-  background-color: #e36b02;
+
+  background-color: #A9573D;
   color: #ffffff;
+
   border-radius: 4px;
+
+  transition: background-color 0.2s ease;
 }
 
 .login-btn:hover {
-  background-color: #e36b02;
+  background-color: #91452F;
   color: #ffffff;
 }
+
+
+/* =========================================
+   CARRELLO
+========================================= */
 
 .icon-btn {
   background: none;
   border: none;
+
   cursor: pointer;
   color: #4a5568;
+
   display: flex;
   align-items: center;
+
   padding: 4px;
+
   transition: color 0.2s;
 }
 
 .icon-btn:hover {
   color: #e36b02;
+}
+
+
+.cart-btn {
+  position: relative;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #A9573D;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  border-radius: 50px;
+  border: 2px solid #ffffff;
+}
+
+
+
+/* ICONA PROFILO UTENTE */
+
+.user-btn {
+  color: #4a5568;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.user-btn:hover {
+  color: #e36b02;
+}
+
+/* PULSANTE LOGOUT */
+
+.logout-btn {
+  border: none;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+
+/* =========================================
+   HAMBURGER MENU 
+========================================= */
+
+.mobile-toggle {
+  display: none;
+
+  width: 46px;
+  height: 42px;
+
+  background: rgba(255, 255, 255, 0.85);
+
+  border: 1px solid rgba(169, 87, 61, 0.22);
+  border-radius: 12px;
+
+  cursor: pointer;
+
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  gap: 5px;
+
+  padding: 0;
+
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.045);
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.mobile-toggle span {
+  display: block;
+
+  width: 21px;
+  height: 2px;
+
+  background-color: #A9573D;
+
+  border-radius: 10px;
+
+  transition:
+    background-color 0.25s ease,
+    width 0.25s ease;
+}
+
+/* HOVER */
+
+.mobile-toggle:hover {
+  background-color: #A9573D;
+  border-color: #A9573D;
+
+  box-shadow: 0 5px 15px rgba(169, 87, 61, 0.22);
+}
+
+.mobile-toggle:hover span {
+  background-color: #ffffff;
+}
+
+/* CLICK */
+
+.mobile-toggle:active {
+  transform: scale(0.94);
+}
+
+/* FOCUS ACCESSIBILE */
+
+.mobile-toggle:focus-visible {
+  outline: 3px solid rgba(169, 87, 61, 0.3);
+  outline-offset: 3px;
+}
+
+
+
+/* =========================================
+   DESKTOP
+========================================= */
+
+@media (min-width: 992px) {
+
+  .mobile-toggle {
+    display: none !important;
+  }
+
+  .header-collapse.collapse {
+    display: flex !important;
+  }
+
+}
+
+
+/* =========================================
+   TABLET E MOBILE
+========================================= */
+
+@media (max-width: 991px) {
+
+  .header-container {
+    flex-wrap: wrap;
+    padding: 10px 20px;
+  }
+
+  .header-left {
+    flex: 1;
+  }
+
+  .mobile-toggle {
+    display: flex;
+  }
+
+  .header-collapse {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .header-collapse.collapse.show {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 20px;
+  }
+
+  .header-center {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    width: 100%;
+  }
+
+  .nav-item,
+  .dropdown {
+    width: 100%;
+  }
+
+  .nav-item {
+    padding: 12px 0;
+  }
+
+  .dropdown-toggle {
+    display: block;
+  }
+
+  /* DROPDOWN MOBILE */
+
+  .site-header .dropdown-menu {
+    position: static !important;
+
+    transform: none !important;
+
+    width: 100%;
+
+    box-shadow: none;
+
+    border: none;
+
+    border-radius: 0;
+
+    padding: 5px 0 5px 15px;
+
+    background: transparent;
+  }
+
+  /* APERTURA SOTTOMENU MOBILE */
+
+  .site-header .dropdown-menu.show {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dropdown-item {
+    padding: 10px 15px;
+  }
+
+  /* MENU DESTRO */
+
+  .header-right {
+    width: 100%;
+
+    justify-content: flex-start;
+    flex-wrap: wrap;
+
+    border-top: 1px solid #eaeaea;
+
+    padding-top: 15px;
+    margin-top: 10px;
+
+    gap: 20px;
+  }
+
+}
+
+
+/* =========================================
+   PICCOLI SCHERMI
+========================================= */
+
+@media (max-width: 480px) {
+
+  .header-container {
+    padding: 10px 16px;
+  }
+
+  .logo-img {
+    height: 40px;
+  }
+
 }
