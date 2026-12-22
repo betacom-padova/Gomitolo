@@ -7,7 +7,7 @@ import { Register } from './auth/register/register';
 import { Login } from './auth/login/login';
 import { UserProfile } from './components/user-profile/user-profile';
 import { ProductsTab } from './components/products-tab/products-tab';
-import { ManageShop } from './components/manage-shop/manage-shop';
+import { UserManagement } from './components/user-management/user-management';
 
 export const routes: Routes = [
   {
@@ -46,9 +46,11 @@ export const routes: Routes = [
         path: 'negozio',
         component: ProductsTab,
       },
+
+      // Administrator user management page
       {
-        path: 'manage-shop',
-        component: ManageShop,
+        path: 'manage-users',
+        component: UserManagement,
       },
     ],
   },

@@ -1,6 +1,9 @@
-// Represents the data required to delete the authenticated account
 export interface DeleteAccountRequest {
 
-  password: string;
+    // ID of the user requesting account deletion
+    idUser: number;
+
+    // Password required to confirm account deletion
+    password: string;
 
 }

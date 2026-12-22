@@ -10,6 +10,12 @@ import {
 
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
+
+import { AuthService } from '../../services/auth-service';
+import { UserService } from '../../services/user-service';
+import { DeleteAccountRequest } from '../../models/delete-account-request';
 import { passwordMatchValidator } from '../../validators/password-match';
 
 @Component({
@@ -19,31 +25,28 @@ import { passwordMatchValidator } from '../../validators/password-match';
   styleUrl: './account-delete.css',
 })
 export class AccountDelete {
-  // DEPENDENCY INJECTION
-
   private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
+  private readonly router = inject(Router);
 
-  // DIALOG REFERENCE
-
-  // Retrieve the native HTML dialog element
+  // Reference to the native dialog
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
 
-  // COMPONENT OUTPUTS
-
-  // Notify the parent component when the dialog is closed
+  // Notify the parent component when the dialog closes
   readonly closed = output<void>();
 
-  // COMPONENT STATE
+  // Request state
+  readonly isDeleting = signal(false);
 
-  // Store feedback messages
+  // Feedback message
   readonly errorMessage = signal('');
 
-  // Control password visibility
+  // Password visibility
   readonly showPassword = signal(false);
   readonly showConfirmPassword = signal(false);
 
-  // ACCOUNT DELETION FORM
-
+  // Account deletion form
   readonly deleteForm = this.fb.nonNullable.group(
     {
       password: ['', [Validators.required, Validators.pattern(/\S/)]],
@@ -51,21 +54,16 @@ export class AccountDelete {
       confirmPassword: ['', [Validators.required]],
     },
     {
-      // Validate that both passwords match
       validators: passwordMatchValidator('password', 'confirmPassword'),
     },
   );
 
-  // COMPONENT INITIALIZATION
-
   constructor() {
-    // Open the dialog after the component has been rendered
+    // Open the dialog after rendering
     afterNextRender(() => {
       this.dialog().nativeElement.showModal();
     });
   }
-
-  // PASSWORD VISIBILITY
 
   // Toggle password visibility
   togglePassword(): void {
@@ -77,33 +75,86 @@ export class AccountDelete {
     this.showConfirmPassword.update((value) => !value);
   }
 
-  // FORM SUBMISSION
-
-  // Validate the account deletion request
+  // Submit the account deletion request
   onSubmit(): void {
+    // Prevent multiple requests
+    if (this.isDeleting()) {
+      return;
+    }
+
     this.errorMessage.set('');
 
-    // Stop submission if the form is invalid
+    // Validate the form
     if (this.deleteForm.invalid) {
       this.deleteForm.markAllAsTouched();
       return;
     }
 
-    // TODO: Connect the form to the authenticated account deletion endpoint
-    this.errorMessage.set("L'eliminazione dell'account non è ancora disponibile.");
+    // Retrieve the currently logged-in user
+    const currentUser = this.authService.currentUser();
+
+    if (!currentUser) {
+      this.errorMessage.set('Utente non autenticato.');
+      return;
+    }
+
+    const formValues = this.deleteForm.getRawValue();
+
+    // Build the deletion request
+    const request: DeleteAccountRequest = {
+      idUser: currentUser.idUser,
+      password: formValues.password,
+    };
+
+    this.isDeleting.set(true);
+
+    // Send the request to the backend
+    this.userService
+      .deleteAccount(request)
+      .pipe(finalize(() => this.isDeleting.set(false)))
+      .subscribe({
+        next: () => {
+          // Clear sensitive form data
+          this.deleteForm.reset();
+
+          // Close the dialog
+          this.dialog().nativeElement.close();
+
+          // Clear the authentication state
+          this.authService.logout();
+
+          // Redirect the user to the home page
+          this.router.navigate(['/']);
+        },
+
+        error: (error) => {
+          // Display the backend error message
+          this.errorMessage.set(
+            error.error?.msg || "Si è verificato un errore durante l'eliminazione dell'account.",
+          );
+        },
+      });
   }
 
-  // DIALOG MANAGEMENT
-
-  // Close the native dialog
+  // Close the dialog
   closeDialog(): void {
+    if (this.isDeleting()) {
+      return;
+    }
+
     this.dialog().nativeElement.close();
   }
 
-  // Clear sensitive information and notify the parent component
+  // Prevent closing the dialog with Escape during deletion
+  onDialogCancel(event: Event): void {
+    if (this.isDeleting()) {
+      event.preventDefault();
+    }
+  }
+
+  // Reset the dialog state when closed
   onDialogClosed(): void {
     this.deleteForm.reset();
-
     this.errorMessage.set('');
 
     this.showPassword.set(false);
