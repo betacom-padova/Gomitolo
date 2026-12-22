@@ -61,6 +61,10 @@ export class UserRoleUpdate {
     role: this.fb.nonNullable.control<UserRole>('CUSTOMER', Validators.required),
   });
 
+  // Administrator promotion confirmation state
+  readonly requiresConfirmation = signal(false);
+  readonly promotionConfirmed = signal(false);
+
   // DIALOG INITIALIZATION
 
   constructor() {
@@ -119,6 +123,19 @@ export class UserRoleUpdate {
       role: newRole,
     };
 
+    // Require additional confirmation for administrator promotion
+    if (this.user().role === 'CUSTOMER' && request.role === 'ADMIN') {
+      if (!this.requiresConfirmation()) {
+        this.requiresConfirmation.set(true);
+        this.promotionConfirmed.set(false);
+        return;
+      }
+
+      if (!this.promotionConfirmed()) {
+        return;
+      }
+    }
+    
     // Start the update request
     this.isSaving.set(true);
 
@@ -168,5 +185,26 @@ export class UserRoleUpdate {
   onDialogClosed(): void {
     this.errorMessage.set('');
     this.closed.emit();
+  }
+
+  // Update the promotion confirmation state
+  setPromotionConfirmed(confirmed: boolean): void {
+    this.promotionConfirmed.set(confirmed);
+  }
+
+  // Return to the role selection
+  cancelConfirmation(): void {
+    this.requiresConfirmation.set(false);
+    this.promotionConfirmed.set(false);
+    this.errorMessage.set('');
+  }
+
+  // Confirm the administrator promotion
+  confirmPromotion(): void {
+    if (!this.promotionConfirmed() || this.isSaving()) {
+      return;
+    }
+
+    this.onSubmit();
   }
 }

@@ -122,24 +122,26 @@
 
                   <td>
                     <div class="table-actions">
-                      <button
-                        type="button"
-                        [disabled]="user.idUser === authService.currentUser()?.idUser"
-                        (click)="openRoleDialog(user)"
-                      >
-                        Modifica ruolo
-                      </button>
+                      @if (user.idUser !== authService.currentUser()?.idUser) {
+                        <button
+                          type="button"
+                          [disabled]="user.idUser === authService.currentUser()?.idUser"
+                          (click)="openRoleDialog(user)"
+                        >
+                          Modifica ruolo
+                        </button>
 
-                      <!-- Delete user -->
+                        <!-- Delete user -->
 
-                      <button
-                        type="button"
-                        class="delete-button"
-                        [disabled]="user.idUser === authService.currentUser()?.idUser"
-                        (click)="openDeleteDialog(user)"
-                      >
-                        Elimina
-                      </button>
+                        <button
+                          type="button"
+                          class="delete-button"
+                          [disabled]="user.idUser === authService.currentUser()?.idUser"
+                          (click)="openDeleteDialog(user)"
+                        >
+                          Elimina
+                        </button>
+                      }
                     </div>
                   </td>
                 </tr>
