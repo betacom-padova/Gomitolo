@@ -114,3 +114,60 @@ select:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+/* Administrator promotion confirmation */
+.promotion-confirmation {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Role transition */
+.role-transition {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+}
+
+/* Promotion warning */
+.promotion-warning {
+    background-color: #fff3cd;
+    border: 1px solid #e0b84c;
+    color: #664d03;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.promotion-warning p {
+    margin: 8px 0 0;
+}
+
+/* Confirmation checkbox */
+.confirmation-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.confirmation-checkbox input {
+    width: auto;
+    margin-top: 4px;
+    flex-shrink: 0;
+}
+
+/* Promotion confirmation button */
+.confirm-promotion-button {
+    background-color: #b45309;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 4px;
+}
+
+.confirm-promotion-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
