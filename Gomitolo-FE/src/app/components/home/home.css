@@ -1,0 +1,30 @@
+.home-container{
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.info-section{
+  width: 90%;
+  max-width: 1100px;
+  margin: 60px auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+@media(max-width:900){
+  .info-section{
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width: 600px){
+  .info-section{
+    grid-template-columns: 1fr;
+    width: 88%;
+    margin: 35px auto;
+  }
+}

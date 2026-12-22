@@ -4,15 +4,14 @@ package com.gomitolo.be.services.implementations;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.gomitolo.be.dto.input.OrdersReq;
-import com.gomitolo.be.dto.output.OrderItemDTO;
 import com.gomitolo.be.dto.output.OrdersDTO;
 import com.gomitolo.be.enums.OrderStatus;
+import com.gomitolo.be.enums.PaymentMethod;
 import com.gomitolo.be.exceptions.GomitoloException;
 import com.gomitolo.be.mapper.OrderItemMap;
 import com.gomitolo.be.mapper.OrdersMap;
@@ -67,7 +66,7 @@ public class OrdersImpl implements IOrdersServices {
 		order.setUser(user);
 		order.setCreatedAt(LocalDateTime.now());
 		order.setStatus(OrderStatus.PENDING);
-		order.setPaymentMethod(req.getPaymentMethod());
+		order.setPaymentMethod(PaymentMethod.valueOf(req.getPaymentMethod()));
 		order.setShippingAddress(req.getShippingAddress());
 
 		// 5. Calcolo totale
@@ -97,9 +96,13 @@ public class OrdersImpl implements IOrdersServices {
 		if (order.getStatus() != OrderStatus.PENDING) {
 			throw new GomitoloException("order-not-editable");
 		}
+		
+		if (req.getStatus() != null) {
+			order.setStatus(OrderStatus.valueOf(req.getStatus()));
+		}
 
 		if (req.getPaymentMethod() != null) {
-			order.setPaymentMethod(req.getPaymentMethod());
+			order.setPaymentMethod(PaymentMethod.valueOf(req.getPaymentMethod()));
 		}
 
 		if (req.getShippingAddress() != null) {
@@ -112,9 +115,9 @@ public class OrdersImpl implements IOrdersServices {
 	@Override
 	@Transactional
 	public void delete(Integer id) throws Exception {
-		log.debug("delete cart {}", id);
-		Orders o = ordersR.findByUser_IdUser(id)
-				.orElseThrow(() -> new GomitoloException("cart-ntfnd"));
+		log.debug("delete orders {}", id);
+		Orders o = ordersR.findById(id)
+				.orElseThrow(() -> new GomitoloException("orders-ntfnd"));
 
 		ordersR.delete(o);
 	}
@@ -128,8 +131,9 @@ public class OrdersImpl implements IOrdersServices {
 	}
 
 	@Override
-	public Optional<Orders> findByUserId(Integer userId) {
-		return ordersR.findByUser_IdUser(userId);
+	public List<OrdersDTO> findByUserId(Integer userId) {
+		List<Orders> orders = ordersR.findByUser_IdUser(userId);
+		return OrdersMap.buildOrdersDTO(orders);
 	}
 
 	private BigDecimal priceOf(List<CartItem> cartItems) {

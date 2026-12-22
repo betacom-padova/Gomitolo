@@ -1,0 +1,38 @@
+.products-tab {
+  padding: 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tabs button {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 8px 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  border-bottom-color: #e8972a;
+}
+
+.filters {
+  margin-bottom: 16px;
+}
+
+.filters input {
+  padding: 6px 10px;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}

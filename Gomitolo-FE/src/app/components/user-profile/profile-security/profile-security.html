@@ -1,0 +1,110 @@
+<section class="security-container">
+  <h2>Sicurezza</h2>
+
+  <p>Modifica la password del tuo account.</p>
+
+  <form [formGroup]="passwordForm" (ngSubmit)="onSubmit()" novalidate>
+    <fieldset [disabled]="isSaving()">
+      <!-- CURRENT PASSWORD -->
+      <div class="form-field">
+        <label for="currentPassword"> Password attuale * </label>
+
+        <div class="password-field">
+          <input
+            id="currentPassword"
+            [type]="showCurrentPassword() ? 'text' : 'password'"
+            formControlName="currentPassword"
+            autocomplete="current-password"
+            required
+          />
+
+          <button type="button" (click)="toggleCurrentPassword()">
+            {{ showCurrentPassword() ? 'Nascondi' : 'Mostra' }}
+          </button>
+        </div>
+
+        @if (
+          passwordForm.controls.currentPassword.touched &&
+          passwordForm.controls.currentPassword.invalid
+        ) {
+          <span class="error"> Inserisci la password attuale. </span>
+        }
+      </div>
+
+      <!-- NEW PASSWORD -->
+      <div class="form-field">
+        <label for="newPassword"> Nuova password * </label>
+
+        <div class="password-field">
+          <input
+            id="newPassword"
+            [type]="showNewPassword() ? 'text' : 'password'"
+            formControlName="newPassword"
+            autocomplete="new-password"
+            required
+          />
+
+          <button type="button" (click)="toggleNewPassword()">
+            {{ showNewPassword() ? 'Nascondi' : 'Mostra' }}
+          </button>
+        </div>
+
+        @if (
+          passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid
+        ) {
+          <span class="error"> Inserisci la nuova password. </span>
+        }
+      </div>
+
+      <!-- CONFIRM NEW PASSWORD -->
+      <div class="form-field">
+        <label for="confirmNewPassword"> Conferma nuova password * </label>
+
+        <div class="password-field">
+          <input
+            id="confirmNewPassword"
+            [type]="showConfirmPassword() ? 'text' : 'password'"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+            required
+          />
+
+          <button type="button" (click)="toggleConfirmPassword()">
+            {{ showConfirmPassword() ? 'Nascondi' : 'Mostra' }}
+          </button>
+        </div>
+
+        @if (passwordForm.controls.confirmPassword.touched) {
+          @if (passwordForm.controls.confirmPassword.hasError('required')) {
+            <span class="error"> Conferma la nuova password. </span>
+          } @else if (passwordForm.hasError('passwordMismatch')) {
+            <span class="error"> Le password non coincidono. </span>
+          }
+        }
+      </div>
+
+      <!-- ERROR MESSAGE -->
+      @if (errorMessage()) {
+        <p class="error" role="alert">
+          {{ errorMessage() }}
+        </p>
+      }
+
+      <!-- SUCCESS MESSAGE -->
+      @if (successMessage()) {
+        <p class="success" role="status">
+          {{ successMessage() }}
+        </p>
+      }
+
+      <!-- FORM ACTIONS -->
+      <div class="form-actions">
+        <button type="submit" [disabled]="isSaving()">
+          {{ isSaving() ? 'Salvataggio in corso...' : 'Modifica password' }}
+        </button>
+
+        <button type="button" [disabled]="isSaving()" (click)="resetForm()">Annulla</button>
+      </div>
+    </fieldset>
+  </form>
+</section>

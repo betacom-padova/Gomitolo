@@ -1,0 +1,77 @@
+.security-container {
+    width: 100%;
+    max-width: 500px;
+}
+
+/* Form layout */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+/* Form fields */
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+/* Password visibility */
+.password-field {
+    display: flex;
+    gap: 8px;
+}
+
+.password-field input {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Form actions */
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    padding: 10px;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Feedback messages */
+.error {
+    color: #b00020;
+    font-size: 13px;
+}
+
+.success {
+    color: #237a35;
+    font-size: 14px;
+}
+
+/* Invalid fields */
+input.ng-invalid.ng-touched {
+    border: 1px solid #b00020;
+}

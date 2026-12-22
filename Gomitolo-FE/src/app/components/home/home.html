@@ -1,0 +1,24 @@
+
+<main class="home-container">
+
+  <app-hero-component 
+    image="/img/laurenta_photography-kitten-7245850_1920.jpg"
+    alt="Animali dell'associazione Gomitolo"
+    tittle="Benvenuti in Gomitolo"
+    description="Un piccolo gesto può cambiare una vita."
+  />
+  
+  <section class="info-section">
+    @for (card of infoCards; track card.title) {
+      <app-info-card-component
+        [image]="card.image"
+      [alt]="card.alt"
+      [title]="card.title"
+      [description]="card.description"
+      [buttonText]="card.buttonText"
+      [route]="card.route"
+      />
+    }  
+  </section>
+
+</main>
