@@ -1,14 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { Location } from '@angular/common';
 
 import { AuthService } from '../../services/auth-service';
 import { LoginRequest } from '../../models/login-request';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -18,6 +19,7 @@ export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
 
   // COMPONENT STATE
 
@@ -30,6 +32,8 @@ export class Login {
   // Control password visibility
   readonly showPassword = signal(false);
 
+  readonly successMessage = signal('');
+
   // LOGIN FORM
 
   readonly loginForm = this.fb.nonNullable.group({
@@ -37,6 +41,22 @@ export class Login {
 
     password: ['', [Validators.required, Validators.pattern(/\S/)]],
   });
+
+  // Retrieve the registration result
+  constructor() {
+    const state = this.location.getState() as {
+      registrationSuccess?: boolean;
+    } | null;
+
+    if (state?.registrationSuccess) {
+      this.successMessage.set(
+        'Registrazione completata correttamente. Ora puoi effettuare il login.',
+      );
+
+      // Clear the registration flag from browser history
+      this.location.replaceState('/login');
+    }
+  }
 
   // PASSWORD VISIBILITY
 
@@ -56,6 +76,8 @@ export class Login {
 
     // Clear previous error messages
     this.errorMessage.set('');
+    
+    this.successMessage.set('');
 
     // Stop submission if the form is invalid
     if (this.loginForm.invalid) {

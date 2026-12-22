@@ -67,3 +67,20 @@ button:disabled {
 input.ng-invalid.ng-touched {
   border: 1px solid #b00020;
 }
+
+/* Authentication page navigation */
+.auth-redirect {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.auth-redirect a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.auth-redirect a:hover {
+    text-decoration: none;
+}

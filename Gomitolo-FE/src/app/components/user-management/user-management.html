@@ -1,0 +1,175 @@
+<section class="management-container">
+  @if (authService.isAdmin()) {
+    <!-- PAGE HEADER -->
+
+    <header class="management-header">
+      <h1>Gestione utenti</h1>
+
+      <p>Visualizza e gestisci gli utenti registrati.</p>
+    </header>
+
+    <!-- USER SEARCH -->
+
+    <form class="search-form" (ngSubmit)="searchUsers()">
+      <div class="search-field">
+        <label for="searchUsername"> Cerca per username </label>
+
+        <input
+          id="searchUsername"
+          name="searchUsername"
+          type="search"
+          placeholder="Inserisci uno username"
+          [ngModel]="searchUsername()"
+          (ngModelChange)="searchUsername.set($event)"
+          [disabled]="isLoading()"
+        />
+      </div>
+
+      <button type="submit" [disabled]="isLoading()">Cerca</button>
+
+      <button type="button" [disabled]="isLoading()" (click)="resetSearch()">Mostra tutti</button>
+    </form>
+
+    <!-- LOADING MESSAGE -->
+
+    @if (isLoading()) {
+      <p role="status">Caricamento utenti in corso...</p>
+    }
+
+    <!-- ERROR MESSAGE -->
+
+    @if (errorMessage()) {
+      <p class="error" role="alert">
+        {{ errorMessage() }}
+      </p>
+    }
+
+    <!-- SUCCESS MESSAGE -->
+
+    @if (successMessage()) {
+      <p class="success" role="status">
+        {{ successMessage() }}
+      </p>
+    }
+
+    <!-- USER TABLE -->
+
+    @if (!isLoading() && !errorMessage()) {
+      <p class="user-count">Utenti trovati: {{ users().length }}</p>
+
+      @if (users().length > 0) {
+        <div class="table-container">
+          <table>
+            <caption>
+              Lista degli utenti registrati
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Username</th>
+                <th scope="col">Email</th>
+                <th scope="col">Telefono</th>
+                <th scope="col">Ruolo</th>
+                <th scope="col">Azioni</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (user of users(); track user.idUser) {
+                <tr>
+                  <!-- USER ID -->
+
+                  <td>
+                    {{ user.idUser }}
+                  </td>
+
+                  <!-- USERNAME -->
+
+                  <td>
+                    {{ user.username }}
+
+                    @if (user.idUser === authService.currentUser()?.idUser) {
+                      <span class="current-user"> (Tu) </span>
+                    }
+                  </td>
+
+                  <!-- EMAIL -->
+
+                  <td>
+                    {{ user.email }}
+                  </td>
+
+                  <!-- PHONE NUMBER -->
+
+                  <td>
+                    {{ user.phoneNumber || 'Non specificato' }}
+                  </td>
+
+                  <!-- USER ROLE -->
+
+                  <td>
+                    <span
+                      class="role-badge"
+                      [class.admin-role]="user.role === 'ADMIN'"
+                      [class.customer-role]="user.role === 'CUSTOMER'"
+                    >
+                      {{ user.role }}
+                    </span>
+                  </td>
+
+                  <!-- USER ACTIONS -->
+
+                  <td>
+                    <div class="table-actions">
+                      <button
+                        type="button"
+                        [disabled]="user.idUser === authService.currentUser()?.idUser"
+                        (click)="openRoleDialog(user)"
+                      >
+                        Modifica ruolo
+                      </button>
+
+                      <!-- Delete user -->
+
+                      <button
+                        type="button"
+                        class="delete-button"
+                        [disabled]="user.idUser === authService.currentUser()?.idUser"
+                        (click)="openDeleteDialog(user)"
+                      >
+                        Elimina
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>Nessun utente trovato.</p>
+      }
+    }
+
+    <!-- ROLE UPDATE DIALOG -->
+
+    @if (selectedUser(); as user) {
+      <app-user-role-update [user]="user" (updated)="onRoleUpdated()" (closed)="closeRoleDialog()">
+      </app-user-role-update>
+    }
+
+    <!-- USER DELETE DIALOG -->
+
+    @if (userToDelete(); as user) {
+      <app-user-delete [user]="user" (deleted)="onUserDeleted()" (closed)="closeDeleteDialog()">
+      </app-user-delete>
+    }
+  } @else {
+    <!-- UNAUTHORIZED ACCESS -->
+
+    <h1>Accesso negato</h1>
+
+    <p>Non disponi dei permessi necessari per accedere alla gestione utenti.</p>
+  }
+</section>

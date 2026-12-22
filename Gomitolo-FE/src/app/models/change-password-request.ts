@@ -1,7 +1,12 @@
-// Represents the data required to change the current user's password
 export interface ChangePasswordRequest {
 
-  currentPassword: string;
-  newPassword: string;
+    // ID of the user requesting the password change
+    idUser: number;
+
+    // Current password
+    currentPassword: string;
+
+    // New password
+    newPassword: string;
 
 }

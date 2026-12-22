@@ -1,0 +1,173 @@
+/* Page container */
+
+.management-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+
+/* Page header */
+
+.management-header {
+  margin-bottom: 30px;
+}
+
+.management-header h1 {
+  margin-bottom: 10px;
+}
+
+
+/* Search form */
+
+.search-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.search-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+  max-width: 350px;
+}
+
+.search-field input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+
+/* Buttons */
+
+button {
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* User count */
+
+.user-count {
+  margin-bottom: 15px;
+}
+
+
+/* Table container */
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+
+/* User table */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+caption {
+  text-align: left;
+  padding: 10px 0;
+  font-weight: bold;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+th {
+  background-color: #f5f5f5;
+}
+
+tbody tr:hover {
+  background-color: #fafafa;
+}
+
+
+/* Current authenticated user */
+
+.current-user {
+  font-size: 12px;
+  color: #666;
+}
+
+
+/* User roles */
+
+.role-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.admin-role {
+  background-color: #e3e8ff;
+  color: #3046a0;
+}
+
+.customer-role {
+  background-color: #e5f4e8;
+  color: #237a35;
+}
+
+
+/* Table actions */
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.delete-button {
+  color: #b00020;
+  border-color: #b00020;
+}
+
+
+/* Operation messages */
+
+.error {
+  color: #b00020;
+  margin: 15px 0;
+}
+
+.success {
+  color: #237a35;
+  margin: 15px 0;
+}
+
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

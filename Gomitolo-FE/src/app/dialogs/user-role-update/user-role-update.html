@@ -1,0 +1,83 @@
+<dialog
+  #roleDialog
+  class="role-dialog"
+  aria-labelledby="roleDialogTitle"
+  (close)="onDialogClosed()"
+  (cancel)="onDialogCancel($event)"
+>
+  <!-- DIALOG HEADER -->
+
+  <div class="dialog-header">
+    <h2 id="roleDialogTitle">Modifica ruolo</h2>
+
+    <button
+      type="button"
+      class="close-button"
+      aria-label="Chiudi finestra"
+      [disabled]="isSaving()"
+      (click)="closeDialog()"
+    >
+      &times;
+    </button>
+  </div>
+
+  <!-- USER INFORMATION -->
+
+  <div class="user-information">
+    <p>
+      <strong>ID utente:</strong>
+      {{ user().idUser }}
+    </p>
+
+    <p>
+      <strong>Username:</strong>
+      {{ user().username }}
+    </p>
+
+    <p>
+      <strong>Ruolo attuale:</strong>
+      {{ user().role }}
+    </p>
+  </div>
+
+  <!-- ROLE UPDATE FORM -->
+
+  <form [formGroup]="roleForm" (ngSubmit)="onSubmit()">
+    <fieldset [disabled]="isSaving()">
+      <div class="form-field">
+        <label for="role"> Nuovo ruolo </label>
+
+        <select id="role" formControlName="role">
+          @for (role of roles; track role) {
+            <option [value]="role">
+              {{ role }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <!-- ERROR MESSAGE -->
+
+      @if (errorMessage()) {
+        <p class="error" role="alert">
+          {{ errorMessage() }}
+        </p>
+      }
+
+      <!-- DIALOG ACTIONS -->
+
+      <div class="dialog-actions">
+        <button type="button" (click)="closeDialog()">Annulla</button>
+
+        <button
+          type="submit"
+          [disabled]="
+            roleForm.invalid || isSaving() || roleForm.controls.role.value === user().role
+          "
+        >
+          {{ isSaving() ? 'Salvataggio in corso...' : 'Salva' }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>

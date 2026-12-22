@@ -1,6 +1,13 @@
 <section class="login-container">
   <h1>Accedi</h1>
 
+  <!-- Registration success message -->
+  @if (successMessage()) {
+    <p class="success" role="status">
+      {{ successMessage() }}
+    </p>
+  }
+
   <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
     <!-- USERNAME -->
 
@@ -58,4 +65,10 @@
       {{ isLoading() ? 'Accesso in corso...' : 'Accedi' }}
     </button>
   </form>
+
+  <!-- Registration link -->
+  <p class="auth-redirect">
+    Non hai ancora un account?
+    <a routerLink="/register">Registrati</a>
+  </p>
 </section>
