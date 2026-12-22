@@ -15,6 +15,7 @@ public class CartMap {
 	public static CartDTO buildCartDTO(Cart c) {
 		return CartDTO.builder()
 				.id(c.getId())
+				.items(CartItemMap.buildCartItemDTO(c.getItems()))
 				.build();
 	}
 }

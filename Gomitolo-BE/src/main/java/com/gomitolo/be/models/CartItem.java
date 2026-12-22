@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name="cart_item",
@@ -20,22 +21,27 @@ import lombok.Setter;
 				)
 		}
 )
+@ToString(onlyExplicitlyIncluded=true)
 @Getter
 @Setter
 public class CartItem {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@ToString.Include
 	private Integer id;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="id_cart", nullable=false)
+	@ToString.Exclude
 	private Cart cart;
 
 	@ManyToOne(fetch=FetchType.LAZY)
 	@JoinColumn(name="id_product", nullable=false)
+	@ToString.Include
 	private Product product;
 
+	@ToString.Include
 	private Integer quantity;
 	
 }
