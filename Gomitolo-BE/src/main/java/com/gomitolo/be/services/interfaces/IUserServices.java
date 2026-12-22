@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.gomitolo.be.dto.input.LoginReq;
 import com.gomitolo.be.dto.input.UserReq;
+import com.gomitolo.be.dto.input.ChangePasswordReq;
 import com.gomitolo.be.dto.output.LoginDTO;
 import com.gomitolo.be.dto.output.UserDTO;
 
@@ -22,4 +23,6 @@ public interface IUserServices {
 	// Search users by partial username
 	List<UserDTO> searchByUsername(String username) throws Exception;
 
+	// Change the user's password after verifying the current password
+	void changePassword(ChangePasswordReq req) throws Exception;
 }
