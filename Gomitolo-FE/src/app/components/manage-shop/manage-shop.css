@@ -1,0 +1,168 @@
+
+/* MAIN CONTAINER */
+.management-container {
+  padding: 24px;
+}
+
+/* HEADER */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.header-row h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+/* SEARCH FILTERS CONTAINER */
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px;
+  background-color: #f5f6f8;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+}
+
+/* INPUT FIELDS */
+.search-row mat-form-field {
+  flex: 1;
+  min-width: 200px;
+  margin: 0;
+}
+
+.search-row input {
+  font-size: 14px;
+}
+
+/* SEARCH BUTTON */
+.search-button {
+  flex-shrink: 0;
+  margin-bottom: 20px;
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.search-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* PRODUCTS LIST */
+.products-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 24px;
+}
+
+/* PRODUCT ROW */
+.product-row {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr 1fr auto;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #ddd;
+  transition: background-color 0.2s;
+}
+
+.product-row:hover {
+  background-color: #f5f5f5;
+}
+
+/* PRODUCT INFORMATION */
+.product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.product-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.product-code {
+  font-size: 13px;
+  color: #777;
+}
+
+/* PRODUCT DESCRIPTION */
+.product-description {
+  color: #666;
+  font-size: 14px;
+}
+
+/* PRODUCT PRICE */
+.product-price {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* PRODUCT TYPE */
+.product-type {
+  font-size: 14px;
+  color: #555;
+}
+
+/* PRODUCT ACTIONS */
+.product-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* EMPTY STATE */
+.no-results {
+  padding: 30px;
+  text-align: center;
+  color: #777;
+}
+
+/* RESPONSIVE LAYOUT */
+@media (max-width: 700px) {
+  .management-container {
+    padding: 16px;
+  }
+
+  .header-row {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+
+  .search-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .search-row mat-form-field {
+    width: 100%;
+  }
+
+  .search-button {
+    align-self: flex-end;
+    margin-bottom: 0;
+  }
+
+  .product-row {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .product-description,
+  .product-type {
+    display: none;
+  }
+}

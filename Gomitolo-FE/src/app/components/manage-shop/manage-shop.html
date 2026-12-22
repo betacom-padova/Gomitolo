@@ -1,40 +1,179 @@
-<!-- <div class="search-row">
-  <mat-form-field>
-    <mat-label>Nome</mat-label>
-    <input matInput type="text" name="nome" placeholder="Nome" [(ngModel)]="" />
-    @if (nome) {
-      <button mat-icon-button matSuffix (click)="nome = null" matTooltip="cancella">
-        <mat-icon>close</mat-icon>
-      </button>
-    }
-  </mat-form-field>
+<section class="management-container">
+  @if (auth.isAdmin()) {
+    <mat-card-header class="header-row">
+      <mat-card-title><h1>Gestione negozio</h1></mat-card-title>
+      <button mat-raised-button color="primary" (click)="newProduct()">Nuovo prodotto</button>
+    </mat-card-header>
 
-  <mat-form-field>
-    <mat-label>Cognome</mat-label>
-    <input matInput type="text" name="cognome" placeholder="Cognome" [(ngModel)]="cognome" />
-    @if (cognome) {
-      <button mat-icon-button matSuffix (click)="cognome = null" matTooltip="cancella">
-        <mat-icon>close</mat-icon>
-      </button>
-    }
-  </mat-form-field>
+    <div class="search-row">
+      <!-- Product name -->
+      <mat-form-field>
+        <mat-label>Nome</mat-label>
+        <input matInput type="text" name="name" placeholder="Nome prodotto" [(ngModel)]="name" />
+        @if (name) {
+          <button mat-icon-button matSuffix (click)="name = null" matTooltip="Clear">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
 
-  <mat-form-field>
-    <mat-label>Attività</mat-label>
-    <mat-select name="attivita" [(ngModel)]="attivita">
-      @for (at of attivitaList; track at.id) {
-        <mat-option value="{{ at.id }}">{{ at.descrizione }}</mat-option>
+      <!-- Product code -->
+      <mat-form-field>
+        <mat-label>Codice prodotto</mat-label>
+        <input
+          matInput
+          type="text"
+          name="productCode"
+          placeholder="Codice prodotto"
+          [(ngModel)]="productCode"
+        />
+        @if (productCode) {
+          <button mat-icon-button matSuffix (click)="productCode = null" matTooltip="Clear">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <!-- Product type -->
+      <mat-form-field>
+        <mat-label>Tipologia prodotto</mat-label>
+        <mat-select name="productType" [(ngModel)]="productType">
+          @for (type of productTypes; track type) {
+            <mat-option [value]="type">
+              {{ type }}
+            </mat-option>
+          }
+        </mat-select>
+
+        @if (productType) {
+          <button mat-icon-button matSuffix (click)="productType = null" matTooltip="Cancella">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <!-- Accessory type -->
+      <mat-form-field>
+        <mat-label>Tipologia accessorio</mat-label>
+        <mat-select name="accessoryType" [(ngModel)]="accessoryType">
+          @for (type of accessoryTypes; track type) {
+            <mat-option [value]="type">{{ type }}</mat-option>
+          }
+        </mat-select>
+        @if (accessoryType) {
+          <button mat-icon-button matSuffix (click)="accessoryType = null" matTooltip="Cancella">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <!-- Food type -->
+      <mat-form-field>
+        <mat-label>Tipologia alimento</mat-label>
+        <mat-select name="foodType" [(ngModel)]="foodType">
+          @for (type of foodTypes; track type) {
+            <mat-option [value]="type">{{ type }}</mat-option>
+          }
+        </mat-select>
+        @if (foodType) {
+          <button mat-icon-button matSuffix (click)="foodType = null" matTooltip="Cancella">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <!-- Brand -->
+      <mat-form-field>
+        <mat-label>Marca</mat-label>
+        <input matInput type="text" name="brand" placeholder="Marca" [(ngModel)]="brand" />
+        @if (brand) {
+          <button mat-icon-button matSuffix (click)="brand = null" matTooltip="Clear">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <!-- Age category -->
+      <mat-form-field>
+        <mat-label>Categoria età</mat-label>
+        <mat-select name="age" [(ngModel)]="age">
+          @for (category of ageCategories; track category) {
+            <mat-option [value]="category">{{ category }}</mat-option>
+          }
+        </mat-select>
+        @if (age) {
+          <button mat-icon-button matSuffix (click)="age = null" matTooltip="Cancella">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <!-- Search button -->
+      <button
+        mat-mini-fab
+        color="primary"
+        (click)="search()"
+        aria-label="Search products"
+        class="search-button"
+        matTooltip="Cerca prodotti"
+      >
+        <mat-icon>search</mat-icon>
+      </button>
+
+      <!-- Reset filters button -->
+      <button mat-stroked-button (click)="resetFilters()">Azzera filtri</button>
+    </div>
+
+    <div class="products-list">
+      @if (products().length > 0) {
+        @for (product of products(); track product.id) {
+          <div class="product-row">
+            <div class="product-info">
+              <span class="product-name">{{ product.name }}</span>
+              <span class="product-code">{{ product.code }}</span>
+            </div>
+
+            <div class="product-description">
+              {{ product.description }}
+            </div>
+
+            <div class="product-price">
+              {{ product.price | currency: 'EUR' }}
+            </div>
+
+            <div class="product-type">
+              @if ('foodType' in product) {
+                <span>Alimento</span>
+              } @else {
+                <span>Accessorio</span>
+              }
+            </div>
+
+            <div class="product-actions">
+              <button mat-icon-button (click)="editProduct(product)" matTooltip="Modifica">
+                <mat-icon>edit</mat-icon>
+              </button>
+
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="deleteProduct(product)"
+                matTooltip="Elimina"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="no-results">Nessun prodotto trovato.</div>
       }
-    </mat-select>
-    @if (attivita) {
-      <button mat-icon-button matSuffix (click)="attivita = null" matTooltip="cancella">
-        <mat-icon>close</mat-icon>
-      </button>
-    }
-  </mat-form-field>
-  
-  <button mat-mini-fab (click)="search()" aria-label="cerca soci" class="search-button">
-    <mat-icon>search</mat-icon>
-  </button>
-</div>
- -->
+    </div>
+  } @else {
+    <!-- UNAUTHORIZED ACCESS -->
+
+    <h1>Accesso negato</h1>
+
+    <p>Non disponi dei permessi necessari per accedere alla gestione del negozio.</p>
+  }
+</section>
