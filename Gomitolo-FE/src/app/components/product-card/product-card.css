@@ -39,7 +39,7 @@
   opacity: 0.95;
 }
 
-.product-card button {
+.product-card .add-to-cart-btn {
   width: 100%;
   background-color: #1f4d2c;
   color: #ffffff;
@@ -56,6 +56,25 @@
   transition: background-color 0.15s ease;
 }
 
-.product-card button:hover {
+.product-card .add-to-cart-btn:hover {
   background-color: #28603a;
+}
+
+.product-card .qty-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.product-card .qty-control button {
+  color: #ffffff;
+}
+
+.product-card .qty-value {
+  min-width: 1.5em;
+  text-align: center;
+  font-weight: 600;
+  color: #1a1a1a;
 }

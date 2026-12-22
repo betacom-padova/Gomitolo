@@ -46,3 +46,37 @@
   font-size: 0.8rem;
   opacity: 0.85;
 }
+
+.qty-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.qty-control button {
+  color: #ffffff;
+}
+
+.qty-value {
+  min-width: 1.5em;
+  text-align: center;
+  font-weight: 600;
+}
+
+.add-to-cart-btn {
+  background-color: #1f4d2c;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.add-to-cart-btn:hover {
+  background-color: #28603a;
+}

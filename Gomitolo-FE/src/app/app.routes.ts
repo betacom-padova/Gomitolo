@@ -8,7 +8,7 @@ import { Login } from './auth/login/login';
 import { UserProfile } from './components/user-profile/user-profile';
 import { ProductsTab } from './components/products-tab/products-tab';
 import { ProductDetail } from './components/product-detail/product-detail';
-// import { ManageShop } from './components/manage-shop/manage-shop';
+import { ManageShop } from './components/manage-shop/manage-shop';
 
 export const routes: Routes = [
   {
@@ -51,10 +51,10 @@ export const routes: Routes = [
         path: 'negozio/:id',
         component: ProductDetail,
       },
-      // {
-      //   path: 'manage-shop',
-      //   component: ManageShop,
-      // },
+      {
+        path: 'manage-shop',
+        component: ManageShop,
+      },
     ],
   },
 ];

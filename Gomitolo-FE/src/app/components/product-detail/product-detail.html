@@ -31,6 +31,20 @@
       }
 
       <p class="code">cod. {{ p.code }}</p>
+
+      <div class="qty-control">
+        <button mat-icon-button type="button" (click)="decrement()">
+          <mat-icon>remove</mat-icon>
+        </button>
+        <span class="qty-value">{{ quantity() }}</span>
+        <button mat-icon-button type="button" (click)="increment()">
+          <mat-icon>add</mat-icon>
+        </button>
+      </div>
+
+      <button type="button" class="add-to-cart-btn" (click)="onAddToCart()">
+        AGGIUNGI AL CARRELLO
+      </button>
     </div>
   </div>
 } @else {

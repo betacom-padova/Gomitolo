@@ -1,62 +1,73 @@
 <div class="products-tab">
- <div class="panel">
-  <div class="tabs">
-    <button type="button" [class.active]="activeTab() === 'cibo'" (click)="selectTab('cibo')">
-      CIBO
-    </button>
-    <button type="button" [class.active]="activeTab() === 'accessori'" (click)="selectTab('accessori')">
-      ACCESSORI
-    </button>
+  <div class="panel">
+    <div class="tabs">
+      <button type="button" [class.active]="activeTab() === 'cibo'" (click)="selectTab('cibo')">
+        CIBO
+      </button>
+      <button type="button" [class.active]="activeTab() === 'accessori'" (click)="selectTab('accessori')">
+        ACCESSORI
+      </button>
+    </div>
+
+    <div class="filters">
+      <input type="text" placeholder="Cerca..." name="search" [(ngModel)]="searchText" />
+
+      @if (activeTab() === 'cibo') {
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-select
+            name="foodType"
+            [(ngModel)]="foodTypeFilter"
+            panelClass="filter-panel"
+            disableOptionCentering="true"
+            hideSingleSelectionIndicator="true"
+            placeholder="Tipo di cibo"
+          >
+            @for (type of foodTypes(); track type) {
+              <mat-option [value]="type">{{ foodTypeLabels[type] ?? type }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-select
+            name="brand"
+            [(ngModel)]="brandFilter"
+            panelClass="filter-panel"
+            disableOptionCentering="true"
+            hideSingleSelectionIndicator="true"
+            placeholder="Marca"
+          >
+            @for (brand of brands(); track brand) {
+              <mat-option [value]="brand">{{ brand }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-select
+            name="ageCategory"
+            [(ngModel)]="ageCategoryFilter"
+            panelClass="filter-panel"
+            disableOptionCentering="true"
+            hideSingleSelectionIndicator="true"
+            placeholder="Età"
+          >
+            @for (age of ageCategories(); track age) {
+              <mat-option [value]="age">{{ ageCategoryLabels[age] ?? age }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      @if (hasActiveFilters) {
+        <button type="button" class="clear-filters" (click)="clearFilters()">Cancella filtri</button>
+      }
+    </div>
+
+    <div class="grid">
+      @for (product of products; track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
   </div>
-
-  <div class="filters">
-    <input type="text" placeholder="Cerca..." name="search" [(ngModel)]="searchText" />
-
-    @if (activeTab() === 'cibo') {
-      <mat-form-field appearance="outline" class="filter-field">
-        <mat-select
-          name="foodType"
-          [(ngModel)]="foodTypeFilter"
-          panelClass="filter-panel" disableOptionCentering="true" hideSingleSelectionIndicator="true"
-          placeholder="Tipo di cibo"
-        >
-          @for (type of foodTypes(); track type) {
-            <mat-option [value]="type">{{ foodTypeLabels[type] ?? type }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="filter-field">
-        <mat-select name="brand" [(ngModel)]="brandFilter" panelClass="filter-panel" disableOptionCentering="true" hideSingleSelectionIndicator="true" placeholder="Marca">
-          @for (brand of brands(); track brand) {
-            <mat-option [value]="brand">{{ brand }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="filter-field">
-        <mat-select
-          name="ageCategory"
-          [(ngModel)]="ageCategoryFilter"
-          panelClass="filter-panel" disableOptionCentering="true" hideSingleSelectionIndicator="true"
-          placeholder="Età"
-        >
-          @for (age of ageCategories(); track age) {
-            <mat-option [value]="age">{{ ageCategoryLabels[age] ?? age }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    }
-
-    @if (hasActiveFilters) {
-      <button type="button" class="clear-filters" (click)="clearFilters()">Cancella filtri</button>
-    }
-  </div>
-
-  <div class="grid">
-    @for (product of products; track product.id) {
-      <app-product-card [product]="product" />
-    }
-  </div>
- </div>
 </div>
