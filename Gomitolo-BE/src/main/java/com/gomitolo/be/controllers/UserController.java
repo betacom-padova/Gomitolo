@@ -2,6 +2,8 @@ package com.gomitolo.be.controllers;
 
 import java.util.List;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gomitolo.be.dto.input.ChangePasswordReq;
 import com.gomitolo.be.dto.input.LoginReq;
 import com.gomitolo.be.dto.input.UserReq;
 import com.gomitolo.be.dto.input.ValidationGroup;
@@ -139,6 +142,23 @@ public class UserController {
 
 	    // Return HTTP 200 with the matching users
 	    return ResponseEntity.ok(users);
+	}
+	
+	// ==============================
+	// CHANGE USER PASSWORD
+	// ==============================
+
+	@PatchMapping("/changePassword")
+	public ResponseEntity<ResponseDTO> changePassword(
+	        @Valid @RequestBody ChangePasswordReq req) throws Exception {
+
+	    usrS.changePassword(req);
+
+	    return ResponseEntity.ok(
+	            ResponseDTO.builder()
+	                    .msg("password update successful")
+	                    .build()
+	    );
 	}
 	
 }

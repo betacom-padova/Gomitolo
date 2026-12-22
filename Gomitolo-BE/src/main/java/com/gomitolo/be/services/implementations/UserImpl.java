@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gomitolo.be.dto.input.ChangePasswordReq;
 import com.gomitolo.be.dto.input.LoginReq;
 import com.gomitolo.be.dto.input.UserReq;
 import com.gomitolo.be.dto.output.LoginDTO;
@@ -190,6 +191,42 @@ public class UserImpl implements IUserServices {
 	    // Convert the list of entities into DTOs
 	    // Passwords are not included in the response
 	    return UserMap.buildUserDTO(users);
+	}
+	
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void changePassword(ChangePasswordReq req) throws Exception {
+
+	    log.debug("change password for user {}", req.getIdUser());
+
+	    // Retrieve the user from the database
+	    User user = usrR.findById(req.getIdUser())
+	            .orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
+
+	    // Verify the current password
+	    if (!passwordEncoder.matches(
+	            req.getCurrentPassword(),
+	            user.getPassword())) {
+
+	        throw new GomitoloException("current-pwd-invalid");
+	    }
+
+	    // Prevent the user from reusing the current password
+	    if (passwordEncoder.matches(
+	            req.getNewPassword(),
+	            user.getPassword())) {
+
+	        throw new GomitoloException("new-pwd-same");
+	    }
+
+	    // Hash the new password
+	    user.setPassword(
+	            passwordEncoder.encode(req.getNewPassword())
+	    );
+
+	    // Save the updated user
+	    usrR.save(user);
+
 	}
 	
 }
