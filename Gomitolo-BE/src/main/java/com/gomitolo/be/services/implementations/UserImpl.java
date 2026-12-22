@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gomitolo.be.dto.input.DeleteAccountReq;
 import com.gomitolo.be.dto.input.ChangePasswordReq;
 import com.gomitolo.be.dto.input.LoginReq;
 import com.gomitolo.be.dto.input.UserReq;
@@ -78,10 +79,10 @@ public class UserImpl implements IUserServices {
 				throw new GomitoloException("usrn-exists");
 			user.setUsername(req.getUsername());
 		}
-		
+
 		// Update email
 		if (req.getEmail() != null) {
-			//!req.getEmail().equals(user.getEmail()) && 
+			// !req.getEmail().equals(user.getEmail()) &&
 			if (usrR.existsByEmail(req.getEmail()))
 				throw new GomitoloException("email-exists");
 			user.setEmail(req.getEmail());
@@ -164,69 +165,77 @@ public class UserImpl implements IUserServices {
 	@Override
 	public LoginDTO login(LoginReq req) throws Exception {
 
-	    log.debug("login user {}", req.getUsername());
+		log.debug("login user {}", req.getUsername());
 
-	    User user = usrR.findByUsername(req.getUsername())
-	            .orElseThrow(() -> new GomitoloException("user-ntfnd"));
+		User user = usrR.findByUsername(req.getUsername()).orElseThrow(() -> new GomitoloException("user-ntfnd"));
 
-	    if (!passwordEncoder.matches(req.getPassword(), user.getPassword()))
-	        throw new GomitoloException("user-ntfnd");
+		if (!passwordEncoder.matches(req.getPassword(), user.getPassword()))
+			throw new GomitoloException("user-ntfnd");
 
-	    return LoginDTO.builder()
-	            .idUser(user.getIdUser())
-	            .username(user.getUsername())
-	            .role(user.getRole().toString())
-	            .msg("login successful")
-	            .build();
+		return LoginDTO.builder().idUser(user.getIdUser()).username(user.getUsername()).role(user.getRole().toString())
+				.msg("login successful").build();
 	}
 
 	@Override
 	public List<UserDTO> searchByUsername(String username) throws Exception {
 
-	    log.debug("search users by username {}", username);
+		log.debug("search users by username {}", username);
 
-	    // Retrieve all users matching the partial username
-	    List<User> users = usrR.findByUsernameContainingIgnoreCase(username);
+		// Retrieve all users matching the partial username
+		List<User> users = usrR.findByUsernameContainingIgnoreCase(username);
 
-	    // Convert the list of entities into DTOs
-	    // Passwords are not included in the response
-	    return UserMap.buildUserDTO(users);
+		// Convert the list of entities into DTOs
+		// Passwords are not included in the response
+		return UserMap.buildUserDTO(users);
 	}
-	
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void changePassword(ChangePasswordReq req) throws Exception {
 
-	    log.debug("change password for user {}", req.getIdUser());
+		log.debug("change password for user {}", req.getIdUser());
 
-	    // Retrieve the user from the database
-	    User user = usrR.findById(req.getIdUser())
-	            .orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
+		// Retrieve the user from the database
+		User user = usrR.findById(req.getIdUser()).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Verify the current password
-	    if (!passwordEncoder.matches(
-	            req.getCurrentPassword(),
-	            user.getPassword())) {
+		// Verify the current password
+		if (!passwordEncoder.matches(req.getCurrentPassword(), user.getPassword())) {
 
-	        throw new GomitoloException("current-pwd-invalid");
-	    }
+			throw new GomitoloException("current-pwd-invalid");
+		}
 
-	    // Prevent the user from reusing the current password
-	    if (passwordEncoder.matches(
-	            req.getNewPassword(),
-	            user.getPassword())) {
+		// Prevent the user from reusing the current password
+		if (passwordEncoder.matches(req.getNewPassword(), user.getPassword())) {
 
-	        throw new GomitoloException("new-pwd-same");
-	    }
+			throw new GomitoloException("new-pwd-same");
+		}
 
-	    // Hash the new password
-	    user.setPassword(
-	            passwordEncoder.encode(req.getNewPassword())
-	    );
+		// Hash the new password
+		user.setPassword(passwordEncoder.encode(req.getNewPassword()));
 
-	    // Save the updated user
-	    usrR.save(user);
+		// Save the updated user
+		usrR.save(user);
 
 	}
-	
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void deleteAccount(DeleteAccountReq req) throws Exception {
+
+		log.debug("delete account for user {}", req.getIdUser());
+
+		// Retrieve the user from the database
+		User user = usrR.findById(req.getIdUser()).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
+
+		// Verify the user's password
+		if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+
+			throw new GomitoloException("current-pwd-invalid");
+		}
+
+		// Delete the user and the associated cart
+		usrR.delete(user);
+
+	}
+
 }
