@@ -8,8 +8,14 @@ export class FoodService {
   private url = 'http://localhost:9090/rest/food/';
 
   foodList = signal<Food[]>([]);
+  brandList = signal<string[]>([]);
 
   list() {
     this.http.get<Food[]>(this.url + 'list').subscribe((r) => this.foodList.set(r));
+  }
+
+  // fills brandList with the real brands in the db, used for the "Marca" filter options
+  listBrands() {
+    this.http.get<string[]>(this.url + 'brands').subscribe((r) => this.brandList.set(r));
   }
 }

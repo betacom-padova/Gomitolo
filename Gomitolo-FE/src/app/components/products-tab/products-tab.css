@@ -61,8 +61,9 @@
 }
 
 .filter-field {
+  /* 190px so the longest label doesn't run into the arrow below */
   position: relative;
-  width: 170px;
+  width: 190px;
 }
 
 .filter-field::after {
@@ -116,6 +117,10 @@
 ::ng-deep .filter-field .mat-mdc-select-value {
   text-align: center;
   flex: none;
+  padding-right: 18px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 ::ng-deep .filter-field .mat-mdc-select-arrow-wrapper {

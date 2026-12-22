@@ -10,19 +10,26 @@
     </div>
 
     <div class="filters">
-      <input type="text" placeholder="Cerca..." name="search" [(ngModel)]="searchText" />
+      <input
+        type="text"
+        placeholder="Cerca..."
+        name="search"
+        [(ngModel)]="searchText"
+        (ngModelChange)="loadProducts()"
+      />
 
       @if (activeTab() === 'cibo') {
         <mat-form-field appearance="outline" class="filter-field">
           <mat-select
             name="foodType"
             [(ngModel)]="foodTypeFilter"
+            (selectionChange)="loadProducts()"
             panelClass="filter-panel"
             disableOptionCentering="true"
             hideSingleSelectionIndicator="true"
             placeholder="Tipo di cibo"
           >
-            @for (type of foodTypes(); track type) {
+            @for (type of foodTypes; track type) {
               <mat-option [value]="type">{{ foodTypeLabels[type] ?? type }}</mat-option>
             }
           </mat-select>
@@ -32,12 +39,13 @@
           <mat-select
             name="brand"
             [(ngModel)]="brandFilter"
+            (selectionChange)="loadProducts()"
             panelClass="filter-panel"
             disableOptionCentering="true"
             hideSingleSelectionIndicator="true"
             placeholder="Marca"
           >
-            @for (brand of brands(); track brand) {
+            @for (brand of brands; track brand) {
               <mat-option [value]="brand">{{ brand }}</mat-option>
             }
           </mat-select>
@@ -47,13 +55,80 @@
           <mat-select
             name="ageCategory"
             [(ngModel)]="ageCategoryFilter"
+            (selectionChange)="loadProducts()"
             panelClass="filter-panel"
             disableOptionCentering="true"
             hideSingleSelectionIndicator="true"
             placeholder="Età"
           >
-            @for (age of ageCategories(); track age) {
+            @for (age of ageCategories; track age) {
               <mat-option [value]="age">{{ ageCategoryLabels[age] ?? age }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      @if (activeTab() === 'accessori') {
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-select
+            name="accessoryType"
+            [(ngModel)]="accessoryTypeFilter"
+            (selectionChange)="loadProducts()"
+            panelClass="filter-panel"
+            disableOptionCentering="true"
+            hideSingleSelectionIndicator="true"
+            placeholder="Tipo di accessorio"
+          >
+            @for (type of accessoryTypes; track type) {
+              <mat-option [value]="type">{{ accessoryTypeLabels[type] ?? type }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-select
+            name="size"
+            [(ngModel)]="sizeFilter"
+            (selectionChange)="loadProducts()"
+            panelClass="filter-panel"
+            disableOptionCentering="true"
+            hideSingleSelectionIndicator="true"
+            placeholder="Taglia"
+          >
+            @for (size of sizes; track size) {
+              <mat-option [value]="size">{{ sizeLabels[size] ?? size }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-select
+            name="material"
+            [(ngModel)]="materialFilter"
+            (selectionChange)="loadProducts()"
+            panelClass="filter-panel"
+            disableOptionCentering="true"
+            hideSingleSelectionIndicator="true"
+            placeholder="Materiale"
+          >
+            @for (material of materials; track material) {
+              <mat-option [value]="material">{{ material }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-select
+            name="color"
+            [(ngModel)]="colorFilter"
+            (selectionChange)="loadProducts()"
+            panelClass="filter-panel"
+            disableOptionCentering="true"
+            hideSingleSelectionIndicator="true"
+            placeholder="Colore"
+          >
+            @for (color of colors; track color) {
+              <mat-option [value]="color">{{ color }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
@@ -65,7 +140,7 @@
     </div>
 
     <div class="grid">
-      @for (product of products; track product.id) {
+      @for (product of products(); track product.id) {
         <app-product-card [product]="product" />
       }
     </div>

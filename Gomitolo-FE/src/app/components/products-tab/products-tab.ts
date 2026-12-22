@@ -1,11 +1,12 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { ProductCard } from '../product-card/product-card';
 import { FoodService } from '../../services/food-service';
 import { AccessoryService } from '../../services/accessory-service';
-import { Product } from '../../models/product';
+import { ProductService } from '../../services/product-service';
+import { Food, Accessory } from '../../models/product';
 
 @Component({
   imports: [ProductCard, FormsModule, MatFormFieldModule, MatSelectModule],
@@ -16,6 +17,7 @@ import { Product } from '../../models/product';
 export class ProductsTab implements OnInit {
   private foodS = inject(FoodService);
   private accessoryS = inject(AccessoryService);
+  private productS = inject(ProductService);
 
   activeTab = signal<'cibo' | 'accessori'>('cibo');
 
@@ -23,49 +25,65 @@ export class ProductsTab implements OnInit {
   foodTypeFilter: string = '';
   brandFilter: string = '';
   ageCategoryFilter: string = '';
+  accessoryTypeFilter: string = '';
+  sizeFilter: string = '';
+  materialFilter: string = '';
+  colorFilter: string = '';
 
   foodTypeLabels: Record<string, string> = { DRY: 'Secco', WET: 'Umido' };
   ageCategoryLabels: Record<string, string> = { KITTEN: 'Cucciolo', ADULT: 'Adulto', SENIOR: 'Senior' };
+  accessoryTypeLabels: Record<string, string> = {
+    COLLAR: 'Collare',
+    TOY: 'Giocattolo',
+    BED: 'Cuccia',
+    SCRATCHING_POST: 'Tiragraffi',
+    CARRIER: 'Trasportino',
+  };
+  sizeLabels: Record<string, string> = { SMALL: 'Piccola', MEDIUM: 'Media', LARGE: 'Grande' };
 
-  get foodList() {
-    return this.foodS.foodList();
+  foodTypes = Object.keys(this.foodTypeLabels);
+  ageCategories = Object.keys(this.ageCategoryLabels);
+  accessoryTypes = Object.keys(this.accessoryTypeLabels);
+  sizes = Object.keys(this.sizeLabels);
+
+  // options for the filter dropdowns, loaded once in ngOnInit and kept in the services
+  get brands() {
+    return this.foodS.brandList();
   }
 
-  get accessoryList() {
-    return this.accessoryS.accessoryList();
+  get materials() {
+    return this.accessoryS.materialList();
   }
 
-  foodTypes = computed(() => [...new Set(this.foodS.foodList().map((f) => f.foodType))]);
-  brands = computed(() => [...new Set(this.foodS.foodList().map((f) => f.brand))]);
-  ageCategories = computed(() => [...new Set(this.foodS.foodList().map((f) => f.ageCategory))]);
+  get colors() {
+    return this.accessoryS.colorList();
+  }
 
   get hasActiveFilters() {
-    return !!this.searchText || !!this.foodTypeFilter || !!this.brandFilter || !!this.ageCategoryFilter;
+    return (
+      !!this.searchText ||
+      !!this.foodTypeFilter ||
+      !!this.brandFilter ||
+      !!this.ageCategoryFilter ||
+      !!this.accessoryTypeFilter ||
+      !!this.sizeFilter ||
+      !!this.materialFilter ||
+      !!this.colorFilter
+    );
   }
 
-  get products(): Product[] {
-    const search = this.searchText.trim().toLowerCase();
-
-    if (this.activeTab() === 'accessori') {
-      const list = this.accessoryList;
-      return search ? list.filter((p) => p.name.toLowerCase().includes(search)) : list;
-    }
-
-    let list = this.foodList;
-    if (search) list = list.filter((p) => p.name.toLowerCase().includes(search));
-    if (this.foodTypeFilter) list = list.filter((p) => p.foodType === this.foodTypeFilter);
-    if (this.brandFilter) list = list.filter((p) => p.brand === this.brandFilter);
-    if (this.ageCategoryFilter) list = list.filter((p) => p.ageCategory === this.ageCategoryFilter);
-    return list;
-  }
+  products = signal<(Food | Accessory)[]>([]);
 
   ngOnInit(): void {
-    this.foodS.list();
-    this.accessoryS.list();
+    this.foodS.listBrands();
+    this.accessoryS.listMaterials();
+    this.accessoryS.listColors();
+    this.loadProducts();
   }
 
   selectTab(tab: 'cibo' | 'accessori') {
     this.activeTab.set(tab);
+    this.loadProducts();
   }
 
   clearFilters() {
@@ -73,5 +91,35 @@ export class ProductsTab implements OnInit {
     this.foodTypeFilter = '';
     this.brandFilter = '';
     this.ageCategoryFilter = '';
+    this.accessoryTypeFilter = '';
+    this.sizeFilter = '';
+    this.materialFilter = '';
+    this.colorFilter = '';
+    this.loadProducts();
+  }
+
+  loadProducts() {
+    const isFood = this.activeTab() === 'cibo';
+    const productType = isFood ? 'FOOD' : 'ACCESSORY';
+
+    // only send the filters that make sense for the active tab,
+    // the others stay in the ui but are not applied to the search
+    this.productS
+      .filter(
+        this.searchText || undefined,
+        undefined,
+        productType,
+        isFood ? undefined : this.accessoryTypeFilter || undefined,
+        isFood ? this.foodTypeFilter || undefined : undefined,
+        isFood ? this.brandFilter || undefined : undefined,
+        isFood ? this.ageCategoryFilter || undefined : undefined,
+        isFood ? undefined : this.sizeFilter || undefined,
+        isFood ? undefined : this.materialFilter || undefined,
+        isFood ? undefined : this.colorFilter || undefined,
+      )
+      .subscribe({
+        next: (products) => this.products.set(products),
+        error: (error) => console.error('Errore durante la ricerca prodotti:', error),
+      });
   }
 }
