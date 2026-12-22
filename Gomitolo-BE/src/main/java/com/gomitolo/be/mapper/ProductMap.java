@@ -7,39 +7,26 @@ import com.gomitolo.be.models.Accessory;
 import com.gomitolo.be.models.Food;
 import com.gomitolo.be.models.Product;
 
-
 public class ProductMap {
 
-    public static ProductDTO buildProductDTO(Product p) {
-    	if (p == null) {
-            return null;
-        }
+	public static ProductDTO buildProductDTO(Product p) {
+		if (p == null) {
+			return null;
+		}
 
-        // Prima controlliamo le sottoclassi
-        if (p instanceof Food food) {
-            return FoodMap.buildFoodDTO(food);
-        }
+		if (p instanceof Food) {
+			return FoodMap.buildFoodDTO((Food) p);
+		}
 
-        if (p instanceof Accessory accessory) {
-            return AccessoryMap.buildAccessoryDTO(accessory);
-        }
+		if (p instanceof Accessory) {
+			return AccessoryMap.buildAccessoryDTO((Accessory) p);
+		}
 
-        // Fallback per eventuali prodotti generici
-        return ProductDTO.builder()
-                .id(p.getId())
-                .code(p.getCode())
-                .name(p.getName())
-                .description(p.getDescription())
-                .price(p.getPrice())
-                .imageUrl(p.getImageUrl())
-                .productType(ProductTypeMap.buildProductTypeDTO(p.getProductType()))
-                .build();
-    }
+		return null;
+	}
 
-    public static List<ProductDTO> buildProductDTO(List<Product> l) {
-        return l.stream()
-                .map(ProductMap::buildProductDTO)
-                .toList();
-    }
+	public static List<ProductDTO> buildProductDTO(List<Product> l) {
+		return l.stream().map(ProductMap::buildProductDTO).toList();
+	}
 
 }
