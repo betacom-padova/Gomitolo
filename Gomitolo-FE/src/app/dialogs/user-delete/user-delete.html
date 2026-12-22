@@ -1,0 +1,97 @@
+<dialog
+  #deleteDialog
+  class="delete-dialog"
+  aria-labelledby="deleteDialogTitle"
+  aria-describedby="deleteDialogDescription"
+  (close)="onDialogClosed()"
+  (cancel)="onDialogCancel($event)"
+>
+  <!-- DIALOG HEADER -->
+
+  <div class="dialog-header">
+    <h2 id="deleteDialogTitle">Elimina utente</h2>
+
+    <button
+      type="button"
+      class="close-button"
+      aria-label="Chiudi finestra"
+      [disabled]="isDeleting()"
+      (click)="closeDialog()"
+    >
+      &times;
+    </button>
+  </div>
+
+  <!-- CONFIRMATION MESSAGE -->
+
+  <p id="deleteDialogDescription">Sei sicuro di voler eliminare questo utente?</p>
+
+  <!-- USER INFORMATION -->
+
+  <div class="user-information">
+    <p>
+      <strong>ID utente:</strong>
+      {{ user().idUser }}
+    </p>
+
+    <p>
+      <strong>Username:</strong>
+      {{ user().username }}
+    </p>
+
+    <p>
+      <strong>Email:</strong>
+      {{ user().email }}
+    </p>
+
+    <p>
+      <strong>Telefono:</strong>
+      {{ user().phoneNumber || 'Non specificato' }}
+    </p>
+
+    <p>
+      <strong>Ruolo:</strong>
+      {{ user().role }}
+    </p>
+  </div>
+
+  <!-- DELETION WARNING -->
+
+  <div class="warning">
+    <strong>Attenzione!</strong>
+
+    <p>L'eliminazione dell'utente è definitiva. Questa operazione non può essere annullata.</p>
+  </div>
+
+  <!-- ERROR MESSAGE -->
+
+  @if (errorMessage()) {
+    <p class="error" role="alert">
+      {{ errorMessage() }}
+    </p>
+  }
+
+  <!-- LOADING MESSAGE -->
+
+  @if (isDeleting()) {
+    <p role="status">Eliminazione utente in corso...</p>
+  }
+
+  <!-- DIALOG ACTIONS -->
+
+  <div class="dialog-actions">
+    <button
+      type="button"
+      class="cancel-button"
+      autofocus
+      [disabled]="isDeleting()"
+      (click)="closeDialog()"
+    >
+      Annulla
+    </button>
+
+    <button type="button" class="delete-button" [disabled]="isDeleting()" (click)="onDelete()">
+      {{ isDeleting() ? 'Eliminazione in corso...' : 'Elimina definitivamente' }}
+    </button>
+  </div>
+</dialog>

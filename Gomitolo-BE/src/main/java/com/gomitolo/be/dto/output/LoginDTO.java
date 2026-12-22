@@ -8,10 +8,21 @@ import lombok.Setter;
 @Setter
 @Builder
 public class LoginDTO {
-	
-	private Integer idUser;
+
+    // Authenticated user information
+    private Integer idUser;
     private String username;
     private String role;
+
+    // Login result message
     private String msg;
 
+    // Signed JWT used to access protected resources
+    private String accessToken;
+
+    // Authentication scheme used in HTTP requests
+    private String tokenType;
+
+    // Access token validity in seconds
+    private long expiresIn;
 }

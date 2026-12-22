@@ -1,6 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize } from 'rxjs';
 
+import { AuthService } from '../../../services/auth-service';
+import { UserService } from '../../../services/user-service';
+import { ChangePasswordRequest } from '../../../models/change-password-request';
 import { passwordMatchValidator } from '../../../validators/password-match';
 
 @Component({
@@ -10,22 +14,23 @@ import { passwordMatchValidator } from '../../../validators/password-match';
   styleUrl: './profile-security.css',
 })
 export class ProfileSecurity {
-  // DEPENDENCY INJECTION
-
   private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
 
-  // COMPONENT STATE
+  // Request state
+  readonly isSaving = signal(false);
 
-  // Store feedback messages
+  // Feedback messages
   readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
-  // Control password visibility
+  // Password visibility
   readonly showCurrentPassword = signal(false);
   readonly showNewPassword = signal(false);
   readonly showConfirmPassword = signal(false);
 
-  // CHANGE PASSWORD FORM
-
+  // Password change form
   readonly passwordForm = this.fb.nonNullable.group(
     {
       currentPassword: ['', [Validators.required, Validators.pattern(/\S/)]],
@@ -35,12 +40,9 @@ export class ProfileSecurity {
       confirmPassword: ['', [Validators.required]],
     },
     {
-      // Validate that the new passwords match
       validators: passwordMatchValidator('newPassword', 'confirmPassword'),
     },
   );
-
-  // PASSWORD VISIBILITY
 
   // Toggle current password visibility
   toggleCurrentPassword(): void {
@@ -57,38 +59,83 @@ export class ProfileSecurity {
     this.showConfirmPassword.update((value) => !value);
   }
 
-  // FORM SUBMISSION
-
-  // Validate the password change form
+  // Submit the password change request
   onSubmit(): void {
-    this.errorMessage.set('');
+    // Prevent multiple requests
+    if (this.isSaving()) {
+      return;
+    }
 
-    // Stop submission if the form is invalid
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    // Validate the form
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
       return;
     }
 
-    const formValues = this.passwordForm.getRawValue();
+    // Retrieve the currently logged-in user
+    const currentUser = this.authService.currentUser();
 
-    // Prevent the user from reusing the current password
-    if (formValues.currentPassword === formValues.newPassword) {
-      this.errorMessage.set('La nuova password deve essere diversa da quella attuale.');
-
+    if (!currentUser) {
+      this.errorMessage.set('Utente non autenticato.');
       return;
     }
 
-    // TODO: Connect the form to the dedicated password change endpoint
-    this.errorMessage.set('La modifica della password non è ancora disponibile.');
+    const formValues = this.passwordForm.getRawValue();
+
+    // Prevent reuse of the current password
+    if (formValues.currentPassword === formValues.newPassword) {
+      this.errorMessage.set('La nuova password deve essere diversa da quella attuale.');
+      return;
+    }
+
+    // Build the request
+    const request: ChangePasswordRequest = {
+      idUser: currentUser.idUser,
+      currentPassword: formValues.currentPassword,
+      newPassword: formValues.newPassword,
+    };
+
+    this.isSaving.set(true);
+
+    // Send the request to the backend
+    this.userService
+      .changePassword(request)
+      .pipe(finalize(() => this.isSaving.set(false)))
+      .subscribe({
+        next: () => {
+          // Clear sensitive form data
+          this.passwordForm.reset();
+
+          // Restore password visibility settings
+          this.showCurrentPassword.set(false);
+          this.showNewPassword.set(false);
+          this.showConfirmPassword.set(false);
+
+          this.successMessage.set('Password aggiornata correttamente.');
+        },
+
+        error: (error) => {
+          // Display the backend error message
+          this.errorMessage.set(
+            error.error?.msg || 'Si è verificato un errore durante la modifica della password.',
+          );
+        },
+      });
   }
 
-  // RESET FORM
-
-  // Clear all password fields and feedback messages
+  // Reset the form
   resetForm(): void {
+    if (this.isSaving()) {
+      return;
+    }
+
     this.passwordForm.reset();
 
     this.errorMessage.set('');
+    this.successMessage.set('');
 
     this.showCurrentPassword.set(false);
     this.showNewPassword.set(false);
