@@ -1,34 +1,23 @@
-
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { AuthService } from '../../services/auth-service';
 
 @Component({
   selector: 'app-header',
-  imports: [
-    RouterLink,
-    RouterLinkActive
-  ],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
 export class Header {
+  // DEPENDENCY INJECTION
 
-  // =====================================
-  // AUTENTICAZIONE UTENTE
-  // =====================================
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  /*
-   * STATO TEMPORANEO:
-   *
-   * false = utente non autenticato
-   * true  = utente autenticato
-   *
-   * Da sostituire con lo stato reale
-   * fornito dall'AuthService.
-   */
+  // AUTHENTICATION STATE
 
-  isLoggedIn: boolean = true;
-
+  // Read the authentication state from AuthService
+  readonly isLoggedIn = this.authService.isLogged;
 
   // =====================================
   // CARRELLO
@@ -45,39 +34,14 @@ export class Header {
 
   cartCount: number = 0;
 
-
-  constructor(private router: Router) {}
-
-
-  // =====================================
   // LOGOUT
-  // =====================================
 
-  /*
-   * LOGOUT TEMPORANEO:
-   *
-   * Imposta l'utente come non autenticato
-   * e lo reindirizza alla homepage.
-   *
-   * FUTURO COLLEGAMENTO:
-   *
-   * Quando sarà disponibile AuthService,
-   * sostituire la logica temporanea con:
-   *
-   * this.authService.logout();
-   *
-   * L'AuthService dovrà occuparsi di:
-   * - Eliminare il token di autenticazione.
-   * - Aggiornare lo stato dell'utente.
-   * - Gestire la sessione.
-   */
-
+  // Clear the authentication state and redirect to the home page
   logout(): void {
-    this.isLoggedIn = false;
+    this.authService.logout();
 
     this.router.navigate(['/']);
   }
-
 
   // =====================================
   // GESTIONE CARRELLO
@@ -104,7 +68,6 @@ export class Header {
     this.cartCount += quantity;
   }
 
-
   /*
    * Svuota il contatore del carrello.
    *
@@ -115,5 +78,4 @@ export class Header {
   clearCart(): void {
     this.cartCount = 0;
   }
-
 }
