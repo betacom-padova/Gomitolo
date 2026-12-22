@@ -2,6 +2,7 @@ package com.gomitolo.be.services.interfaces;
 
 import java.util.List;
 
+import com.gomitolo.be.dto.input.DeleteAccountReq;
 import com.gomitolo.be.dto.input.LoginReq;
 import com.gomitolo.be.dto.input.UserReq;
 import com.gomitolo.be.dto.input.ChangePasswordReq;
@@ -25,4 +26,7 @@ public interface IUserServices {
 
 	// Change the user's password after verifying the current password
 	void changePassword(ChangePasswordReq req) throws Exception;
+
+	// Delete the user's account after verifying the password
+	void deleteAccount(DeleteAccountReq req) throws Exception;
 }
