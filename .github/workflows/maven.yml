@@ -1,10 +1,10 @@
 name: Maven Tests and Coverage
 
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
   workflow_dispatch:
+  push:
+    branches: [main, develop, fix-be/update-tests]
+  pull_request:
 
 permissions:
   contents: read
