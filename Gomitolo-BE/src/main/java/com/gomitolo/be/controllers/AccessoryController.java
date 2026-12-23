@@ -63,4 +63,17 @@ public class AccessoryController {
 		return ResponseEntity.ok(accessoryS.list());
 	}
 
+	// used to fill the "Materiale" filter dropdown in the shop,
+	// only returns the materials that actually exist on a saved accessory
+	@GetMapping("/materials")
+	public ResponseEntity<Object> materials() throws Exception {
+		return ResponseEntity.ok(accessoryS.distinctMaterials());
+	}
+
+	// same idea but for "Colore"
+	@GetMapping("/colors")
+	public ResponseEntity<Object> colors() throws Exception {
+		return ResponseEntity.ok(accessoryS.distinctColors());
+	}
+
 }

@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gomitolo.be.dto.input.ProductReq;
 import com.gomitolo.be.dto.output.ProductDTO;
+import com.gomitolo.be.enums.AccessorySize;
 import com.gomitolo.be.enums.AccessoryType;
 import com.gomitolo.be.enums.AgeCategory;
 import com.gomitolo.be.enums.FoodType;
@@ -122,6 +123,7 @@ public class ProductImpl implements IProductServices {
         return ProductMap.buildProductDTO(filtered);
     }
 
+	// Delegates straight to the named query, no extra logic here
 	@Override
 	public List<ProductDTO> filter(
 		    String name,
@@ -130,12 +132,15 @@ public class ProductImpl implements IProductServices {
 		    AccessoryType accessoryType,
 		    FoodType foodType,
 		    String brand,
-		    AgeCategory ageCategory
+		    AgeCategory ageCategory,
+		    AccessorySize size,
+		    String material,
+		    String color
 		) {
 		    return ProductMap.buildProductDTO(
 		        productR.filter(
 		            name, code, productType, accessoryType,
-		            foodType, brand, ageCategory
+		            foodType, brand, ageCategory, size, material, color
 		        )
 		    );
 		}

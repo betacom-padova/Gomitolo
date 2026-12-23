@@ -1,0 +1,467 @@
+
+/* =========================================
+   CONTENITORE PRINCIPALE
+========================================= */
+
+.product-detail-wrapper {
+  --rust: #7b2d14;
+  --cream: #FFF8F1;
+  --peach: #F1D9C8;
+
+  width: 100%;
+  max-width: 1480px;
+
+  margin: 40px auto 80px;
+  padding: 0 24px;
+
+  box-sizing: border-box;
+
+  font-family: 'DM Sans', sans-serif;
+  color: #111111;
+}
+
+/* =========================================
+   PANNELLO
+========================================= */
+
+.product-detail-panel {
+  width: 100%;
+
+  background: var(--cream);
+
+  border: 1px solid rgba(123, 45, 20, 0.12);
+  border-radius: 16px;
+
+  padding: 24px;
+
+  box-sizing: border-box;
+
+  box-shadow: 0 10px 30px rgba(123, 45, 20, 0.07);
+}
+/* =========================================
+   TAB CATEGORIE
+========================================= */
+
+.detail-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+
+  margin-bottom: 25px;
+
+  border-bottom: 1px solid rgba(123, 45, 20, 0.14);
+}
+
+.detail-tabs button {
+  background: #F5EAE0;
+  color: #806B60;
+
+  border: 1px solid rgba(123, 45, 20, 0.12);
+  border-bottom: none;
+
+  border-radius: 11px 11px 0 0;
+
+  padding: 13px 27px;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.detail-tabs button:hover {
+  background: #F1D9C8;
+  color: #7B2D14;
+}
+
+.detail-tabs button.active {
+  background: #7B2D14;
+  color: #FFF8F1;
+
+  border-color: #7B2D14;
+
+  font-weight: 700;
+}
+/* =========================================
+   SCHEDA PRODOTTO
+========================================= */
+
+.product-detail {
+  display: grid;
+
+  grid-template-columns: 1.2fr 1.8fr;
+
+  gap: 40px;
+
+  align-items: center;
+
+  width: 100%;
+
+  padding: 24px 12px;
+
+  box-sizing: border-box;
+}
+
+/* =========================================
+   IMMAGINE
+========================================= */
+
+.product-detail img {
+  display: block;
+
+  width: 100%;
+  aspect-ratio: 4 / 3;
+
+  object-fit: cover;
+
+  border-radius: 14px;
+
+  background: var(--peach);
+
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+}
+
+/* =========================================
+   INFORMAZIONI
+========================================= */
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* TITOLO PRODOTTO */
+
+.info h2 {
+  font-family: 'Fraunces', Georgia, serif;
+
+  font-size: 1.65rem;
+  font-weight: 600;
+
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+
+  color: #302019;
+
+  margin: 0 0 8px;
+}
+
+/* MARCA / MATERIALE */
+
+.brand {
+  font-size: 0.78rem;
+
+  color: var(--rust);
+
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+
+  margin: 0 0 18px;
+
+  font-weight: 600;
+}
+
+/* =========================================
+   PREZZO E CARATTERISTICHE
+========================================= */
+
+.price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  width: 100%;
+
+  padding: 14px 0;
+
+  border-top: 1px solid rgba(123, 45, 20, 0.13);
+  border-bottom: 1px solid rgba(123, 45, 20, 0.13);
+
+  margin: 0 0 17px;
+}
+
+/* PREZZO */
+
+.price {
+  font-family: 'Fraunces', Georgia, serif;
+
+  font-size: 1.65rem;
+  font-weight: 700;
+
+  color: var(--rust);
+
+  margin-right: 4px;
+}
+
+/* PESO / TAGLIA */
+
+.weight {
+  font-size: 0.82rem;
+  font-weight: 500;
+
+  color: #75645a;
+
+  background: #f7ede5;
+
+  padding: 6px 12px;
+
+  border-radius: 30px;
+}
+
+/* ETÀ / COLORE */
+
+.age-badge {
+  background: #ead1c1;
+  color: var(--rust);
+
+  border-radius: 30px;
+
+  padding: 6px 12px;
+
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  letter-spacing: 0.04em;
+}
+
+/* =========================================
+   DESCRIZIONE
+========================================= */
+
+.description {
+  margin: 0 0 18px;
+
+  font-size: 0.92rem;
+  line-height: 1.75;
+
+  color: #5d5049;
+}
+
+/* =========================================
+   SCADENZA
+========================================= */
+
+.expiry {
+  font-size: 0.74rem;
+  font-weight: 600;
+
+  line-height: 1.6;
+  letter-spacing: 0.025em;
+
+  color: #966047;
+
+  background: rgba(241, 217, 200, 0.35);
+
+  padding: 10px 13px;
+
+  border-left: 3px solid #c58b6c;
+  border-radius: 0 8px 8px 0;
+
+  margin: 0 0 10px;
+}
+
+/* =========================================
+   CODICE PRODOTTO
+========================================= */
+
+.code {
+  font-size: 0.74rem;
+
+  color: #a1948c;
+
+  letter-spacing: 0.05em;
+
+  margin: 0;
+}
+
+/* =========================================
+   QUANTITÀ
+========================================= */
+
+.qty-control {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  margin: 20px 0 16px;
+
+  background: var(--peach);
+
+  width: fit-content;
+
+  padding: 5px 12px;
+
+  border-radius: 30px;
+
+  border: 1px solid rgba(123, 45, 20, 0.12);
+}
+
+.qty-control button {
+  color: var(--rust);
+
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: transform 0.2s ease;
+}
+
+.qty-control button:hover {
+  transform: scale(1.1);
+}
+
+.qty-value {
+  min-width: 1.8em;
+
+  text-align: center;
+
+  font-weight: 700;
+  color: #211710;
+}
+
+/* =========================================
+   AGGIUNGI AL CARRELLO
+========================================= */
+
+.add-to-cart-btn {
+  background: var(--rust);
+  color: var(--cream);
+
+  border: 1px solid var(--rust);
+  border-radius: 30px;
+
+  padding: 13px 28px;
+
+  font-family: 'DM Sans', sans-serif;
+
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  letter-spacing: 0.07em;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+
+  box-shadow: 0 4px 12px rgba(123, 45, 20, 0.15);
+}
+
+.add-to-cart-btn:hover {
+  background: #5c210e;
+  border-color: #5c210e;
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 6px 16px rgba(123, 45, 20, 0.22);
+}
+
+/* =========================================
+   PRODOTTO NON TROVATO
+========================================= */
+
+.not-found {
+  text-align: center;
+
+  color: var(--rust);
+
+  padding: 35px;
+
+  font-weight: 500;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 991px) {
+
+  .product-detail-wrapper {
+    padding: 0 20px;
+  }
+
+  .product-detail {
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+  }
+
+  .product-detail-panel {
+    padding: 20px;
+  }
+
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 800px) {
+
+  .product-detail-wrapper {
+    margin: 25px auto 60px;
+    padding: 0 16px;
+  }
+
+  .product-detail-panel {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .detail-tabs {
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.detail-tabs button {
+  flex: 1;
+  text-align: center;
+  padding: 12px 10px;
+  font-size: 0.82rem;
+}
+
+  .product-detail {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 10px 2px;
+  }
+
+  .product-detail img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .info h2 {
+    font-size: 1.65rem;
+  }
+
+  .brand {
+    margin-bottom: 16px;
+  }
+
+  .price {
+    font-size: 1.55rem;
+  }
+
+  .description {
+    font-size: 0.9rem;
+  }
+
+  .add-to-cart-btn {
+    width: 100%;
+  }
+
+}

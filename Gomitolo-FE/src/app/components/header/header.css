@@ -9,8 +9,6 @@
 .site-header,
 .site-header a,
 .nav-item,
-.dropdown-toggle,
-.dropdown-item,
 .auth-link {
   font-family: var(--font-sans, 'DM Sans', sans-serif) !important;
 }
@@ -109,8 +107,7 @@
   align-items: center;
 }
 
-.nav-item,
-.dropdown-toggle {
+.nav-item {
   text-decoration: none;
   color: #4a5568;
   font-weight: 500;
@@ -120,90 +117,7 @@
 }
 
 .nav-item:hover,
-.nav-item.active,
-.dropdown-toggle:hover {
-  color: #e36b02;
-}
-
-
-/* =========================================
-   DROPDOWN NEGOZIO
-========================================= */
-
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-/* CHEVRON */
-
-.dropdown-chevron {
-  width: 15px;
-  height: 15px;
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
-/* NASCONDE FRECCIA BOOTSTRAP */
-
-.dropdown-toggle::after {
-  display: none !important;
-}
-
-/* MENU A TENDINA */
-
-.site-header .dropdown-menu {
-  display: none;
-
-  position: absolute;
-  top: 100%;
-  left: 50%;
-
-  transform: translateX(-50%);
-
-  background-color: rgba(255, 255, 255, 0.96);
-
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-
-  border-radius: 6px;
-
-  min-width: 130px;
-  padding: 8px 0;
-
-  z-index: 1000;
-
-  border: 1px solid #eaeaea;
-}
-
-/* MENU APERTO DA BOOTSTRAP */
-
-.site-header .dropdown-menu.show {
-  display: flex;
-  flex-direction: column;
-}
-
-/* VOCI DROPDOWN */
-
-.dropdown-item {
-  padding: 8px 16px;
-
-  color: #4a5568;
-
-  text-decoration: none;
-  font-size: 0.9rem;
-
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-
-  white-space: nowrap;
-}
-
-.dropdown-item:hover {
-  background-color: #fff5f5;
+.nav-item.active {
   color: #e36b02;
 }
 
@@ -471,48 +385,9 @@
     width: 100%;
   }
 
-  .nav-item,
-  .dropdown {
-    width: 100%;
-  }
-
   .nav-item {
-    padding: 12px 0;
-  }
-
-  .dropdown-toggle {
-    display: block;
-  }
-
-  /* DROPDOWN MOBILE */
-
-  .site-header .dropdown-menu {
-    position: static !important;
-
-    transform: none !important;
-
     width: 100%;
-
-    box-shadow: none;
-
-    border: none;
-
-    border-radius: 0;
-
-    padding: 5px 0 5px 15px;
-
-    background: transparent;
-  }
-
-  /* APERTURA SOTTOMENU MOBILE */
-
-  .site-header .dropdown-menu.show {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .dropdown-item {
-    padding: 10px 15px;
+    padding: 12px 0;
   }
 
   /* MENU DESTRO */
