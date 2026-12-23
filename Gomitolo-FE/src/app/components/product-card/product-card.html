@@ -1,6 +1,23 @@
-<div class="product-card">
+<a class="product-card" [routerLink]="['/negozio', product().id]">
   <img [src]="product().imageUrl" [alt]="product().name" />
   <h3>{{ product().name }}</h3>
   <p class="price">{{ product().price | number: '1.2-2' }}&euro;</p>
-  <button type="button" (click)="onAddToCart()">AGGIUNGI AL CARRELLO</button>
-</div>
+
+  <div class="qty-control" (click)="$event.preventDefault(); $event.stopPropagation()">
+    <button mat-icon-button type="button" (click)="decrement()">
+      <mat-icon>remove</mat-icon>
+    </button>
+    <span class="qty-value">{{ quantity() }}</span>
+    <button mat-icon-button type="button" (click)="increment()">
+      <mat-icon>add</mat-icon>
+    </button>
+  </div>
+
+  <button
+    type="button"
+    class="add-to-cart-btn"
+    (click)="onAddToCart(); $event.preventDefault(); $event.stopPropagation()"
+  >
+    AGGIUNGI AL CARRELLO
+  </button>
+</a>

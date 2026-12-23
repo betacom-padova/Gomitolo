@@ -71,9 +71,9 @@
     display: inline-block;
     padding: 12px 24px;
 
-    background-color: #8b5e83;
+    background-color: #A9573D;
     color: white;
-
+    
     text-decoration: none;
     border-radius: 25px;
 
@@ -82,9 +82,12 @@
     transition: 
         backgound-color 0.3s ease,
         transform 0.3s ease;
+       
 }
 
 .info-button:hover{
-    background-color: #70466a;
+    background: #FFF8F1;
+    color: #7B2D14;
     transform: translateY(-2px);
+    border: 1px solid #7B2D14;
 }
