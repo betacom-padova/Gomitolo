@@ -18,16 +18,18 @@ import lombok.ToString;
 @Getter
 @Setter
 @Entity
-@ToString
+@ToString(onlyExplicitlyIncluded=true)
 @Table(name = "cart")
 public class Cart {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@ToString.Include
 	private Integer id;
 
 	@OneToOne
 	@JoinColumn(name = "id_user", unique = true)
+	@ToString.Exclude
 	private User user;
 	
 	@OneToMany(
@@ -35,6 +37,7 @@ public class Cart {
 			cascade = CascadeType.ALL,
 			orphanRemoval = true
 			)
+	@ToString.Exclude
 	private List<CartItem> items;
 
 }

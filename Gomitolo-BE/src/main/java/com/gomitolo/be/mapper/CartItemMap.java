@@ -16,7 +16,7 @@ public class CartItemMap {
 		return CartItemDTO.builder()
 				.id(c.getId())
 				.cartID(c.getCart().getId())
-				.productID(c.getProduct().getId())
+				.product(ProductMap.buildProductDTO(c.getProduct()))
 				.quantity(c.getQuantity())
 				.build();
 	}
