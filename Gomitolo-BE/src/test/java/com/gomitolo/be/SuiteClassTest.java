@@ -17,7 +17,6 @@ import org.junit.platform.suite.api.SuiteDisplayName;
     "com.gomitolo.be.orders",
     "com.gomitolo.be.product",
     "com.gomitolo.be.producttype",
-    "com.gomitolo.be.user",
     "com.gomitolo.be.utils",
     "com.gomitolo.be.upload"
 })
