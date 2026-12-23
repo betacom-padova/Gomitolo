@@ -1,5 +1,7 @@
 package com.gomitolo.be.accessory;
 
+import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
@@ -41,10 +43,10 @@ public class AccessoryControllerTest {
 	@Autowired
 	private TestHelper helper;
 
-	//PRODUCT TYPE NECESSARIO PRIMA DI CREARE UN ACCESSORY
+	// PRODUCT TYPE NECESSARIO PRIMA DI CREARE UN ACCESSORY
 	@Test
 	@Order(1)
-	public void createProductTypeAccessory() throws Exception{
+	public void createProductTypeAccessory() throws Exception {
 		ProductTypeReq req = new ProductTypeReq();
 		req.setDescription("ACCESSORY");
 
@@ -53,10 +55,10 @@ public class AccessoryControllerTest {
 		helper.post("/rest/productType/create", req).andExpect(status().is2xxSuccessful());
 	}
 
-	//TEST ACCESSORY_CREATE
+	// TEST ACCESSORY_CREATE
 	@Test
 	@Order(2)
-	public void createAccessoryMissingMaterial() throws Exception{
+	public void createAccessoryMissingMaterial() throws Exception {
 		AccessoryReq req = new AccessoryReq();
 		req.setCode("A001");
 		req.setName("Tiragraffi");
@@ -64,7 +66,7 @@ public class AccessoryControllerTest {
 		req.setPrice(new BigDecimal("24.99"));
 		req.setAccessoryType("SCRATCHING_POST");
 		req.setSize("MEDIUM");
-		// manca material: obbligatorio in creazione
+		req.setColor("blue");
 
 		log.debug("case createAccessoryMissingMaterial: {}", req);
 
@@ -73,9 +75,9 @@ public class AccessoryControllerTest {
 
 	@Test
 	@Order(3)
-	public void createAccessory() throws Exception{
+	public void createAccessory() throws Exception {
 		AccessoryReq req = new AccessoryReq();
-		req.setCode("A001");
+		req.setCode("A002");
 		req.setName("Tiragraffi");
 		req.setDescription("Tiragraffi a torre");
 		req.setPrice(new BigDecimal("24.99"));
@@ -90,9 +92,9 @@ public class AccessoryControllerTest {
 
 	@Test
 	@Order(4)
-	public void createAccessoryCodeExists() throws Exception{
+	public void createAccessoryCodeExists() throws Exception {
 		AccessoryReq req = new AccessoryReq();
-		req.setCode("A001");
+		req.setCode("A002");
 		req.setName("Collare");
 		req.setDescription("Collare regolabile");
 		req.setPrice(new BigDecimal("6.50"));
@@ -105,10 +107,10 @@ public class AccessoryControllerTest {
 		helper.post("/rest/accessory/create", req).andExpect(status().is4xxClientError());
 	}
 
-	//TEST ACCESSORY_UPDATE
+	// TEST ACCESSORY_UPDATE
 	@Test
 	@Order(5)
-	public void updateAccessoryNotExists() throws Exception{
+	public void updateAccessoryNotExists() throws Exception {
 		AccessoryReq req = new AccessoryReq();
 		req.setId(99);
 		req.setName("Non esiste");
@@ -120,7 +122,7 @@ public class AccessoryControllerTest {
 
 	@Test
 	@Order(6)
-	public void updateAccessory() throws Exception{
+	public void updateAccessory() throws Exception {
 		AccessoryReq req = new AccessoryReq();
 		req.setId(1);
 		req.setName("Tiragraffi XL");
@@ -130,32 +132,44 @@ public class AccessoryControllerTest {
 		helper.patch("/rest/accessory/update", req).andExpect(status().is2xxSuccessful());
 	}
 
-	//ACCESSORY_LIST
+	// ACCESSORY_LIST
 	@Test
 	@Order(7)
-	public void list() throws Exception{
+	public void list() throws Exception {
 
 		log.debug("case list():");
 
 		helper.get("/rest/accessory/list").andExpect(status().is2xxSuccessful());
 	}
 
-	//DELETE
 	@Test
 	@Order(8)
-	public void deleteIdNotExists() throws Exception{
+	public void materials() throws Exception {
 
-		log.debug("case deleteIdNotExists():");
+		log.debug("case materials():");
 
-		helper.delete("/rest/accessory/delete/{id}", 99).andExpect(status().is4xxClientError());
+		helper.get("/rest/accessory/materials").andExpect(status().isOk()).andExpect(jsonPath("$", hasItem("sisal")));
 	}
 
 	@Test
 	@Order(9)
-	public void delete() throws Exception{
+	public void colors() throws Exception {
 
-		log.debug("case delete():");
+		log.debug("case colors():");
 
+		helper.get("/rest/accessory/colors").andExpect(status().isOk()).andExpect(jsonPath("$", hasItem("blue")));
+	}
+
+	// DELETE
+	@Test
+	@Order(10)
+	public void deleteIdNotExists() throws Exception {
+		helper.delete("/rest/accessory/delete/{id}", 99).andExpect(status().is4xxClientError());
+	}
+
+	@Test
+	@Order(11)
+	public void delete() throws Exception {
 		helper.delete("/rest/accessory/delete/{id}", 1).andExpect(status().is2xxSuccessful());
 	}
 
