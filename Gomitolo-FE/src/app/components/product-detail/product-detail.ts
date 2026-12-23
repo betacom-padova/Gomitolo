@@ -75,55 +75,6 @@ export class ProductDetail implements OnInit {
     });
   }
 
-  /*
-  ==========================================================
-  MODIFICA DA FARE IN products-tab.ts
-  ==========================================================
-
- 
-  Quando si clicca su CIBO o ACCESSORI dal dettaglio
-  prodotto, il negozio deve aprirsi sulla categoria scelta.
-
-  1. AGGIUNGERE NEGLI IMPORT:
-
-     import { ActivatedRoute } from '@angular/router';
-
-  2. DENTRO LA CLASSE ProductsTab, subito dopo gli altri
-     inject dei servizi, aggiungere:
-
-     private route = inject(ActivatedRoute);
-
-  3. SOSTITUIRE ngOnInit() CON:
-
-     ngOnInit(): void {
-       this.foodS.list();
-       this.accessoryS.list();
-
-       const categoria =
-         this.route.snapshot.queryParamMap.get('categoria');
-
-       if (categoria === 'cibo' || categoria === 'accessori') {
-         this.activeTab.set(categoria);
-       }
-     }
-
-  RISULTATO:
-
-  - Cliccando CIBO dal dettaglio:
-    /negozio?categoria=cibo
-
-  - Cliccando ACCESSORI dal dettaglio:
-    /negozio?categoria=accessori
-
-  IMPORTANTE:
-  La modifica a products-tab.ts è necessaria perché
-  è quel componente che gestisce le tab del negozio.
-
-
-
-  ==========================================================
-  */
-
   // =========================================
   // CONTROLLO TIPO PRODOTTO
   // =========================================

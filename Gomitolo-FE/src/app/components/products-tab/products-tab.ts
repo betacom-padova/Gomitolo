@@ -1,4 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -18,6 +19,7 @@ export class ProductsTab implements OnInit {
   private foodS = inject(FoodService);
   private accessoryS = inject(AccessoryService);
   private productS = inject(ProductService);
+  private route = inject(ActivatedRoute);
 
   activeTab = signal<'cibo' | 'accessori'>('cibo');
 
@@ -78,6 +80,13 @@ export class ProductsTab implements OnInit {
     this.foodS.listBrands();
     this.accessoryS.listMaterials();
     this.accessoryS.listColors();
+
+    // opens on the right tab when coming here from the product detail page
+    const categoria = this.route.snapshot.queryParamMap.get('categoria');
+    if (categoria === 'cibo' || categoria === 'accessori') {
+      this.activeTab.set(categoria);
+    }
+
     this.loadProducts();
   }
 
