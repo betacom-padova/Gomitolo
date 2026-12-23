@@ -10,4 +10,5 @@ public interface ICartRepository extends JpaRepository<Cart, Integer> {
 
 	Optional<Cart> findByUser_IdUser(Integer userId);
 	boolean existsById(Integer cartID);
+	Optional<Cart> findByUser_Username(String username);
 }

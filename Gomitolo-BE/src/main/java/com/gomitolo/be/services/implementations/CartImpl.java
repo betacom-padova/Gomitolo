@@ -5,8 +5,11 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.gomitolo.be.dto.input.CartItemReq;
+import com.gomitolo.be.dto.output.CartDTO;
 import com.gomitolo.be.dto.output.CartItemDTO;
 import com.gomitolo.be.exceptions.GomitoloException;
+import com.gomitolo.be.mapper.CartMap;
+import com.gomitolo.be.mapper.CartMap;
 import com.gomitolo.be.models.Cart;
 import com.gomitolo.be.models.CartItem;
 import com.gomitolo.be.models.User;
@@ -65,8 +68,30 @@ public class CartImpl implements ICartServices {
 	}
 	
 	@Override
+	public void deleteItem(Integer id) throws Exception {
+		log.debug("delete cartItem {}", id);
+		CartItem ci = ciR.findById(id)
+				.orElseThrow(() -> new GomitoloException("cartItem-ntfnd"));
+		ciR.delete(ci);
+	}
+	
+	@Override
 	public List<CartItemDTO> showCart(Integer cartID) throws Exception {
 		return ciS.listByCart(cartID);
+	}
+
+	@Override
+	public CartDTO getByUserId(Integer userID) throws Exception {
+		Cart cart = cartR.findByUser_IdUser(userID)
+				.orElseThrow(() -> new GomitoloException("usr-no-id"));
+		return CartMap.buildCartDTO(cart);
+	}
+
+	@Override
+	public CartDTO getMyCart(String username) throws Exception {
+		Cart cart = cartR.findByUser_Username(username)
+				.orElseThrow(() -> new GomitoloException("cart-no-user"));
+		return CartMap.buildCartDTO(cart);
 	}
 	
 
