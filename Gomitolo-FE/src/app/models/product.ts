@@ -1,3 +1,5 @@
+import { ProductType } from "./product-type";
+
 export interface Product {
   id: number;
   code: string;
@@ -5,6 +7,7 @@ export interface Product {
   description: string;
   price: number;
   imageUrl: string;
+  productType: ProductType; 
 }
 
 export interface Food extends Product {

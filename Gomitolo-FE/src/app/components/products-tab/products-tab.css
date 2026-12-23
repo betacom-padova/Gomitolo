@@ -1,38 +1,358 @@
+
+/* =========================================
+   GOMITOLO - NEGOZIO
+========================================= */
+
 .products-tab {
-  padding: 16px;
+  background: transparent;
+  padding: 45px 24px 65px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  font-family: 'DM Sans', sans-serif;
 }
+
+/* =========================================
+   PANNELLO PRINCIPALE
+========================================= */
+
+.panel {
+  width: 100%;
+  max-width: 1432px;
+
+  background: #FFF8F1;
+
+  border: 1px solid rgba(123, 45, 20, 0.12);
+  border-radius: 16px;
+
+  padding: 30px;
+  box-sizing: border-box;
+
+  box-shadow: 0 8px 30px rgba(80, 45, 25, 0.145);
+}
+
+/* =========================================
+   TAB CATEGORIE
+========================================= */
 
 .tabs {
   display: flex;
+  align-items: flex-end;
   gap: 8px;
-  margin-bottom: 16px;
+
+  margin-bottom: 25px;
+
+  border-bottom: 1px solid rgba(123, 45, 20, 0.14);
 }
 
 .tabs button {
-  background: none;
-  border: none;
-  border-bottom: 3px solid transparent;
-  padding: 8px 4px;
-  font-weight: bold;
+  background: #F5EAE0;
+  color: #806B60;
+
+  border: 1px solid rgba(123, 45, 20, 0.12);
+  border-bottom: none;
+
+  border-radius: 11px 11px 0 0;
+
+  padding: 13px 27px;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+
   cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.tabs button:hover {
+  background: #F1D9C8;
+  color: #7B2D14;
 }
 
 .tabs button.active {
-  border-bottom-color: #e8972a;
+  background: #7B2D14;
+  color: #FFF8F1;
+
+  border-color: #7B2D14;
+
+  font-weight: 700;
 }
+
+/* =========================================
+   FILTRI
+========================================= */
 
 .filters {
-  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 12px;
+  margin-bottom: 30px;
 }
 
+/* =========================================
+   CAMPO RICERCA
+========================================= */
+
 .filters input {
-  padding: 6px 10px;
-  border-radius: 20px;
-  border: 1px solid #ccc;
+  background: #F8EDE3;
+
+  padding: 9px 17px;
+
+  border-radius: 30px;
+  border: 1px solid rgba(123, 45, 20, 0.12);
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+
+  color: #35251F;
+
+  height: 42px;
+  width: 190px;
+
+  box-sizing: border-box;
+  outline: none;
+
+  transition: border-color 0.2s ease;
 }
+
+.filters input::placeholder {
+  color: #9B887B;
+}
+
+.filters input:focus {
+  border-color: #A9573D;
+}
+
+/* =========================================
+   MENU A TENDINA - CONTENITORE
+========================================= */
+
+.filter-field {
+  position: relative;
+  width: 175px;
+}
+
+/* SFONDO E FORMA */
+
+::ng-deep .filter-field .mat-mdc-text-field-wrapper {
+  background: #F8EDE3 !important;
+
+  border-radius: 30px !important;
+  overflow: hidden;
+
+  border: 1px solid rgba(123, 45, 20, 0.18);
+  box-sizing: border-box;
+}
+
+/* ELIMINA IL BORDO MDC PREDEFINITO */
+
+::ng-deep .filter-field .mdc-notched-outline {
+  display: none !important;
+}
+
+::ng-deep .filter-field .mat-mdc-form-field-focus-overlay {
+  display: none !important;
+}
+
+/* DIMENSIONI INTERNE */
+
+::ng-deep .filter-field .mat-mdc-form-field-infix {
+  min-height: 42px;
+
+  padding: 9px 14px !important;
+}
+
+::ng-deep .filter-field .mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
+
+/* TESTO E PLACEHOLDER */
+
+::ng-deep .filter-field .mat-mdc-select-value {
+  color: #7B2D14 !important;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+::ng-deep .filter-field .mat-mdc-select-placeholder {
+  color: #806B60 !important;
+}
+
+/* FRECCIA */
+
+::ng-deep .filter-field .mat-mdc-select-arrow {
+  color: #7B2D14 !important;
+}
+
+/* FOCUS */
+
+::ng-deep .filter-field .mat-mdc-text-field-wrapper:focus-within {
+  border-color: #7B2D14 !important;
+
+  box-shadow: 0 0 0 3px rgba(123, 45, 20, 0.08);
+}
+
+/* =========================================
+   MENU A TENDINA - PANNELLO APERTO
+========================================= */
+
+::ng-deep .filter-panel {
+  background: #FFF8F1 !important;
+
+  border: 1px solid rgba(123, 45, 20, 0.15) !important;
+  border-radius: 14px !important;
+
+  box-shadow: 0 10px 28px rgba(80, 45, 25, 0.12) !important;
+
+  overflow: hidden !important;
+}
+
+/* SINGOLE OPZIONI */
+
+::ng-deep .filter-panel .mat-mdc-option {
+  background: #FFF8F1 !important;
+
+  color: #35251F !important;
+
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 0.88rem !important;
+
+  min-height: 44px !important;
+
+  transition: background 0.2s ease;
+}
+
+/* HOVER */
+
+::ng-deep .filter-panel .mat-mdc-option:hover,
+::ng-deep .filter-panel .mat-mdc-option.mat-mdc-option-active {
+  background: #F1D9C8 !important;
+}
+
+/* OPZIONE SELEZIONATA */
+
+::ng-deep .filter-panel .mat-mdc-option.mdc-list-item--selected {
+  background: #F1D9C8 !important;
+
+  color: #7B2D14 !important;
+  font-weight: 700 !important;
+}
+
+/* TESTO OPZIONI */
+
+::ng-deep .filter-panel .mdc-list-item__primary-text {
+  color: inherit !important;
+}
+
+/* INDICATORE SELEZIONE */
+
+::ng-deep .filter-panel .mat-pseudo-checkbox {
+  color: #7B2D14 !important;
+}
+
+::ng-deep .filter-panel .mat-pseudo-checkbox-checked {
+  background: #7B2D14 !important;
+  border-color: #7B2D14 !important;
+}
+
+/* =========================================
+   CANCELLA FILTRI
+========================================= */
+
+.filters .clear-filters {
+  padding: 10px 17px;
+
+  border-radius: 30px;
+  border: 1px solid rgba(123, 45, 20, 0.25);
+
+  background: transparent;
+  color: #7B2D14;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.filters .clear-filters:hover {
+  background: #F1D9C8;
+}
+
+/* =========================================
+   GRIGLIA PRODOTTI
+========================================= */
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 16px;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 24px;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* =========================================
+   TABLET PICCOLI
+========================================= */
+
+@media (max-width: 768px) {
+  .products-tab {
+    padding: 25px 16px 45px;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .filters input,
+  .filter-field {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 14px;
+  }
+
+  .grid {
+    gap: 12px;
+  }
+
+  .tabs button {
+    padding: 11px 19px;
+  }
+
+  .filters {
+    gap: 10px;
+  }
 }

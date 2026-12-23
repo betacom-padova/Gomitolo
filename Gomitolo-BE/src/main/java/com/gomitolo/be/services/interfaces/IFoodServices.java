@@ -13,4 +13,6 @@ public interface IFoodServices {
 
     List<FoodDTO> list() throws Exception;
 
+    List<String> distinctBrands() throws Exception;
+
 }

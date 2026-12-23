@@ -51,6 +51,7 @@ public class Product {
             referencedColumnName = "id",
             nullable = false
     )
+    @ToString.Include
     private ProductType productType;
 
 }

@@ -15,7 +15,7 @@ import lombok.ToString;
 @Getter
 @Setter
 @Entity
-@ToString
+@ToString(callSuper=true)
 @Table(name = "accessory")
 public class Accessory extends Product {
 

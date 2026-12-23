@@ -19,7 +19,7 @@ public class CartItemDTO {
 	
 	private Integer cartID;
 
-	private Integer productID;
+	private ProductDTO product;
 
 	private Integer quantity;
 	
