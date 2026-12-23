@@ -1,0 +1,173 @@
+/* Dialog container */
+
+.role-dialog {
+  width: 90%;
+  max-width: 450px;
+  max-height: 90vh;
+  padding: 24px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+
+/* Dialog backdrop */
+
+.role-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+
+/* Dialog header */
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+}
+
+.close-button {
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+
+/* User information */
+
+.user-information {
+  padding: 15px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+
+.user-information p {
+  margin: 8px 0;
+}
+
+
+/* Form */
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+select {
+  width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+
+/* Dialog actions */
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dialog-actions button {
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+
+/* Error message */
+
+.error {
+  color: #b00020;
+  font-size: 14px;
+}
+
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Administrator promotion confirmation */
+.promotion-confirmation {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Role transition */
+.role-transition {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+}
+
+/* Promotion warning */
+.promotion-warning {
+    background-color: #fff3cd;
+    border: 1px solid #e0b84c;
+    color: #664d03;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.promotion-warning p {
+    margin: 8px 0 0;
+}
+
+/* Confirmation checkbox */
+.confirmation-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.confirmation-checkbox input {
+    width: auto;
+    margin-top: 4px;
+    flex-shrink: 0;
+}
+
+/* Promotion confirmation button */
+.confirm-promotion-button {
+    background-color: #b45309;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 4px;
+}
+
+.confirm-promotion-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

@@ -9,6 +9,7 @@ import { UserProfile } from './components/user-profile/user-profile';
 import { ProductsTab } from './components/products-tab/products-tab';
 import { ProductDetail } from './components/product-detail/product-detail';
 import { ManageShop } from './components/manage-shop/manage-shop';
+import { UserManagement } from './components/user-management/user-management';
 
 export const routes: Routes = [
   {
@@ -47,6 +48,7 @@ export const routes: Routes = [
         path: 'negozio',
         component: ProductsTab,
       },
+
       {
         path: 'negozio/:id',
         component: ProductDetail,
@@ -54,6 +56,12 @@ export const routes: Routes = [
       {
         path: 'manage-shop',
         component: ManageShop,
+      },
+
+      // Administrator user management page
+      {
+        path: 'manage-users',
+        component: UserManagement,
       },
     ],
   },

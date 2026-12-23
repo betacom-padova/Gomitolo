@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../services/auth-service';
 import { RegisterRequest } from '../../models/register-request';
@@ -8,7 +9,7 @@ import { passwordMatchValidator } from '../../validators/password-match';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.html',
   styleUrl: './register.css',
 })
@@ -17,6 +18,7 @@ export class Register {
 
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   // COMPONENT STATE
 
@@ -108,15 +110,18 @@ export class Register {
       )
       .subscribe({
         next: () => {
-          // Clear the registration form
+          // Reset the registration form
           this.registerForm.reset();
 
-          // Restore password visibility
           this.showPassword.set(false);
           this.showConfirmPassword.set(false);
 
-          // Display the registration success message
-          this.successMessage.set('Registrazione completata. Ora puoi effettuare il login.');
+          // Redirect to login after successful registration
+          this.router.navigate(['/login'], {
+            state: {
+              registrationSuccess: true,
+            },
+          });
         },
 
         error: (error) => {

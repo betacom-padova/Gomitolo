@@ -31,14 +31,6 @@ public class User {
     @Column(name = "phone_number", unique = true, length = 20)
     private String phoneNumber;
 
-//    @Column(nullable = false, length = 50)
-//    private String name;
-//
-//    @Column(nullable = false, length = 50)
-//    private String surname;
-//    
-//    @Column(name = "shipping_address", length = 255)
-//    private String shippingAddress;
     
     @OneToOne(
     		mappedBy = "user",

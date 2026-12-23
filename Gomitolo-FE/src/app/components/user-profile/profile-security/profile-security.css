@@ -1,62 +1,77 @@
-/* Security section container */
 .security-container {
-  width: 100%;
-  max-width: 500px;
+    width: 100%;
+    max-width: 500px;
 }
 
 /* Form layout */
 form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-/* Individual form field */
+fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+/* Form fields */
 .form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-/* Input fields */
 input {
-  width: 100%;
-  padding: 10px;
-  box-sizing: border-box;
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
 }
 
-/* Password input and visibility button */
+/* Password visibility */
 .password-field {
-  display: flex;
-  gap: 8px;
+    display: flex;
+    gap: 8px;
 }
 
 .password-field input {
-  flex: 1;
-  min-width: 0;
+    flex: 1;
+    min-width: 0;
 }
 
-/* Form action buttons */
+/* Form actions */
 .form-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
+    display: flex;
+    gap: 10px;
 }
 
-/* Buttons */
 button {
-  padding: 10px 16px;
-  cursor: pointer;
+    padding: 10px;
+    cursor: pointer;
 }
 
-/* Validation errors */
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Feedback messages */
 .error {
-  color: #b00020;
-  font-size: 14px;
+    color: #b00020;
+    font-size: 13px;
 }
 
-/* Invalid input fields */
+.success {
+    color: #237a35;
+    font-size: 14px;
+}
+
+/* Invalid fields */
 input.ng-invalid.ng-touched {
-  border: 1px solid #b00020;
+    border: 1px solid #b00020;
 }
