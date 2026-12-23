@@ -44,7 +44,7 @@ export class AuthService {
 
   // Authenticate a user and update the authentication state
   login(request: LoginRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, request).pipe(
+    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, request, {withCredentials: true}).pipe(
       tap((response) => {
         this.currentUserSignal.set(response);
       }),

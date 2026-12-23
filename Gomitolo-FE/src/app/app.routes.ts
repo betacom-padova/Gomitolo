@@ -8,6 +8,8 @@ import { Login } from './auth/login/login';
 import { UserProfile } from './components/user-profile/user-profile';
 import { ProductsTab } from './components/products-tab/products-tab';
 import { UserManagement } from './components/user-management/user-management';
+import { Cart } from './models/cart';
+import { CartComponent } from './components/cart-component/cart-component';
 
 export const routes: Routes = [
   {
@@ -29,6 +31,12 @@ export const routes: Routes = [
       {
         path: 'register',
         component: Register,
+      },
+
+      // User registration page
+      {
+        path: 'cart',
+        component: CartComponent,
       },
 
       // User authentication page

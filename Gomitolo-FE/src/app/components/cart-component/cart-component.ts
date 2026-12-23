@@ -1,8 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit } from '@angular/core';
 import { CartService } from '../../services/cart-service';
-import { HttpErrorResponse } from '@angular/common/http';
-import { Cart } from '../../models/cart';
 import { CurrencyPipe } from '@angular/common';
+import { CartItem } from '../../models/cart-item';
+import { AuthService } from '../../services/auth-service';
 
 @Component({
   imports: [CurrencyPipe],
@@ -10,39 +10,37 @@ import { CurrencyPipe } from '@angular/common';
   styleUrl: './cart-component.css',
   templateUrl: './cart-component.html',
 })
-export class CartComponent {
+export class CartComponent{
   private readonly cartService = inject(CartService);
-  cart = signal<Cart|null>(null);
-  loading = signal<boolean>(false);
-  error = signal<string|null>(null);
-  total = computed(()=>{
-    const currentCart = this.cart();
-    if (!currentCart) {return 0;}
-    return currentCart.items.reduce(
-      (sum, item) => sum + item.product.price * item.quantity, 
+  private readonly authService = inject(AuthService);
+
+  readonly currentUser = this.authService.currentUser;
+  readonly cart = this.cartService.cart;
+  readonly loading = this.cartService.loading;
+  readonly error = this.cartService.error;
+
+  readonly total = computed(()=>{
+    const items = this.cart()?.items??[];
+    return items.reduce(
+      (sum, item) => sum + this.subtotal(item), 
       0
     );
+  });
+
+  subtotal(item: CartItem):number {
+    return item.product.price * item.quantity;
+  }
+
+  private readonly loadCartEffect = effect(()=>{
+    const user = this.currentUser();
+    if(!user) return;
+    this.loadCart(user.idUser);
   })
   
-  loadCart():void {
-    this.loading.set(true);
-    this.error.set(null);
-
-    this.cartService.getMyCart().subscribe({
-      next: (response: Cart) =>{
-        this.cart.set(response);
-        this.loading.set(false);
-      },
-      error: (err: HttpErrorResponse) => {
-        this.loading.set(false);
-        if (err.status ===401) {
-          this.error.set("Manca effetturare il login.");
-        }else if (err.status === 403) {
-          this.error.set("Senza permessi necessari.");
-        }else{
-          this.error.set('Errore durante il recupero del carrello.');
-        }
-      }
-    })
+  loadCart(userID: number):void {
+    this.cartService.getMyCart(userID)
+      .subscribe({
+        error:(err) => {}
+      });
   }
 }
