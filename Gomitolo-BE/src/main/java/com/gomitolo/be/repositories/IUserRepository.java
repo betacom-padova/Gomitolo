@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.gomitolo.be.enums.UserRole;
 import com.gomitolo.be.models.User;
 
 public interface IUserRepository extends JpaRepository<User, Integer> {
@@ -21,4 +22,5 @@ public interface IUserRepository extends JpaRepository<User, Integer> {
 	// ignoring uppercase and lowercase differences
 	List<User> findByUsernameContainingIgnoreCase(String username);
 
+	long countByRole(UserRole role);
 }

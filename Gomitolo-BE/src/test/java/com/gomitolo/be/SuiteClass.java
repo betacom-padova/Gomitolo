@@ -7,8 +7,8 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @Suite
 @SuiteDisplayName("Gomitolo Backend - Test Suite")
 @SelectPackages({
-    // "com.gomitolo.be.user",
-    "com.gomitolo.be.accessory",
+      "com.gomitolo.be.user",
+//    "com.gomitolo.be.accessory",
 //    "com.gomitolo.be.cart",
 //    "com.gomitolo.be.cartItem",
 //    "com.gomitolo.be.configurations",

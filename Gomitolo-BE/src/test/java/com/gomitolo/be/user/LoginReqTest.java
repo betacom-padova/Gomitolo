@@ -217,4 +217,25 @@ public class LoginReqTest {
         // The username must still be included
         assertTrue(result.contains("testUser"));
     }
+    
+    @Test
+    void loginValidationUsesCreateGroup() {
+
+        LoginReq req = new LoginReq();
+
+        // Validate using the default validation group
+        Set<ConstraintViolation<LoginReq>> defaultViolations =
+                validator.validate(req);
+
+        assertTrue(defaultViolations.isEmpty());
+
+        // Validate using the Create validation group
+        Set<ConstraintViolation<LoginReq>> createViolations =
+                validator.validate(
+                        req,
+                        ValidationGroup.Create.class
+                );
+
+        assertEquals(2, createViolations.size());
+    }
 }

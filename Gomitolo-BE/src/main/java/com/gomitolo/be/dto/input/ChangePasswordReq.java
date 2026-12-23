@@ -12,10 +12,6 @@ import lombok.ToString;
 @ToString
 public class ChangePasswordReq {
 
-    // ID of the user requesting the password change
-    @NotNull(message = "usr-no-id")
-    private Integer idUser;
-
     // Current password used to verify the user's identity
     @ToString.Exclude
     @NotBlank(message = "current-pwd-ntfnd")
