@@ -12,6 +12,7 @@ public interface ICartServices {
 	void updateItem(CartItemReq req) throws Exception;
 	List<CartItemDTO> showCart(Integer cartID) throws Exception;
 	CartDTO getByUserId(Integer userID) throws Exception;
-//	void delete(Integer id) throws Exception;
+	CartDTO getMyCart(String username) throws Exception;
+	void deleteItem(Integer id) throws Exception;
 	
 }

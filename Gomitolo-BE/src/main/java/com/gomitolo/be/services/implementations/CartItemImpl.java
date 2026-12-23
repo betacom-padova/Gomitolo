@@ -64,6 +64,9 @@ public class CartItemImpl implements ICartItemServices{
 	@Override
 	public List<CartItemDTO> list() throws Exception {
 		List<CartItem> lCI = ciR.findAll();
+		for (CartItem cartItem : lCI) {
+			log.debug(cartItem.toString());
+		}
 		return CartItemMap.buildCartItemDTO(lCI);
 	}
 	
@@ -74,6 +77,9 @@ public class CartItemImpl implements ICartItemServices{
 			throw new GomitoloException("cart-no-id");
 		}
 		List<CartItem> lCI = ciR.findByCart_Id(id);
+		for (CartItem cartItem : lCI) {
+			log.debug(cartItem.toString());
+		}
 		return CartItemMap.buildCartItemDTO(lCI);
 	}
 	

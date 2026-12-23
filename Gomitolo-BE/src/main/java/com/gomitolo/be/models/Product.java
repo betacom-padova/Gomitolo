@@ -51,7 +51,7 @@ public class Product {
             referencedColumnName = "id",
             nullable = false
     )
-    @ToString.Exclude
+    @ToString.Include
     private ProductType productType;
 
 }

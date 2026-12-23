@@ -2,6 +2,7 @@ package com.gomitolo.be.controllers;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,6 +40,14 @@ public class CartController {
 					);
 		}
 	
+	@DeleteMapping("/deleteItem/{id}")
+	public ResponseEntity<ResponseDTO> deleteItem(@PathVariable Integer id) throws Exception {
+
+		cS.deleteItem(id);
+		return ResponseEntity.ok(ResponseDTO.builder()
+				.msg("delete successful")
+				.build());
+	}
 	
 	@GetMapping("showCart")
 	public ResponseEntity<Object> showCart(@RequestParam Integer cartID) 
@@ -51,6 +60,13 @@ public class CartController {
 	        @PathVariable Integer userID) throws Exception {
 	    CartDTO cart = cS.getByUserId(userID);
 	    return ResponseEntity.ok(cart);
+	}
+	
+	@GetMapping("/my-cart")
+	public ResponseEntity<CartDTO> getMyCart(
+	        ) throws Exception {
+	    String username = "user7";
+	    return ResponseEntity.ok(cS.getMyCart(username));
 	}
 	
 	

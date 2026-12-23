@@ -68,6 +68,14 @@ public class CartImpl implements ICartServices {
 	}
 	
 	@Override
+	public void deleteItem(Integer id) throws Exception {
+		log.debug("delete cartItem {}", id);
+		CartItem ci = ciR.findById(id)
+				.orElseThrow(() -> new GomitoloException("cartItem-ntfnd"));
+		ciR.delete(ci);
+	}
+	
+	@Override
 	public List<CartItemDTO> showCart(Integer cartID) throws Exception {
 		return ciS.listByCart(cartID);
 	}
@@ -76,6 +84,13 @@ public class CartImpl implements ICartServices {
 	public CartDTO getByUserId(Integer userID) throws Exception {
 		Cart cart = cartR.findByUser_IdUser(userID)
 				.orElseThrow(() -> new GomitoloException("usr-no-id"));
+		return CartMap.buildCartDTO(cart);
+	}
+
+	@Override
+	public CartDTO getMyCart(String username) throws Exception {
+		Cart cart = cartR.findByUser_Username(username)
+				.orElseThrow(() -> new GomitoloException("cart-no-user"));
 		return CartMap.buildCartDTO(cart);
 	}
 	

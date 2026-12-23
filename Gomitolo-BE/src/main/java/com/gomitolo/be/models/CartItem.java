@@ -36,7 +36,7 @@ public class CartItem {
 	@ToString.Exclude
 	private Cart cart;
 
-	@ManyToOne(fetch=FetchType.LAZY)
+	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="id_product", nullable=false)
 	@ToString.Include
 	private Product product;
