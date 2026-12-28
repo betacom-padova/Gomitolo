@@ -16,6 +16,7 @@ import com.gomitolo.be.services.interfaces.IProductTypeServices;
 import com.gomitolo.be.utils.TestHelper;
 
 import lombok.extern.slf4j.Slf4j;
+import static org.hamcrest.Matchers.hasItem;
 
 @ActiveProfiles("test")
 @Slf4j
@@ -75,12 +76,18 @@ public class ProductTypeControllerTest {
 
     @Test
     public void list() throws Exception {
+
         creaTipo("FOOD");
         creaTipo("ACCESSORY");
+
         helper.get("/rest/productType/list")
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].description").value("FOOD"));
+                .andExpect(jsonPath("$[*].description")
+                        .value(hasItem("FOOD")))
+                .andExpect(jsonPath("$[*].description")
+                        .value(hasItem("ACCESSORY")));
     }
 
     // ---------- UPDATE (PATCH /update/{id})
