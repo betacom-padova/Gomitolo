@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -28,7 +29,6 @@ import com.gomitolo.be.models.Food;
 import com.gomitolo.be.models.Orders;
 import com.gomitolo.be.models.User;
 import com.gomitolo.be.repositories.ICartItemRepository;
-import com.gomitolo.be.repositories.IOrderItemRepository;
 import com.gomitolo.be.repositories.IOrdersRepository;
 import com.gomitolo.be.services.interfaces.ICartServices;
 import com.gomitolo.be.utils.TestDataFactory;
@@ -60,9 +60,6 @@ public class OrdersControllerTest {
     @Autowired
     private ICartItemRepository cartItemR;
 
-    @Autowired
-    private IOrderItemRepository orderItemR;
-
     private Cart cart;
     private User user;
     private Food food; 
@@ -87,7 +84,7 @@ public class OrdersControllerTest {
         cartReq.setProductID(food.getId());
         cartReq.setQuantity(2);
 
-        cartS.updateItem(cartReq);
+        cartS.createItem(cartReq);
 
         OrdersReq req = new OrdersReq();
         req.setUserID(user.getIdUser());
@@ -174,7 +171,7 @@ public class OrdersControllerTest {
         cartReq.setProductID(food.getId());
         cartReq.setQuantity(1);
 
-        cartS.updateItem(cartReq);
+        cartS.createItem(cartReq);
 
         // 2. Creiamo l'ordine iniziale da aggiornare nel database
         OrdersReq createReq = new OrdersReq();
@@ -215,7 +212,7 @@ public class OrdersControllerTest {
         cartReq.setCartID(cart.getId());
         cartReq.setProductID(food.getId());
         cartReq.setQuantity(1);
-        cartS.updateItem(cartReq);
+        cartS.createItem(cartReq);
 
         // 2. Creiamo direttamente l'ordine sul database valorizzando tutti i campi obbligatori (es. createdAt)
         OrdersReq createReq = new OrdersReq();
@@ -256,7 +253,7 @@ public class OrdersControllerTest {
         cartReq.setCartID(cart.getId());
         cartReq.setProductID(food.getId());
         cartReq.setQuantity(1);
-        cartS.updateItem(cartReq);
+        cartS.createItem(cartReq);
 
         // 2. Creiamo direttamente l'ordine sul database valorizzando tutti i campi obbligatori (es. createdAt)
         OrdersReq createReq = new OrdersReq();
@@ -272,5 +269,35 @@ public class OrdersControllerTest {
                 .andExpect(status().isOk());
     }
     
+    @Test
+    @Order(9)
+    public void findByUserId() throws Exception {
+
+        log.debug("case findByUserId:");
+
+        // 1. Inseriamo un prodotto nel carrello
+        CartItemReq cartReq = new CartItemReq();
+        cartReq.setCartID(cart.getId());
+        cartReq.setProductID(food.getId());
+        cartReq.setQuantity(1);
+
+        cartS.createItem(cartReq);
+
+        // 2. Creiamo un ordine
+        OrdersReq createReq = new OrdersReq();
+        createReq.setUserID(user.getIdUser());
+        createReq.setPaymentMethod("CREDIT_CARD");
+        createReq.setShippingAddress("indirizzo findByUserId");
+
+        helper.post("/rest/orders/create", createReq)
+                .andExpect(status().isOk());
+
+        // 3. Cerchiamo gli ordini dell'utente
+        helper.get("/rest/orders/findByUserId?userId=" + user.getIdUser())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$[*].shippingAddress")
+                        .value(Matchers.hasItem("indirizzo findByUserId")));
+    }
     
 }

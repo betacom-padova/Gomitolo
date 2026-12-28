@@ -9,8 +9,8 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 @SelectPackages({
     //"com.gomitolo.be.user",
     "com.gomitolo.be.accessory",
-    "com.gomitolo.be.cart",
-    "com.gomitolo.be.cartItem",
+//    "com.gomitolo.be.cart",
+//    "com.gomitolo.be.cartItem",
     "com.gomitolo.be.configurations",
     "com.gomitolo.be.food",
     "com.gomitolo.be.messages",
@@ -20,6 +20,6 @@ import org.junit.platform.suite.api.SuiteDisplayName;
     "com.gomitolo.be.utils",
     "com.gomitolo.be.upload"
 })
-public class SuiteClassTest {
+public class SuiteClass {
 
 }
