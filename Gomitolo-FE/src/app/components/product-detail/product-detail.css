@@ -4,7 +4,7 @@
 ========================================= */
 
 .product-detail-wrapper {
-  --rust: #7b2d14;
+  --rust: #A9573D;
   --cream: #FFF8F1;
   --peach: #F1D9C8;
 
@@ -36,7 +36,7 @@
 
   box-sizing: border-box;
 
-  box-shadow: 0 10px 30px rgba(123, 45, 20, 0.07);
+  box-shadow: 0 10px 30px rgba(123, 45, 20, 0.145);
 }
 /* =========================================
    TAB CATEGORIE
@@ -141,7 +141,7 @@
 /* TITOLO PRODOTTO */
 
 .info h2 {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: "DM Sans", sans-serif;
 
   font-size: 1.65rem;
   font-weight: 600;
@@ -193,7 +193,7 @@
 /* PREZZO */
 
 .price {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: "DM Sans", sans-serif;
 
   font-size: 1.65rem;
   font-weight: 700;
