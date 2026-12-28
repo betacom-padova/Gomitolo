@@ -1,8 +1,6 @@
 package com.gomitolo.be.mapper;
 
 
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.List;
 
 import com.gomitolo.be.dto.output.ProductDTO;

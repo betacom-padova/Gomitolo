@@ -140,8 +140,8 @@ public class TestDataFactory {
 		AccessoryReq accessory = new AccessoryReq();
 		
 		accessory.setCode("A100");
-		accessory.setName("Crocchette pollo");
-		accessory.setDescription("Crocchette per gatti");
+		accessory.setName("Tiragraffi JUMBO");
+		accessory.setDescription("Tiragraffi per gatti");
 		accessory.setPrice(new BigDecimal("10.00"));
 		
 		accessory.setMaterial("acciaio");
