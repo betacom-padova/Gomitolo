@@ -9,15 +9,17 @@ export class AdoptionService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:9090/rest/adoption';
 
-  // Recupera le richieste filtrando per idCat o altro
   getAdoptionsByCat(catId: number): Observable<any[]> {
     const params = new HttpParams().set('idCat', catId.toString());
     return this.http.get<any[]>(`${this.apiUrl}/list`, { params });
   }
 
-  // Metodo per aggiornare lo stato (compatibile con @PatchMapping("/update"))
- updateAdoptionStatus(payload: any): Observable<any> {
-  return this.http.patch<any>(`${this.apiUrl}/update`, payload);
-}
+  updateAdoptionStatus(payload: any): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/update`, payload);
+  }
 
+  // Ripristinato il suffisso /create per corrispondere al @PostMapping("/create") del controller Java
+  createAdoption(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/create`, payload);
+  }
 }

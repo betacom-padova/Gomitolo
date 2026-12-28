@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms'; // Necessario per ngModel nei filtri
 import { MatDialog } from '@angular/material/dialog';
 import { CatService } from '../../services/cat-service';
 import { AuthService } from '../../services/auth-service';
@@ -10,7 +11,7 @@ import { AdoptionDialogComponent } from '../adoption-dialog/adoption-dialog';
 @Component({
   selector: 'app-cat-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './cat-list.html',
   styleUrls: ['./cat-list.css']
 })
@@ -20,6 +21,11 @@ export class CatListComponent implements OnInit {
   loading: boolean = true;
   errorMessage: string = '';
   isAdmin: boolean = false; 
+
+  // Proprietà per la gestione dei filtri admin
+  selectedStatusFilter: string = 'ALL';          // Filtro stato richiesta ('ALL', 'SUBMITTED', 'UNDER_REVIEW', 'APPROVED', 'REJECTED')
+  selectedAdoptionStatusFilter: string = 'ALL';  // Filtro stato micio ('ALL', 'AVAILABLE', 'ADOPTED')
+  searchCatName: string = '';                    // Testo inserito nella barra di ricerca del gatto
 
   // Mappa per memorizzare le richieste di adozione per ciascun gatto (idCat)
   catAdoptions: { [catId: number]: any[] } = {};
@@ -34,6 +40,35 @@ export class CatListComponent implements OnInit {
     // Verifica se l'utente loggato è Admin
     this.isAdmin = this.authService.isAdmin();
     this.loadCats();
+  }
+
+  // Getter per filtrare i gatti in base alla ricerca testuale e allo stato di adozione
+  get filteredCats(): Cat[] {
+    let result = this.cats;
+
+    // 1. Filtro per nome del gatto
+    if (this.searchCatName.trim()) {
+      const query = this.searchCatName.toLowerCase();
+      result = result.filter(cat => cat.name.toLowerCase().includes(query));
+    }
+
+    // 2. Filtro per stato di adozione (Disponibile / Adottato)
+    if (this.selectedAdoptionStatusFilter === 'AVAILABLE') {
+      result = result.filter(cat => !cat.adopted);
+    } else if (this.selectedAdoptionStatusFilter === 'ADOPTED') {
+      result = result.filter(cat => cat.adopted);
+    }
+
+    return result;
+  }
+
+  // Getter per filtrare le richieste di un gatto in base allo stato selezionato
+  getFilteredRequests(catId: number): any[] {
+    const requests = this.catAdoptions[catId] || [];
+    if (this.selectedStatusFilter === 'ALL') {
+      return requests;
+    }
+    return requests.filter(req => (req.requestStatus || req.status) === this.selectedStatusFilter);
   }
 
   loadCats(): void {
@@ -83,39 +118,35 @@ export class CatListComponent implements OnInit {
   }
 
   // Metodo per gestire l'aggiornamento dello stato della richiesta tramite il menu a tendina
-updateAdoptionStatus(catId: number, req: any, event: any): void {
-  // Stampa la lista esatta di tutte le chiavi disponibili nell'oggetto ricevuto
-  console.log('Tutte le chiavi disponibili in req:', Object.keys(req));
-  console.log('Oggetto req completo:', req);
+  updateAdoptionStatus(catId: number, req: any, event: any): void {
+    const newStatus = event.target.value;
 
-  const newStatus = event.target.value;
+    // Cerchiamo l'ID tra tutte le varianti possibili
+    const resolvedAdoptionId = req.adoptionID || req.idAdoption || req.adoptionId || req.id || req.id_adoption;
 
-  // Cerchiamo l'ID tra tutte le varianti possibili
-  const resolvedAdoptionId = req.adoptionID || req.idAdoption || req.adoptionId || req.id || req.id_adoption;
-
-  if (!resolvedAdoptionId) {
-    console.error('ATTENZIONE: Nessun ID trovato nell\'oggetto richiesta!');
-    alert('Errore critico: L\'oggetto della richiesta non contiene un ID valido. Controlla il DTO restituito dal backend.');
-    return;
-  }
-
-  const updatePayload = {
-    ...req,
-    adoptionID: resolvedAdoptionId,
-    requestStatus: newStatus
-  };
-
-  this.adoptionService.updateAdoptionStatus(updatePayload).subscribe({
-    next: () => {
-      console.log('Stato richiesta aggiornato con successo');
-      this.loadRequestsForCat(catId);
-    },
-    error: (err) => {
-      console.error('Errore dettagliato dal server:', err);
-      alert('Impossibile aggiornare lo stato della richiesta.');
+    if (!resolvedAdoptionId) {
+      console.error('ATTENZIONE: Nessun ID trovato nell\'oggetto richiesta!');
+      alert('Errore critico: L\'oggetto della richiesta non contiene un ID valido.');
+      return;
     }
-  });
-}
+
+    const updatePayload = {
+      ...req,
+      adoptionID: resolvedAdoptionId,
+      requestStatus: newStatus
+    };
+
+    this.adoptionService.updateAdoptionStatus(updatePayload).subscribe({
+      next: () => {
+        console.log('Stato richiesta aggiornato con successo');
+        this.loadRequestsForCat(catId);
+      },
+      error: (err) => {
+        console.error('Errore dettagliato dal server:', err);
+        alert('Impossibile aggiornare lo stato della richiesta.');
+      }
+    });
+  }
 
   // Metodo per l'Admin per cambiare lo stato di adozione del gatto
   toggleAdoptedStatus(cat: Cat): void {

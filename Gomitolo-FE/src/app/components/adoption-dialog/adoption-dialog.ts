@@ -1,79 +1,73 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { CatService } from '../../services/cat-service'; // Verifica che il percorso sia corretto
+import { MatInputModule } from '@angular/material/input';
+import { AdoptionService } from '../../services/adoption-service';
+import { AuthService } from '../../services/auth-service';
 
 @Component({
   selector: 'app-adoption-dialog',
   standalone: true,
   imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatInputModule,
-    MatFormFieldModule
+    CommonModule, 
+    ReactiveFormsModule, 
+    MatDialogModule, 
+    MatFormFieldModule, 
+    MatInputModule
   ],
   templateUrl: './adoption-dialog.html',
   styleUrls: ['./adoption-dialog.css']
 })
-export class AdoptionDialogComponent {
-  adoptionForm: FormGroup;
-  submitting = false;
-  errorMessage = '';
-  successMessage = '';
-
+export class AdoptionDialogComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly catService = inject(CatService);
+  private readonly adoptionService = inject(AdoptionService);
+  private readonly authService = inject(AuthService);
   private readonly dialogRef = inject(MatDialogRef<AdoptionDialogComponent>);
-  private readonly cdr = inject(ChangeDetectorRef);
-  
-  public data = inject(MAT_DIALOG_DATA) as { catId: number; userId: number };
+  private readonly data = inject(MAT_DIALOG_DATA);
 
-  constructor() {
+  adoptionForm!: FormGroup;
+  submitting: boolean = false;
+  successMessage: string = '';
+  errorMessage: string = '';
+
+  ngOnInit(): void {
     this.adoptionForm = this.fb.group({
-      applicantFirstName: ['', Validators.required],
-      applicantLastName: ['', Validators.required],
-      applicantEmail: ['', [Validators.required, Validators.email]],
-      applicantPhoneNumber: ['', Validators.required],
+      applicantFirstName: [''],
+      applicantLastName: [''],
+      applicantEmail: [''],
+      applicantPhoneNumber: [''],
       message: ['']
     });
   }
 
   onSubmit(): void {
-    if (this.adoptionForm.valid && !this.submitting) {
-      this.submitting = true;
-      this.errorMessage = '';
-      this.cdr.detectChanges(); // Aggiorna la UI per mostrare "Invio in corso..."
+    this.submitting = true;
+    this.errorMessage = '';
 
-      // Struttura della richiesta basata sul DTO del backend (AdoptionReq)
-      const adoptionRequest = {
-        catID: this.data.catId,
-        userID: this.data.userId,
-        ...this.adoptionForm.value
-      };
+    const currentUser = this.authService.currentUser();
 
-      this.catService.submitAdoptionRequest(adoptionRequest).subscribe({
-        next: (response) => {
-          this.submitting = false;
-          this.successMessage = 'Richiesta di adozione inviata con successo!';
-          this.cdr.detectChanges();
-          
-          // Chiude il modale dopo 1.5 secondi
-          setTimeout(() => {
-            this.dialogRef.close(true);
-          }, 1500);
-        },
-        error: (err) => {
-          console.error('Errore durante l\'invio della richiesta:', err);
-          this.submitting = false; // Sblocca immediatamente il pulsante in caso di errore
-          this.errorMessage = err.error?.msg || 'Errore durante l\'invio della richiesta. Riprova.';
-          this.cdr.detectChanges(); // Aggiorna la vista per mostrare l'errore
-        }
-      });
-    }
+    // Mappa i campi attesi dal backend (catID, userID, username)
+    const payload = {
+      catID: this.data.catId || this.data.catID,
+      userID: this.data.userId || this.data.idUser,
+      username: currentUser?.username,
+      ...this.adoptionForm.value
+    };
+
+    this.adoptionService.createAdoption(payload).subscribe({
+      next: () => {
+        this.submitting = false;
+        this.successMessage = 'Richiesta inviata con successo!';
+        setTimeout(() => this.dialogRef.close(true), 2000);
+      },
+      error: (err: any) => {
+        console.error('Errore invio richiesta:', err);
+        this.submitting = false;
+        this.errorMessage = err?.error?.msg || 'Errore durante l\'invio della richiesta. Riprova.';
+      }
+    });
   }
 
   onCancel(): void {

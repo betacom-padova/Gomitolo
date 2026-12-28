@@ -5,6 +5,66 @@
       <span class="paw-icon">🐾</span>
     </h2>
 
+    <!-- BARRA DEI FILTRI ADMIN -->
+    @if (isAdmin) {
+      <div class="admin-filters-bar">
+        <!-- Cerca micio -->
+        <div class="filter-group">
+          <label for="searchCat">Cerca micio:</label>
+          <input 
+            id="searchCat" 
+            type="text" 
+            class="filter-input" 
+            placeholder="Nome del gatto..." 
+            [(ngModel)]="searchCatName">
+        </div>
+
+        <!-- Filtro Adottato / Disponibile -->
+        <div class="filter-group">
+          <label for="adoptionFilter">Stato micio:</label>
+          <select id="adoptionFilter" class="filter-select" [(ngModel)]="selectedAdoptionStatusFilter">
+            <option value="ALL">Tutti i gatti</option>
+            <option value="AVAILABLE">Disponibili (Non adottati)</option>
+            <option value="ADOPTED">Già adottati</option>
+          </select>
+        </div>
+
+        <!-- Filtro Stato Richiesta -->
+        <div class="filter-group">
+          <label for="statusFilter">Stato richiesta:</label>
+          <select id="statusFilter" class="filter-select" [(ngModel)]="selectedStatusFilter">
+            <option value="ALL">Tutti gli stati</option>
+            <option value="SUBMITTED">Inviata (SUBMITTED)</option>
+            <option value="UNDER_REVIEW">In revisione (UNDER_REVIEW)</option>
+            <option value="APPROVED">Approvata (APPROVED)</option>
+            <option value="REJECTED">Rifiutata (REJECTED)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ESTRATTO / RIEPILOGO FILTRI ATTIVI -->
+      @if (searchCatName || selectedAdoptionStatusFilter !== 'ALL' || selectedStatusFilter !== 'ALL') {
+        <div class="filter-summary-bar">
+          <span>🔍 Filtri attivi:</span>
+          @if (searchCatName) {
+            <span class="badge-filter">Gatto: "<strong>{{ searchCatName }}</strong>"</span>
+          }
+          @if (selectedAdoptionStatusFilter === 'AVAILABLE') {
+            <span class="badge-filter">Stato micio: <strong>Disponibili</strong></span>
+          }
+          @if (selectedAdoptionStatusFilter === 'ADOPTED') {
+            <span class="badge-filter">Stato micio: <strong>Adottati</strong></span>
+          }
+          @if (selectedStatusFilter !== 'ALL') {
+            <span class="badge-filter">Stato richiesta: "<strong>{{ selectedStatusFilter }}</strong>"</span>
+          }
+          <button type="button" class="reset-filters-btn" (click)="searchCatName = ''; selectedAdoptionStatusFilter = 'ALL'; selectedStatusFilter = 'ALL'">
+            ✕ Resetta filtri
+          </button>
+        </div>
+      }
+    }
+
     <!-- Stato di caricamento -->
     @if (loading) {
       <div class="loading">
@@ -20,9 +80,9 @@
     }
 
     <!-- Griglia dei gatti (3 colonne) -->
-    @if (!loading && cats.length > 0) {
+    @if (!loading && filteredCats.length > 0) {
       <div class="grid">
-        @for (cat of cats; track cat.idCat) {
+        @for (cat of filteredCats; track cat.idCat) {
           <div class="cat-card" [class.adopted-card]="cat.adopted">
             <!-- Contenitore immagine quadrato con zoom -->
             <div class="image-container">
@@ -50,12 +110,12 @@
                 <div class="admin-requests-box">
                   <h4>
                     <span>Richieste ricevute</span>
-                    <span>({{ (catAdoptions[cat.idCat!] || []).length }})</span>
+                    <span>({{ getFilteredRequests(cat.idCat!).length }})</span>
                   </h4>
                   
-                  @if (catAdoptions[cat.idCat!] && catAdoptions[cat.idCat!].length > 0) {
+                  @if (getFilteredRequests(cat.idCat!).length > 0) {
                     <ul class="requests-list">
-                      @for (req of catAdoptions[cat.idCat!]; track req.adoptionID) {
+                      @for (req of getFilteredRequests(cat.idCat!); track req.adoptionID) {
                         <li class="request-item">
                           <div class="request-info">
                             <!-- Nome utente con tooltip nativo per nome e cognome -->
@@ -76,25 +136,31 @@
                             <option value="REJECTED">Rifiutata (REJECTED)</option>
                           </select>
 
-                          <!-- Box espandibile per il messaggio -->
-                          @if (req.message) {
-                            <div class="message-section">
-                              <button type="button" class="toggle-message-btn" (click)="req.showDetails = !req.showDetails">
-                                {{ req.showDetails ? '▲ Nascondi messaggio' : '▼ Visualizza messaggio' }}
-                              </button>
+                          <!-- Box espandibile compatto per contatti e messaggio -->
+                          <div class="message-section">
+                            <button type="button" class="toggle-message-btn" (click)="req.showDetails = !req.showDetails">
+                              {{ req.showDetails ? '▲ Chiudi dettagli' : 'ℹ️ Visualizza contatti e messaggio' }}
+                            </button>
 
-                              @if (req.showDetails) {
-                                <div class="expandable-message-box">
-                                  <p class="message-content">"{{ req.message }}"</p>
+                            @if (req.showDetails) {
+                              <div class="expandable-message-box">
+                                <div class="contact-details">
+                                  <span><strong>📧</strong> <a [href]="'mailto:' + req.applicantEmail">{{ req.applicantEmail }}</a></span>
+                                  <span><strong>📞</strong> <a [href]="'tel:' + req.applicantPhoneNumber">{{ req.applicantPhoneNumber }}</a></span>
                                 </div>
-                              }
-                            </div>
-                          }
+                                
+                                @if (req.message) {
+                                  <div class="message-divider"></div>
+                                  <p class="message-content">"{{ req.message }}"</p>
+                                }
+                              </div>
+                            }
+                          </div>
                         </li>
                       }
                     </ul>
                   } @else {
-                    <p class="no-requests">Nessuna richiesta per questo micio.</p>
+                    <p class="no-requests">Nessuna richiesta corrispondente ai filtri.</p>
                   }
                 </div>
               }
@@ -122,9 +188,9 @@
     }
 
     <!-- Nessun gatto trovato -->
-    @if (!loading && cats.length === 0 && !errorMessage) {
+    @if (!loading && filteredCats.length === 0 && !errorMessage) {
       <div class="empty-state">
-        Nessun gatto trovato al momento.
+        Nessun gatto trovato con i criteri di ricerca attuali.
       </div>
     }
   </div>
