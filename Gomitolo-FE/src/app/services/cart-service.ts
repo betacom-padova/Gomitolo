@@ -105,4 +105,18 @@ export class CartService {
     this.errorSignal.set(null);
   }
 
+  setLocalQuantity(itemID: number, quantity: number): void{
+    this.cartSignal.update(cart => {
+      if(!cart) return null;
+      return {
+        ...cart,
+        items: cart.items.map(item =>
+          item.id === itemID
+            ? {...item, quantity}
+            :item
+        )
+      };
+    });
+  }
+
 }

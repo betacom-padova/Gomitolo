@@ -12,13 +12,30 @@
                 <article class="cart-item">
                 <div class="product-info">
                     <img [src]="item.product.imageUrl" [alt]="item.product.name" width="100"/>
-                    <div product-details>
+                    <div class="product-details">
                         <h3>{{item.product.name}} </h3>
                         <p class="product-code">Code: {{item.product.code}} </p>
                         <p>{{item.product.description}} </p>
                         <p>Prezzo: {{item.product.price | currency:'EUR'}} </p>
                         <p>Quantità: {{item.quantity}} </p>
+                        <div class="quantity-controls">
+                        <span>Quantità:</span>
+                        <button type="button" 
+                            (click)="changeQuantity(item, -1)" 
+                            [disabled]="item.quantity <= 1"
+                            aria-label="Diminuisci quantità">
+                            -
+                        </button>
+                        <strong>{{item.quantity}} </strong>
+                        <button type="button" 
+                            (click)="changeQuantity(item, 1)" 
+                            aria-label="Aumenta quantità">
+                            +
+                        </button>
                     </div>
+                    </div>
+                    
+                    
                 </div>
                     <div class="item-subtotal">
                         <span>Subtotale</span>
