@@ -1,0 +1,56 @@
+<div class="products-tab">
+  <div class="panel">
+    <h2>Gatti in cerca di casa <span class="paw-icon">🐾</span></h2>
+
+    <!-- Stato di caricamento -->
+    @if (loading) {
+      <div class="loading">
+        Caricamento in corso...
+      </div>
+    }
+
+    <!-- Messaggio di errore -->
+    @if (errorMessage) {
+      <div class="error">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <!-- Griglia dei gatti (3 colonne) -->
+    @if (!loading && cats.length > 0) {
+      <div class="grid">
+        @for (cat of cats; track cat.idCat) {
+          <div class="cat-card">
+            <!-- Contenitore immagine quadrato con zoom -->
+            <div class="image-container">
+              <img [src]="cat.imageUrl" [alt]="cat.name">
+            </div>
+            
+            <div class="cat-info">
+              <h3>{{ cat.name }}</h3>
+              
+              <!-- Dettagli anagrafici -->
+              <p class="cat-details">
+                <span><strong>Sesso:</strong> {{ cat.gender ? 'Maschio ♂' : 'Femmina ♀' }}</span>
+                <span><strong>Nascita:</strong> {{ cat.birthYear | date:'dd/MM/yyyy' }}</span>
+                <span><strong>In rifugio dal:</strong> {{ cat.shelterEntryYear }}</span>
+                <span><strong>Sterilizzato/a:</strong> {{ cat.sterilized ? 'Sì' : 'No' }}</span>
+              </p>
+
+              <p class="cat-description">{{ cat.description }}</p>
+            </div>
+
+            <button type="button" (click)="openAdoptionDialog(cat)">ADOTTA</button>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Nessun gatto trovato -->
+    @if (!loading && cats.length === 0 && !errorMessage) {
+      <div class="empty-state">
+        Nessun gatto in cerca di casa al momento.
+      </div>
+    }
+  </div>
+</div>

@@ -11,8 +11,8 @@ import lombok.ToString;
 @Setter
 @ToString
 public class AdoptionReq {
-
-	@NotNull(groups = {ValidationGroup.Create.class , ValidationGroup.Update.class}, message = "adoption-no-id")
+	 // CORRETTO: L'ID è obbligatorio solo in Update, non in Create
+	@NotNull(groups = {ValidationGroup.Update.class}, message = "adoption-no-id")
 	private Integer adoptionID;
 	
 	@NotNull(groups = ValidationGroup.Create.class, message = "usrn-ntfnd")
