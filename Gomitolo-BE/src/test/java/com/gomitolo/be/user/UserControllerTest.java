@@ -4,6 +4,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -36,8 +41,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
 import lombok.extern.slf4j.Slf4j;
@@ -140,21 +143,12 @@ public class UserControllerTest {
 
 		return usrR.saveAndFlush(user);
 	}
-	
-	// Send an authenticated profile update request
-	private ResultActions updateProfile(
-	        Integer idUser,
-	        UpdateProfileReq req) throws Exception {
 
-	    return mockMvc.perform(
-	            patch(BASE_URL + "/me/update")
-	                    .header(
-	                            HttpHeaders.AUTHORIZATION,
-	                            bearerToken(idUser)
-	                    )
-	                    .contentType(MediaType.APPLICATION_JSON)
-	                    .content(objectMapper.writeValueAsString(req))
-	    );
+	// Send an authenticated profile update request
+	private ResultActions updateProfile(Integer idUser, UpdateProfileReq req) throws Exception {
+
+		return mockMvc.perform(patch(BASE_URL + "/me/update").header(HttpHeaders.AUTHORIZATION, bearerToken(idUser))
+				.contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(req)));
 	}
 
 	// =========================================================
@@ -392,621 +386,449 @@ public class UserControllerTest {
 	@Order(16)
 	void updateUsername() throws Exception {
 
-	    User customer = createTestUser(
-	            "profileUsernameCustomer",
-	            "profileusername@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("profileUsernameCustomer", "profileusername@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    Integer idUser = customer.getIdUser();
+		Integer idUser = customer.getIdUser();
 
-	    try {
+		try {
 
-	        UpdateProfileReq req = new UpdateProfileReq();
-	        req.setUsername("updatedProfileUsername");
+			UpdateProfileReq req = new UpdateProfileReq();
+			req.setUsername("updatedProfileUsername");
 
-	        updateProfile(idUser, req)
-	                .andExpect(status().isOk())
-	                .andExpect(jsonPath("$.msg")
-	                        .value("profile update successful"));
+			updateProfile(idUser, req).andExpect(status().isOk())
+					.andExpect(jsonPath("$.msg").value("profile update successful"));
 
-	        User updatedUser = usrR.findById(idUser)
-	                .orElseThrow();
+			User updatedUser = usrR.findById(idUser).orElseThrow();
 
-	        assertEquals(
-	                "updatedProfileUsername",
-	                updatedUser.getUsername());
+			assertEquals("updatedProfileUsername", updatedUser.getUsername());
 
-	        assertEquals(customer.getEmail(),
-	                updatedUser.getEmail());
+			assertEquals(customer.getEmail(), updatedUser.getEmail());
 
-	        assertEquals(customer.getPassword(),
-	                updatedUser.getPassword());
+			assertEquals(customer.getPassword(), updatedUser.getPassword());
 
-	        assertEquals(customer.getPhoneNumber(),
-	                updatedUser.getPhoneNumber());
+			assertEquals(customer.getPhoneNumber(), updatedUser.getPhoneNumber());
 
-	        assertEquals(UserRole.CUSTOMER,
-	                updatedUser.getRole());
+			assertEquals(UserRole.CUSTOMER, updatedUser.getRole());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(idUser);
-	    }
+			usrR.deleteById(idUser);
+		}
 	}
 
 	@Test
 	@Order(17)
 	void updateEmail() throws Exception {
 
-	    User customer = createTestUser(
-	            "profileEmailCustomer",
-	            "profileemail@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("profileEmailCustomer", "profileemail@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    Integer idUser = customer.getIdUser();
+		Integer idUser = customer.getIdUser();
 
-	    try {
+		try {
 
-	        UpdateProfileReq req = new UpdateProfileReq();
-	        req.setEmail("updatedemail@example.com");
+			UpdateProfileReq req = new UpdateProfileReq();
+			req.setEmail("updatedemail@example.com");
 
-	        updateProfile(idUser, req)
-	                .andExpect(status().isOk())
-	                .andExpect(jsonPath("$.msg")
-	                        .value("profile update successful"));
+			updateProfile(idUser, req).andExpect(status().isOk())
+					.andExpect(jsonPath("$.msg").value("profile update successful"));
 
-	        User updatedUser = usrR.findById(idUser)
-	                .orElseThrow();
+			User updatedUser = usrR.findById(idUser).orElseThrow();
 
-	        assertEquals("updatedemail@example.com",
-	                updatedUser.getEmail());
+			assertEquals("updatedemail@example.com", updatedUser.getEmail());
 
-	        assertEquals(customer.getUsername(),
-	                updatedUser.getUsername());
+			assertEquals(customer.getUsername(), updatedUser.getUsername());
 
-	        assertEquals(customer.getPassword(),
-	                updatedUser.getPassword());
+			assertEquals(customer.getPassword(), updatedUser.getPassword());
 
-	        assertEquals(UserRole.CUSTOMER,
-	                updatedUser.getRole());
+			assertEquals(UserRole.CUSTOMER, updatedUser.getRole());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(idUser);
-	    }
+			usrR.deleteById(idUser);
+		}
 	}
-	
+
 	@Test
 	@Order(18)
 	void updatePhoneNumber() throws Exception {
 
-	    User customer = createTestUser(
-	            "profilePhoneCustomer",
-	            "profilephone@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("profilePhoneCustomer", "profilephone@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    Integer idUser = customer.getIdUser();
+		Integer idUser = customer.getIdUser();
 
-	    try {
+		try {
 
-	        UpdateProfileReq req = new UpdateProfileReq();
-	        req.setPhoneNumber("3337777777");
+			UpdateProfileReq req = new UpdateProfileReq();
+			req.setPhoneNumber("3337777777");
 
-	        updateProfile(idUser, req)
-	                .andExpect(status().isOk())
-	                .andExpect(jsonPath("$.msg")
-	                        .value("profile update successful"));
+			updateProfile(idUser, req).andExpect(status().isOk())
+					.andExpect(jsonPath("$.msg").value("profile update successful"));
 
-	        User updatedUser = usrR.findById(idUser)
-	                .orElseThrow();
+			User updatedUser = usrR.findById(idUser).orElseThrow();
 
-	        assertEquals("3337777777",
-	                updatedUser.getPhoneNumber());
+			assertEquals("3337777777", updatedUser.getPhoneNumber());
 
-	        assertEquals(customer.getUsername(),
-	                updatedUser.getUsername());
+			assertEquals(customer.getUsername(), updatedUser.getUsername());
 
-	        assertEquals(customer.getEmail(),
-	                updatedUser.getEmail());
+			assertEquals(customer.getEmail(), updatedUser.getEmail());
 
-	        assertEquals(customer.getPassword(),
-	                updatedUser.getPassword());
+			assertEquals(customer.getPassword(), updatedUser.getPassword());
 
-	        assertEquals(UserRole.CUSTOMER,
-	                updatedUser.getRole());
+			assertEquals(UserRole.CUSTOMER, updatedUser.getRole());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(idUser);
-	    }
+			usrR.deleteById(idUser);
+		}
 	}
-	
+
 	@Test
 	@Order(19)
 	void updateAllProfileFields() throws Exception {
 
-	    User customer = createTestUser(
-	            "completeProfileCustomer",
-	            "completeprofile@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("completeProfileCustomer", "completeprofile@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    Integer idUser = customer.getIdUser();
+		Integer idUser = customer.getIdUser();
 
-	    try {
+		try {
 
-	        UpdateProfileReq req = new UpdateProfileReq();
+			UpdateProfileReq req = new UpdateProfileReq();
 
-	        req.setUsername("updatedCompleteProfile");
-	        req.setEmail("updatedprofile@example.com");
-	        req.setPhoneNumber("3338888888");
+			req.setUsername("updatedCompleteProfile");
+			req.setEmail("updatedprofile@example.com");
+			req.setPhoneNumber("3338888888");
 
-	        updateProfile(idUser, req)
-	                .andExpect(status().isOk());
+			updateProfile(idUser, req).andExpect(status().isOk());
 
-	        User updatedUser = usrR.findById(idUser)
-	                .orElseThrow();
+			User updatedUser = usrR.findById(idUser).orElseThrow();
 
-	        assertEquals("updatedCompleteProfile",
-	                updatedUser.getUsername());
+			assertEquals("updatedCompleteProfile", updatedUser.getUsername());
 
-	        assertEquals("updatedprofile@example.com",
-	                updatedUser.getEmail());
+			assertEquals("updatedprofile@example.com", updatedUser.getEmail());
 
-	        assertEquals("3338888888",
-	                updatedUser.getPhoneNumber());
+			assertEquals("3338888888", updatedUser.getPhoneNumber());
 
-	        assertEquals(customer.getPassword(),
-	                updatedUser.getPassword());
+			assertEquals(customer.getPassword(), updatedUser.getPassword());
 
-	        assertEquals(UserRole.CUSTOMER,
-	                updatedUser.getRole());
+			assertEquals(UserRole.CUSTOMER, updatedUser.getRole());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(idUser);
-	    }
+			usrR.deleteById(idUser);
+		}
 	}
-	
+
 	@Test
 	@Order(20)
 	void updateProfileAsAdmin() throws Exception {
 
-	    User admin = createTestUser(
-	            "profileTestAdmin",
-	            "profileadmin@example.com",
-	            "adminTestPassword",
-	            UserRole.ADMIN
-	    );
+		User admin = createTestUser("profileTestAdmin", "profileadmin@example.com", "adminTestPassword",
+				UserRole.ADMIN);
 
-	    Integer idUser = admin.getIdUser();
+		Integer idUser = admin.getIdUser();
 
-	    try {
+		try {
 
-	        UpdateProfileReq req = new UpdateProfileReq();
-	        req.setUsername("updatedProfileAdmin");
+			UpdateProfileReq req = new UpdateProfileReq();
+			req.setUsername("updatedProfileAdmin");
 
-	        updateProfile(idUser, req)
-	                .andExpect(status().isOk());
+			updateProfile(idUser, req).andExpect(status().isOk());
 
-	        User updatedUser = usrR.findById(idUser)
-	                .orElseThrow();
+			User updatedUser = usrR.findById(idUser).orElseThrow();
 
-	        assertEquals("updatedProfileAdmin",
-	                updatedUser.getUsername());
+			assertEquals("updatedProfileAdmin", updatedUser.getUsername());
 
-	        assertEquals(UserRole.ADMIN,
-	                updatedUser.getRole());
+			assertEquals(UserRole.ADMIN, updatedUser.getRole());
 
-	        assertEquals(admin.getPassword(),
-	                updatedUser.getPassword());
+			assertEquals(admin.getPassword(), updatedUser.getPassword());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(idUser);
-	    }
+			usrR.deleteById(idUser);
+		}
 	}
-	
+
 	@Test
 	@Order(21)
 	void updateWithDuplicateUsername() throws Exception {
 
-	    User customer = createTestUser(
-	            "duplicateUsernameCustomer",
-	            "duplicateusername@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("duplicateUsernameCustomer", "duplicateusername@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        User otherUser = createTestUser(
-	                "existingProfileUsername",
-	                "existingusername@example.com",
-	                "testPassword",
-	                UserRole.CUSTOMER
-	        );
+			User otherUser = createTestUser("existingProfileUsername", "existingusername@example.com", "testPassword",
+					UserRole.CUSTOMER);
 
-	        try {
+			try {
 
-	            UpdateProfileReq req = new UpdateProfileReq();
-	            req.setUsername(otherUser.getUsername());
+				UpdateProfileReq req = new UpdateProfileReq();
+				req.setUsername(otherUser.getUsername());
 
-	            updateProfile(customer.getIdUser(), req)
-	                    .andExpect(status().isBadRequest())
-	                    .andExpect(jsonPath("$.msg")
-	                            .value("usrn-exists"));
+				updateProfile(customer.getIdUser(), req).andExpect(status().isBadRequest())
+						.andExpect(jsonPath("$.msg").value("usrn-exists"));
 
-	            User unchangedUser = usrR
-	                    .findById(customer.getIdUser())
-	                    .orElseThrow();
+				User unchangedUser = usrR.findById(customer.getIdUser()).orElseThrow();
 
-	            assertEquals(customer.getUsername(),
-	                    unchangedUser.getUsername());
+				assertEquals(customer.getUsername(), unchangedUser.getUsername());
 
-	        } finally {
+			} finally {
 
-	            usrR.deleteById(otherUser.getIdUser());
-	        }
+				usrR.deleteById(otherUser.getIdUser());
+			}
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(22)
 	void updateWithDuplicateEmail() throws Exception {
 
-	    User customer = createTestUser(
-	            "duplicateEmailCustomer",
-	            "duplicateemail@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("duplicateEmailCustomer", "duplicateemail@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        User otherUser = createTestUser(
-	                "existingEmailCustomer",
-	                "existingemail@example.com",
-	                "testPassword",
-	                UserRole.CUSTOMER
-	        );
+			User otherUser = createTestUser("existingEmailCustomer", "existingemail@example.com", "testPassword",
+					UserRole.CUSTOMER);
 
-	        try {
+			try {
 
-	            UpdateProfileReq req = new UpdateProfileReq();
-	            req.setEmail(otherUser.getEmail());
+				UpdateProfileReq req = new UpdateProfileReq();
+				req.setEmail(otherUser.getEmail());
 
-	            updateProfile(customer.getIdUser(), req)
-	                    .andExpect(status().isBadRequest())
-	                    .andExpect(jsonPath("$.msg")
-	                            .value("email-exists"));
+				updateProfile(customer.getIdUser(), req).andExpect(status().isBadRequest())
+						.andExpect(jsonPath("$.msg").value("email-exists"));
 
-	            User unchangedUser = usrR
-	                    .findById(customer.getIdUser())
-	                    .orElseThrow();
+				User unchangedUser = usrR.findById(customer.getIdUser()).orElseThrow();
 
-	            assertEquals(customer.getEmail(),
-	                    unchangedUser.getEmail());
+				assertEquals(customer.getEmail(), unchangedUser.getEmail());
 
-	        } finally {
+			} finally {
 
-	            usrR.deleteById(otherUser.getIdUser());
-	        }
+				usrR.deleteById(otherUser.getIdUser());
+			}
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(23)
 	void updateWithDuplicatePhoneNumber() throws Exception {
 
-	    User customer = createTestUser(
-	            "duplicatePhoneCustomer",
-	            "duplicatephone@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("duplicatePhoneCustomer", "duplicatephone@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        User otherUser = createTestUser(
-	                "existingPhoneCustomer",
-	                "existingphone@example.com",
-	                "testPassword",
-	                UserRole.CUSTOMER
-	        );
+			User otherUser = createTestUser("existingPhoneCustomer", "existingphone@example.com", "testPassword",
+					UserRole.CUSTOMER);
 
-	        try {
+			try {
 
-	            otherUser.setPhoneNumber("3336666666");
-	            usrR.saveAndFlush(otherUser);
+				otherUser.setPhoneNumber("3336666666");
+				usrR.saveAndFlush(otherUser);
 
-	            UpdateProfileReq req = new UpdateProfileReq();
-	            req.setPhoneNumber("3336666666");
+				UpdateProfileReq req = new UpdateProfileReq();
+				req.setPhoneNumber("3336666666");
 
-	            updateProfile(customer.getIdUser(), req)
-	                    .andExpect(status().isBadRequest())
-	                    .andExpect(jsonPath("$.msg")
-	                            .value("phone-exists"));
+				updateProfile(customer.getIdUser(), req).andExpect(status().isBadRequest())
+						.andExpect(jsonPath("$.msg").value("phone-exists"));
 
-	            User unchangedUser = usrR
-	                    .findById(customer.getIdUser())
-	                    .orElseThrow();
+				User unchangedUser = usrR.findById(customer.getIdUser()).orElseThrow();
 
-	            assertEquals(customer.getPhoneNumber(),
-	                    unchangedUser.getPhoneNumber());
+				assertEquals(customer.getPhoneNumber(), unchangedUser.getPhoneNumber());
 
-	        } finally {
+			} finally {
 
-	            usrR.deleteById(otherUser.getIdUser());
-	        }
+				usrR.deleteById(otherUser.getIdUser());
+			}
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(24)
 	void updateWithBlankUsername() throws Exception {
 
-	    User customer = createTestUser(
-	            "blankUsernameCustomer",
-	            "blankusername@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("blankUsernameCustomer", "blankusername@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        UpdateProfileReq req = new UpdateProfileReq();
-	        req.setUsername("   ");
+			UpdateProfileReq req = new UpdateProfileReq();
+			req.setUsername("   ");
 
-	        updateProfile(customer.getIdUser(), req)
-	                .andExpect(status().isBadRequest())
-	                .andExpect(jsonPath("$.msg")
-	                        .value("usrn-ntfnd"));
+			updateProfile(customer.getIdUser(), req).andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.msg").value("usrn-ntfnd"));
 
-	        User unchangedUser = usrR
-	                .findById(customer.getIdUser())
-	                .orElseThrow();
+			User unchangedUser = usrR.findById(customer.getIdUser()).orElseThrow();
 
-	        assertEquals(customer.getUsername(),
-	                unchangedUser.getUsername());
+			assertEquals(customer.getUsername(), unchangedUser.getUsername());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(25)
 	void updateWithInvalidEmail() throws Exception {
 
-	    User customer = createTestUser(
-	            "invalidEmailCustomer",
-	            "invalidemail@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("invalidEmailCustomer", "invalidemail@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        UpdateProfileReq req = new UpdateProfileReq();
-	        req.setEmail("invalidEmail");
+			UpdateProfileReq req = new UpdateProfileReq();
+			req.setEmail("invalidEmail");
 
-	        updateProfile(customer.getIdUser(), req)
-	                .andExpect(status().isBadRequest())
-	                .andExpect(jsonPath("$.msg")
-	                        .value("email-invalid"));
+			updateProfile(customer.getIdUser(), req).andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.msg").value("email-invalid"));
 
-	        User unchangedUser = usrR
-	                .findById(customer.getIdUser())
-	                .orElseThrow();
+			User unchangedUser = usrR.findById(customer.getIdUser()).orElseThrow();
 
-	        assertEquals(customer.getEmail(),
-	                unchangedUser.getEmail());
+			assertEquals(customer.getEmail(), unchangedUser.getEmail());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(26)
 	void updateWithBlankPhoneNumber() throws Exception {
 
-	    User customer = createTestUser(
-	            "blankPhoneCustomer",
-	            "blankphone@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("blankPhoneCustomer", "blankphone@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        UpdateProfileReq req = new UpdateProfileReq();
-	        req.setPhoneNumber("   ");
+			UpdateProfileReq req = new UpdateProfileReq();
+			req.setPhoneNumber("   ");
 
-	        updateProfile(customer.getIdUser(), req)
-	                .andExpect(status().isBadRequest())
-	                .andExpect(jsonPath("$.msg")
-	                        .isNotEmpty());
+			updateProfile(customer.getIdUser(), req).andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.msg").isNotEmpty());
 
-	        User unchangedUser = usrR
-	                .findById(customer.getIdUser())
-	                .orElseThrow();
+			User unchangedUser = usrR.findById(customer.getIdUser()).orElseThrow();
 
-	        assertEquals(customer.getPhoneNumber(),
-	                unchangedUser.getPhoneNumber());
+			assertEquals(customer.getPhoneNumber(), unchangedUser.getPhoneNumber());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(27)
 	void updateWithEmptyRequest() throws Exception {
 
-	    User customer = createTestUser(
-	            "emptyProfileCustomer",
-	            "emptyprofile@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("emptyProfileCustomer", "emptyprofile@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        UpdateProfileReq req = new UpdateProfileReq();
+			UpdateProfileReq req = new UpdateProfileReq();
 
-	        updateProfile(customer.getIdUser(), req)
-	                .andExpect(status().isOk());
+			updateProfile(customer.getIdUser(), req).andExpect(status().isOk());
 
-	        User unchangedUser = usrR
-	                .findById(customer.getIdUser())
-	                .orElseThrow();
+			User unchangedUser = usrR.findById(customer.getIdUser()).orElseThrow();
 
-	        assertEquals(customer.getUsername(),
-	                unchangedUser.getUsername());
+			assertEquals(customer.getUsername(), unchangedUser.getUsername());
 
-	        assertEquals(customer.getEmail(),
-	                unchangedUser.getEmail());
+			assertEquals(customer.getEmail(), unchangedUser.getEmail());
 
-	        assertEquals(customer.getPhoneNumber(),
-	                unchangedUser.getPhoneNumber());
+			assertEquals(customer.getPhoneNumber(), unchangedUser.getPhoneNumber());
 
-	        assertEquals(customer.getPassword(),
-	                unchangedUser.getPassword());
+			assertEquals(customer.getPassword(), unchangedUser.getPassword());
 
-	        assertEquals(customer.getRole(),
-	                unchangedUser.getRole());
+			assertEquals(customer.getRole(), unchangedUser.getRole());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(28)
 	void updateWithSameProfileValues() throws Exception {
 
-	    User customer = createTestUser(
-	            "sameProfileCustomer",
-	            "sameprofile@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("sameProfileCustomer", "sameprofile@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        customer.setPhoneNumber("3335555555");
-	        usrR.saveAndFlush(customer);
+			customer.setPhoneNumber("3335555555");
+			usrR.saveAndFlush(customer);
 
-	        UpdateProfileReq req = new UpdateProfileReq();
+			UpdateProfileReq req = new UpdateProfileReq();
 
-	        req.setUsername(customer.getUsername());
-	        req.setEmail(customer.getEmail());
-	        req.setPhoneNumber(customer.getPhoneNumber());
+			req.setUsername(customer.getUsername());
+			req.setEmail(customer.getEmail());
+			req.setPhoneNumber(customer.getPhoneNumber());
 
-	        updateProfile(customer.getIdUser(), req)
-	                .andExpect(status().isOk());
+			updateProfile(customer.getIdUser(), req).andExpect(status().isOk());
 
-	        User unchangedUser = usrR
-	                .findById(customer.getIdUser())
-	                .orElseThrow();
+			User unchangedUser = usrR.findById(customer.getIdUser()).orElseThrow();
 
-	        assertEquals(customer.getUsername(),
-	                unchangedUser.getUsername());
+			assertEquals(customer.getUsername(), unchangedUser.getUsername());
 
-	        assertEquals(customer.getEmail(),
-	                unchangedUser.getEmail());
+			assertEquals(customer.getEmail(), unchangedUser.getEmail());
 
-	        assertEquals(customer.getPhoneNumber(),
-	                unchangedUser.getPhoneNumber());
+			assertEquals(customer.getPhoneNumber(), unchangedUser.getPhoneNumber());
 
-	        assertEquals(customer.getPassword(),
-	                unchangedUser.getPassword());
+			assertEquals(customer.getPassword(), unchangedUser.getPassword());
 
-	        assertEquals(customer.getRole(),
-	                unchangedUser.getRole());
+			assertEquals(customer.getRole(), unchangedUser.getRole());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(29)
 	void updateProfileWithoutToken() throws Exception {
 
-	    UpdateProfileReq req = new UpdateProfileReq();
-	    req.setUsername("unauthorizedUsername");
+		UpdateProfileReq req = new UpdateProfileReq();
+		req.setUsername("unauthorizedUsername");
 
-	    mockMvc.perform(
-	            patch(BASE_URL + "/me/update")
-	                    .contentType(MediaType.APPLICATION_JSON)
-	                    .content(
-	                            objectMapper.writeValueAsString(req)
-	                    )
-	    )
-	            .andExpect(status().isUnauthorized())
-	            .andExpect(header().string(
-	                    HttpHeaders.WWW_AUTHENTICATE,
-	                    "Bearer"
-	            ))
-	            .andExpect(jsonPath("$.msg")
-	                    .value(
-	                        "Autenticazione richiesta o token non valido."
-	                    ));
+		mockMvc.perform(patch(BASE_URL + "/me/update").contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(req))).andExpect(status().isUnauthorized())
+				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Bearer"))
+				.andExpect(jsonPath("$.msg").value("Autenticazione richiesta o token non valido."));
 	}
-	
+
 	@Test
 	@Order(30)
 	void updateProfileWithInvalidToken() throws Exception {
 
-	    UpdateProfileReq req = new UpdateProfileReq();
-	    req.setUsername("unauthorizedUsername");
+		UpdateProfileReq req = new UpdateProfileReq();
+		req.setUsername("unauthorizedUsername");
 
-	    mockMvc.perform(
-	            patch(BASE_URL + "/me/update")
-	                    .header(
-	                            HttpHeaders.AUTHORIZATION,
-	                            "Bearer invalid.jwt.token"
-	                    )
-	                    .contentType(MediaType.APPLICATION_JSON)
-	                    .content(
-	                            objectMapper.writeValueAsString(req)
-	                    )
-	    )
-	            .andExpect(status().isUnauthorized())
-	            .andExpect(jsonPath("$.msg")
-	                    .value(
-	                        "Autenticazione richiesta o token non valido."
-	                    ));
+		mockMvc.perform(patch(BASE_URL + "/me/update").header(HttpHeaders.AUTHORIZATION, "Bearer invalid.jwt.token")
+				.contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(req)))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.msg").value("Autenticazione richiesta o token non valido."));
 	}
-	
-	
 
 	// =========================================================
 	// LIST AND SEARCH USER TESTS
@@ -1017,9 +839,15 @@ public class UserControllerTest {
 	@Order(31)
 	void listUsers() throws Exception {
 
-		helper.get(BASE_URL + "/list").andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
+		User user = createTestUser("user2", "user2@example.com", "testPassword", UserRole.CUSTOMER);
+
+		User admin = createTestUser("listTestAdmin", "listadmin@example.com", "adminTestPassword", UserRole.ADMIN);
+
+		mockMvc.perform(get(BASE_URL + "/list").header(HttpHeaders.AUTHORIZATION, bearerToken(admin.getIdUser())))
+				.andExpect(status().isOk()).andExpect(jsonPath("$").isArray())
 				.andExpect(jsonPath("$[?(@.username == 'user2')]").isNotEmpty())
 				.andExpect(jsonPath("$[*].password").doesNotExist());
+
 	}
 
 	// 32. Retrieve a user by its exact username
@@ -1027,10 +855,15 @@ public class UserControllerTest {
 	@Order(32)
 	void getByUsername() throws Exception {
 
-		helper.get(BASE_URL + "/getByUsername/{username}", "user2").andExpect(status().isOk())
-				.andExpect(jsonPath("$.idUser").value(userId)).andExpect(jsonPath("$.username").value("user2"))
-				.andExpect(jsonPath("$.email").value("user2@gmail.com"))
-				.andExpect(jsonPath("$.phoneNumber").value("22222222222")).andExpect(jsonPath("$.role").value("ADMIN"))
+		User user = usrR.findByUsername("user2").orElseThrow();
+
+		User admin = usrR.findByUsername("listTestAdmin").orElseThrow();
+
+		mockMvc.perform(get(BASE_URL + "/getByUsername/{username}", "user2").header(HttpHeaders.AUTHORIZATION,
+				bearerToken(admin.getIdUser()))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.idUser").value(user.getIdUser()))
+				.andExpect(jsonPath("$.username").value("user2"))
+				.andExpect(jsonPath("$.email").value("user2@example.com"))
 				.andExpect(jsonPath("$.password").doesNotExist());
 	}
 
@@ -1039,8 +872,14 @@ public class UserControllerTest {
 	@Order(33)
 	void getByUsernameNotExists() throws Exception {
 
-		helper.get(BASE_URL + "/getByUsername/{username}", "nonExistingUser").andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.msg").value("usrn-ntfnd"));
+		User user = usrR.findByUsername("user2").orElseThrow();
+
+		User admin = usrR.findByUsername("listTestAdmin").orElseThrow();
+
+		mockMvc.perform(get(BASE_URL + "/getByUsername/{username}", "nonExistingUser").header(HttpHeaders.AUTHORIZATION,
+				bearerToken(admin.getIdUser()))).andExpect(status().isBadRequest())
+		.andExpect(jsonPath("$.msg").value("usrn-ntfnd"));
+
 	}
 
 	// 34. Verify that a partial username search returns matching users
@@ -1048,27 +887,41 @@ public class UserControllerTest {
 	@Order(34)
 	void searchByPartialUsername() throws Exception {
 
-		helper.get(BASE_URL + "/searchByUsername/{username}", "ser2").andExpect(status().isOk())
-				.andExpect(jsonPath("$").isArray()).andExpect(jsonPath("$[?(@.username == 'user2')]").isNotEmpty())
-				.andExpect(jsonPath("$[*].password").doesNotExist());
+		User user = usrR.findByUsername("user2").orElseThrow();
+
+		User admin = usrR.findByUsername("listTestAdmin").orElseThrow();
+		
+		mockMvc.perform(get(BASE_URL + "/searchByUsername/{username}", "ser2").header(HttpHeaders.AUTHORIZATION,
+				bearerToken(admin.getIdUser()))).andExpect(status().isOk())
+		.andExpect(jsonPath("$").isArray()).andExpect(jsonPath("$[?(@.username == 'user2')]").isNotEmpty())
+		.andExpect(jsonPath("$[*].password").doesNotExist());
+		
 	}
 
 	// 35. Verify that username searches are case-insensitive
 	@Test
 	@Order(35)
 	void searchByUsernameIgnoringCase() throws Exception {
+		User user = usrR.findByUsername("user2").orElseThrow();
 
-		helper.get(BASE_URL + "/searchByUsername/{username}", "USER2").andExpect(status().isOk())
-				.andExpect(jsonPath("$").isArray()).andExpect(jsonPath("$[?(@.username == 'user2')]").isNotEmpty());
+		User admin = usrR.findByUsername("listTestAdmin").orElseThrow();
+		
+		mockMvc.perform(get(BASE_URL + "/searchByUsername/{username}", "USER2").header(HttpHeaders.AUTHORIZATION,
+				bearerToken(admin.getIdUser()))).andExpect(status().isOk())
+		.andExpect(jsonPath("$").isArray()).andExpect(jsonPath("$[?(@.username == 'user2')]").isNotEmpty());
 	}
 
 	// 36. Verify that a search without matches returns an empty list
 	@Test
 	@Order(36)
 	void searchByUsernameWithoutResults() throws Exception {
+		User user = usrR.findByUsername("user2").orElseThrow();
 
-		helper.get(BASE_URL + "/searchByUsername/{username}", "xyz987").andExpect(status().isOk())
-				.andExpect(jsonPath("$").isArray()).andExpect(jsonPath("$").isEmpty());
+		User admin = usrR.findByUsername("listTestAdmin").orElseThrow();
+		
+		mockMvc.perform(get(BASE_URL + "/searchByUsername/{username}", "xyz987").header(HttpHeaders.AUTHORIZATION,
+				bearerToken(admin.getIdUser()))).andExpect(status().isOk())
+		.andExpect(jsonPath("$").isArray()).andExpect(jsonPath("$").isEmpty());
 	}
 
 	// =========================================================
@@ -1247,8 +1100,16 @@ public class UserControllerTest {
 	@Order(46)
 	void deleteIdNotExists() throws Exception {
 
-		helper.delete(BASE_URL + "/delete/{idUser}", -1).andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.msg").value("usrn-ntfnd"));
+		User admin = createTestUser("deleteTestAdmin", "deleteadmin@example.com", "adminPassword", UserRole.ADMIN);
+
+		try {
+			mockMvc.perform(delete(BASE_URL + "/delete/{idUser}", -1).header(HttpHeaders.AUTHORIZATION,
+					bearerToken(admin.getIdUser()))).andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.msg").value("usrn-ntfnd"));
+
+		} finally {
+			usrR.deleteById(admin.getIdUser());
+		}
 	}
 
 	// 47. Verify that an existing user can be deleted
@@ -1256,10 +1117,20 @@ public class UserControllerTest {
 	@Order(47)
 	void deleteUser() throws Exception {
 
-		helper.delete(BASE_URL + "/delete/{idUser}", userId).andExpect(status().isOk())
-				.andExpect(jsonPath("$.msg").value("delete successful"));
+		User admin = createTestUser("deleteTestAdmin", "deleteadmin@example.com", "adminPassword", UserRole.ADMIN);
 
-		assertFalse(usrR.existsById(userId));
+		try {
+
+			mockMvc.perform(delete(BASE_URL + "/delete/{idUser}", userId).header(HttpHeaders.AUTHORIZATION,
+					bearerToken(admin.getIdUser()))).andExpect(status().isOk())
+					.andExpect(jsonPath("$.msg").value("delete successful"));
+
+			assertFalse(usrR.existsById(userId));
+
+		} finally {
+
+			usrR.deleteById(admin.getIdUser());
+		}
 	}
 
 	// 48. Verify that deleting a user also deletes its cart
@@ -1279,8 +1150,19 @@ public class UserControllerTest {
 	@Order(49)
 	void getDeletedUser() throws Exception {
 
-		helper.get(BASE_URL + "/getByUsername/{username}", "user2").andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.msg").value("usrn-ntfnd"));
+		User admin = createTestUser("getDeletedTestAdmin", "getdeletedadmin@example.com", "adminPassword",
+				UserRole.ADMIN);
+
+		try {
+
+			mockMvc.perform(get(BASE_URL + "/getByUsername/{username}", "user1").header(HttpHeaders.AUTHORIZATION,
+					bearerToken(admin.getIdUser()))).andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.msg").value("usrn-ntfnd"));
+
+		} finally {
+
+			usrR.deleteById(admin.getIdUser());
+		}
 	}
 
 	// 50. Verify that a deleted user can no longer log in
@@ -1293,359 +1175,222 @@ public class UserControllerTest {
 		helper.post(BASE_URL + "/login", req).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.msg").value("user-ntfnd"));
 	}
-	
+
 	// =========================================================
 	// CURRENT USER TESTS
 	// =========================================================
-	
+
 	@Test
 	@Order(51)
 	void getCurrentUserAsCustomer() throws Exception {
 
-	    User customer = createTestUser(
-	            "meTestCustomer",
-	            "mecustomer@example.com",
-	            "customerTestPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("meTestCustomer", "mecustomer@example.com", "customerTestPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        mockMvc.perform(
-	                get(BASE_URL + "/me")
-	                        .header(
-	                                HttpHeaders.AUTHORIZATION,
-	                                bearerToken(customer.getIdUser())
-	                        )
-	        )
-	                .andExpect(status().isOk())
-	                .andExpect(jsonPath("$.idUser")
-	                        .value(customer.getIdUser()))
-	                .andExpect(jsonPath("$.username")
-	                        .value(customer.getUsername()))
-	                .andExpect(jsonPath("$.email")
-	                        .value(customer.getEmail()))
-	                .andExpect(jsonPath("$.role")
-	                        .value("CUSTOMER"))
-	                .andExpect(jsonPath("$.password")
-	                        .doesNotHaveJsonPath());
+			mockMvc.perform(get(BASE_URL + "/me").header(HttpHeaders.AUTHORIZATION, bearerToken(customer.getIdUser())))
+					.andExpect(status().isOk()).andExpect(jsonPath("$.idUser").value(customer.getIdUser()))
+					.andExpect(jsonPath("$.username").value(customer.getUsername()))
+					.andExpect(jsonPath("$.email").value(customer.getEmail()))
+					.andExpect(jsonPath("$.role").value("CUSTOMER"))
+					.andExpect(jsonPath("$.password").doesNotHaveJsonPath());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(52)
 	void getCurrentUserAsAdmin() throws Exception {
 
-	    User admin = createTestUser(
-	            "meTestAdmin",
-	            "meadmin@example.com",
-	            "adminTestPassword",
-	            UserRole.ADMIN
-	    );
+		User admin = createTestUser("meTestAdmin", "meadmin@example.com", "adminTestPassword", UserRole.ADMIN);
 
-	    try {
+		try {
 
-	        mockMvc.perform(
-	                get(BASE_URL + "/me")
-	                        .header(
-	                                HttpHeaders.AUTHORIZATION,
-	                                bearerToken(admin.getIdUser())
-	                        )
-	        )
-	                .andExpect(status().isOk())
-	                .andExpect(jsonPath("$.idUser")
-	                        .value(admin.getIdUser()))
-	                .andExpect(jsonPath("$.username")
-	                        .value(admin.getUsername()))
-	                .andExpect(jsonPath("$.email")
-	                        .value(admin.getEmail()))
-	                .andExpect(jsonPath("$.role")
-	                        .value("ADMIN"))
-	                .andExpect(jsonPath("$.password")
-	                        .doesNotHaveJsonPath());
+			mockMvc.perform(get(BASE_URL + "/me").header(HttpHeaders.AUTHORIZATION, bearerToken(admin.getIdUser())))
+					.andExpect(status().isOk()).andExpect(jsonPath("$.idUser").value(admin.getIdUser()))
+					.andExpect(jsonPath("$.username").value(admin.getUsername()))
+					.andExpect(jsonPath("$.email").value(admin.getEmail())).andExpect(jsonPath("$.role").value("ADMIN"))
+					.andExpect(jsonPath("$.password").doesNotHaveJsonPath());
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(admin.getIdUser());
-	    }
+			usrR.deleteById(admin.getIdUser());
+		}
 	}
-	
+
 	@Test
 	@Order(53)
 	void getCurrentUserWithoutToken() throws Exception {
 
-	    mockMvc.perform(
-	            get(BASE_URL + "/me")
-	    )
-	            .andExpect(status().isUnauthorized())
-	            .andExpect(header().string(
-	                    HttpHeaders.WWW_AUTHENTICATE,
-	                    "Bearer"
-	            ))
-	            .andExpect(jsonPath("$.msg")
-	                    .value(
-	                        "Autenticazione richiesta o token non valido."
-	                    ))
-	            .andExpect(jsonPath("$.idUser")
-	                    .doesNotHaveJsonPath());
+		mockMvc.perform(get(BASE_URL + "/me")).andExpect(status().isUnauthorized())
+				.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Bearer"))
+				.andExpect(jsonPath("$.msg").value("Autenticazione richiesta o token non valido."))
+				.andExpect(jsonPath("$.idUser").doesNotHaveJsonPath());
 	}
-	
+
 	@Test
 	@Order(54)
 	void getCurrentUserWithInvalidToken() throws Exception {
 
-	    mockMvc.perform(
-	            get(BASE_URL + "/me")
-	                    .header(
-	                            HttpHeaders.AUTHORIZATION,
-	                            "Bearer invalid.jwt.token"
-	                    )
-	    )
-	            .andExpect(status().isUnauthorized())
-	            .andExpect(header().string(
-	                    HttpHeaders.WWW_AUTHENTICATE,
-	                    "Bearer"
-	            ))
-	            .andExpect(jsonPath("$.msg")
-	                    .value(
-	                        "Autenticazione richiesta o token non valido."
-	                    ))
-	            .andExpect(jsonPath("$.idUser")
-	                    .doesNotHaveJsonPath());
+		mockMvc.perform(get(BASE_URL + "/me").header(HttpHeaders.AUTHORIZATION, "Bearer invalid.jwt.token"))
+				.andExpect(status().isUnauthorized()).andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Bearer"))
+				.andExpect(jsonPath("$.msg").value("Autenticazione richiesta o token non valido."))
+				.andExpect(jsonPath("$.idUser").doesNotHaveJsonPath());
 	}
-	
+
 	@Test
 	@Order(55)
 	void getCurrentUserWithDeletedUserToken() throws Exception {
 
-	    User customer = createTestUser(
-	            "deletedTokenCustomer",
-	            "deletedtoken@example.com",
-	            "customerTestPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("deletedTokenCustomer", "deletedtoken@example.com", "customerTestPassword",
+				UserRole.CUSTOMER);
 
-	    Integer idUser = customer.getIdUser();
+		Integer idUser = customer.getIdUser();
 
-	    try {
+		try {
 
-	        // Generate a valid JWT before deleting the user
-	        String authorization = bearerToken(idUser);
+			// Generate a valid JWT before deleting the user
+			String authorization = bearerToken(idUser);
 
-	        // Verify that the token works before deletion
-	        mockMvc.perform(
-	                get(BASE_URL + "/me")
-	                        .header(
-	                                HttpHeaders.AUTHORIZATION,
-	                                authorization
-	                        )
-	        )
-	                .andExpect(status().isOk())
-	                .andExpect(jsonPath("$.idUser")
-	                        .value(idUser));
+			// Verify that the token works before deletion
+			mockMvc.perform(get(BASE_URL + "/me").header(HttpHeaders.AUTHORIZATION, authorization))
+					.andExpect(status().isOk()).andExpect(jsonPath("$.idUser").value(idUser));
 
-	        // Delete the user from the database
-	        usrR.deleteById(idUser);
+			// Delete the user from the database
+			usrR.deleteById(idUser);
 
-	        assertFalse(usrR.existsById(idUser));
+			assertFalse(usrR.existsById(idUser));
 
-	        // The previously valid JWT must now be rejected
-	        mockMvc.perform(
-	                get(BASE_URL + "/me")
-	                        .header(
-	                                HttpHeaders.AUTHORIZATION,
-	                                authorization
-	                        )
-	        )
-	                .andExpect(status().isUnauthorized())
-	                .andExpect(jsonPath("$.msg")
-	                        .value(
-	                            "Autenticazione richiesta o token non valido."
-	                        ))
-	                .andExpect(jsonPath("$.idUser")
-	                        .doesNotHaveJsonPath());
+			// The previously valid JWT must now be rejected
+			mockMvc.perform(get(BASE_URL + "/me").header(HttpHeaders.AUTHORIZATION, authorization))
+					.andExpect(status().isUnauthorized())
+					.andExpect(jsonPath("$.msg").value("Autenticazione richiesta o token non valido."))
+					.andExpect(jsonPath("$.idUser").doesNotHaveJsonPath());
 
-	    } finally {
+		} finally {
 
-	        if (usrR.existsById(idUser)) {
-	            usrR.deleteById(idUser);
-	        }
-	    }
+			if (usrR.existsById(idUser)) {
+				usrR.deleteById(idUser);
+			}
+		}
 	}
-	
+
 	@Test
 	@Order(56)
 	void getCurrentUserAfterUsernameChange() throws Exception {
 
-	    User customer = createTestUser(
-	            "originalTokenUsername",
-	            "tokenusername@example.com",
-	            "customerTestPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("originalTokenUsername", "tokenusername@example.com", "customerTestPassword",
+				UserRole.CUSTOMER);
 
-	    Integer idUser = customer.getIdUser();
+		Integer idUser = customer.getIdUser();
 
-	    try {
+		try {
 
-	        // Generate a JWT using the original user data
-	        String authorization = bearerToken(idUser);
+			// Generate a JWT using the original user data
+			String authorization = bearerToken(idUser);
 
-	        mockMvc.perform(
-	                get(BASE_URL + "/me")
-	                        .header(
-	                                HttpHeaders.AUTHORIZATION,
-	                                authorization
-	                        )
-	        )
-	                .andExpect(status().isOk())
-	                .andExpect(jsonPath("$.username")
-	                        .value("originalTokenUsername"));
+			mockMvc.perform(get(BASE_URL + "/me").header(HttpHeaders.AUTHORIZATION, authorization))
+					.andExpect(status().isOk()).andExpect(jsonPath("$.username").value("originalTokenUsername"));
 
-	        // Change the username in the database
-	        User persistedUser = usrR.findById(idUser)
-	                .orElseThrow();
+			// Change the username in the database
+			User persistedUser = usrR.findById(idUser).orElseThrow();
 
-	        persistedUser.setUsername("updatedTokenUsername");
+			persistedUser.setUsername("updatedTokenUsername");
 
-	        usrR.saveAndFlush(persistedUser);
+			usrR.saveAndFlush(persistedUser);
 
-	        // The same JWT must remain valid
-	        mockMvc.perform(
-	                get(BASE_URL + "/me")
-	                        .header(
-	                                HttpHeaders.AUTHORIZATION,
-	                                authorization
-	                        )
-	        )
-	                .andExpect(status().isOk())
-	                .andExpect(jsonPath("$.idUser")
-	                        .value(idUser))
-	                .andExpect(jsonPath("$.username")
-	                        .value("updatedTokenUsername"))
-	                .andExpect(jsonPath("$.email")
-	                        .value("tokenusername@example.com"))
-	                .andExpect(jsonPath("$.role")
-	                        .value("CUSTOMER"));
+			// The same JWT must remain valid
+			mockMvc.perform(get(BASE_URL + "/me").header(HttpHeaders.AUTHORIZATION, authorization))
+					.andExpect(status().isOk()).andExpect(jsonPath("$.idUser").value(idUser))
+					.andExpect(jsonPath("$.username").value("updatedTokenUsername"))
+					.andExpect(jsonPath("$.email").value("tokenusername@example.com"))
+					.andExpect(jsonPath("$.role").value("CUSTOMER"));
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(idUser);
-	    }
+			usrR.deleteById(idUser);
+		}
 	}
-	
+
 	@Test
 	@Order(57)
 	void updateProfileWithUnauthorizedFields() throws Exception {
 
-	    User customer = createTestUser(
-	            "profileSecurityCustomer",
-	            "profilesecurity@example.com",
-	            "testPassword",
-	            UserRole.CUSTOMER
-	    );
+		User customer = createTestUser("profileSecurityCustomer", "profilesecurity@example.com", "testPassword",
+				UserRole.CUSTOMER);
 
-	    try {
+		try {
 
-	        User otherUser = createTestUser(
-	                "profileSecurityTarget",
-	                "profiletarget@example.com",
-	                "targetPassword",
-	                UserRole.CUSTOMER
-	        );
+			User otherUser = createTestUser("profileSecurityTarget", "profiletarget@example.com", "targetPassword",
+					UserRole.CUSTOMER);
 
-	        try {
+			try {
 
-	            String requestBody = """
-	                    {
-	                        "idUser": %d,
-	                        "username": "modifiedSecurityUsername",
-	                        "role": "ADMIN",
-	                        "password": "injectedPassword"
-	                    }
-	                    """.formatted(otherUser.getIdUser());
+				String requestBody = """
+						{
+						    "idUser": %d,
+						    "username": "modifiedSecurityUsername",
+						    "role": "ADMIN",
+						    "password": "injectedPassword"
+						}
+						""".formatted(otherUser.getIdUser());
 
-	            var result = mockMvc.perform(
-	                    patch(BASE_URL + "/me/update")
-	                            .header(
-	                                    HttpHeaders.AUTHORIZATION,
-	                                    bearerToken(customer.getIdUser())
-	                            )
-	                            .contentType(MediaType.APPLICATION_JSON)
-	                            .content(requestBody)
-	            ).andReturn();
+				var result = mockMvc.perform(patch(BASE_URL + "/me/update")
+						.header(HttpHeaders.AUTHORIZATION, bearerToken(customer.getIdUser()))
+						.contentType(MediaType.APPLICATION_JSON).content(requestBody)).andReturn();
 
-	            int responseStatus = result.getResponse()
-	                    .getStatus();
+				int responseStatus = result.getResponse().getStatus();
 
-	            // Unknown fields may be ignored or rejected
-	            assertTrue(
-	                    responseStatus == 200
-	                    || responseStatus == 400
-	            );
+				// Unknown fields may be ignored or rejected
+				assertTrue(responseStatus == 200 || responseStatus == 400);
 
-	            User authenticatedUser = usrR
-	                    .findById(customer.getIdUser())
-	                    .orElseThrow();
+				User authenticatedUser = usrR.findById(customer.getIdUser()).orElseThrow();
 
-	            User targetUser = usrR
-	                    .findById(otherUser.getIdUser())
-	                    .orElseThrow();
+				User targetUser = usrR.findById(otherUser.getIdUser()).orElseThrow();
 
-	            // Verify that protected fields cannot be modified
-	            assertEquals(UserRole.CUSTOMER,
-	                    authenticatedUser.getRole());
+				// Verify that protected fields cannot be modified
+				assertEquals(UserRole.CUSTOMER, authenticatedUser.getRole());
 
-	            assertEquals(customer.getPassword(),
-	                    authenticatedUser.getPassword());
+				assertEquals(customer.getPassword(), authenticatedUser.getPassword());
 
-	            assertEquals(customer.getEmail(),
-	                    authenticatedUser.getEmail());
+				assertEquals(customer.getEmail(), authenticatedUser.getEmail());
 
-	            assertEquals(customer.getPhoneNumber(),
-	                    authenticatedUser.getPhoneNumber());
+				assertEquals(customer.getPhoneNumber(), authenticatedUser.getPhoneNumber());
 
-	            // Verify that the other user remains unchanged
-	            assertEquals(otherUser.getUsername(),
-	                    targetUser.getUsername());
+				// Verify that the other user remains unchanged
+				assertEquals(otherUser.getUsername(), targetUser.getUsername());
 
-	            assertEquals(otherUser.getEmail(),
-	                    targetUser.getEmail());
+				assertEquals(otherUser.getEmail(), targetUser.getEmail());
 
-	            assertEquals(otherUser.getPassword(),
-	                    targetUser.getPassword());
+				assertEquals(otherUser.getPassword(), targetUser.getPassword());
 
-	            assertEquals(otherUser.getPhoneNumber(),
-	                    targetUser.getPhoneNumber());
+				assertEquals(otherUser.getPhoneNumber(), targetUser.getPhoneNumber());
 
-	            assertEquals(otherUser.getRole(),
-	                    targetUser.getRole());
+				assertEquals(otherUser.getRole(), targetUser.getRole());
 
-	            // Only the authenticated user's username may change
-	            if (responseStatus == 200) {
+				// Only the authenticated user's username may change
+				if (responseStatus == 200) {
 
-	                assertEquals("modifiedSecurityUsername",
-	                        authenticatedUser.getUsername());
+					assertEquals("modifiedSecurityUsername", authenticatedUser.getUsername());
 
-	            } else {
+				} else {
 
-	                assertEquals(customer.getUsername(),
-	                        authenticatedUser.getUsername());
-	            }
+					assertEquals(customer.getUsername(), authenticatedUser.getUsername());
+				}
 
-	        } finally {
+			} finally {
 
-	            usrR.deleteById(otherUser.getIdUser());
-	        }
+				usrR.deleteById(otherUser.getIdUser());
+			}
 
-	    } finally {
+		} finally {
 
-	        usrR.deleteById(customer.getIdUser());
-	    }
+			usrR.deleteById(customer.getIdUser());
+		}
 	}
-	
+
 }

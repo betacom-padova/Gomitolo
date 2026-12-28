@@ -93,7 +93,7 @@ public class DeleteAccountReqTest {
 
 		assertEquals(1, violations.size());
 
-		assertViolation(violations, "password", "current-pwd-ntfnd");
+		assertViolation(violations, "password", "pwd-ntfnd");
 	}
 
 	@Test
@@ -105,7 +105,7 @@ public class DeleteAccountReqTest {
 
 		assertEquals(1, violations.size());
 
-		assertViolation(violations, "password", "current-pwd-ntfnd");
+		assertViolation(violations, "password", "pwd-ntfnd");
 	}
 
 	@Test
@@ -117,7 +117,7 @@ public class DeleteAccountReqTest {
 
 		assertEquals(1, violations.size());
 
-		assertViolation(violations, "password", "current-pwd-ntfnd");
+		assertViolation(violations, "password", "pwd-ntfnd");
 	}
 
 	// ==============================
