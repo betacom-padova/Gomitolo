@@ -42,11 +42,11 @@ mat-dialog-content {
   font-family: 'DM Sans', sans-serif !important;
 }
 
-/* Sfondo e forma dei campi di input */
+/* Sfondo bianco pieno e forma dei campi di input */
 ::ng-deep .mat-mdc-text-field-wrapper {
-  background: #F8EDE3 !important;
+  background: #FFFFFF !important;
   border-radius: 12px !important;
-  border: 1px solid rgba(123, 45, 20, 0.15);
+  border: 1px solid rgba(123, 45, 20, 0.2);
   overflow: hidden;
 }
 
@@ -58,36 +58,36 @@ mat-dialog-content {
   display: none !important;
 }
 
-/* Testo inserito e placeholder */
+/* Testo inserito */
 ::ng-deep .mat-mdc-input-element {
   color: #35251F !important;
   font-family: 'DM Sans', sans-serif !important;
   font-size: 0.9rem !important;
+  font-weight: 500 !important;
 }
 
 ::ng-deep .mat-mdc-floating-label {
-  color: #806B60 !important;
+  color: #6B5344 !important;
   font-family: 'DM Sans', sans-serif !important;
+  font-weight: 600 !important;
 }
 
 ::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-floating-label {
   color: #7B2D14 !important;
 }
 
-/* Colore del placeholder nei campi Material */
 ::ng-deep .mat-mdc-text-field-wrapper input::placeholder,
 ::ng-deep .mat-mdc-text-field-wrapper textarea::placeholder {
-  color: #9B887B !important;
-  opacity: 1 !important; /* Necessario su alcuni browser per evitare la trasparenza */
+  color: #6B5344 !important;
+  opacity: 1 !important;
+  font-weight: 500 !important;
 }
 
 /* Compatibilità con la classe standard di Material per il placeholder */
-::ng-deep .mat-mdc-select-placeholder,
-::ng-deep .mat-mdc-floating-label {
-  color: #806B60 !important;
+::ng-deep .mat-mdc-select-placeholder {
+  color: #6B5344 !important;
+  opacity: 1 !important;
 }
-
-
 
 /* Focus sui campi */
 ::ng-deep .mat-mdc-text-field-wrapper:focus-within {
@@ -151,7 +151,7 @@ mat-dialog-actions button[mat-button]:hover {
   color: #35251F !important;
 }
 
-/* Pulsante Conferma/Invia (Stile principale "Aggiungi al carrello") */
+/* Pulsante Conferma/Invia (Stile principale) */
 mat-dialog-actions button.submit-btn,
 mat-dialog-actions button[mat-raised-button],
 mat-dialog-actions button.mat-primary {

@@ -1,8 +1,9 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
-import { CatService } from '../../services/cat';
+import { CatService } from '../../services/cat-service';
 import { AuthService } from '../../services/auth-service';
+import { AdoptionService } from '../../services/adoption-service';
 import { Cat } from '../../models/cat';
 import { AdoptionDialogComponent } from '../adoption-dialog/adoption-dialog';
 
@@ -20,13 +21,18 @@ export class CatListComponent implements OnInit {
   errorMessage: string = '';
   isAdmin: boolean = false; 
 
-  // Iniezione delle dipendenze con inject()
+  // Mappa per memorizzare le richieste di adozione per ciascun gatto (idCat)
+  catAdoptions: { [catId: number]: any[] } = {};
+
   private readonly catService = inject(CatService);
   private readonly authService = inject(AuthService);
+  private readonly adoptionService = inject(AdoptionService);
   private readonly dialog = inject(MatDialog);
   private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
+    // Verifica se l'utente loggato è Admin
+    this.isAdmin = this.authService.isAdmin();
     this.loadCats();
   }
 
@@ -34,6 +40,7 @@ export class CatListComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
+    // Se admin carica TUTTI i gatti, altrimenti solo quelli disponibili
     const request$ = this.isAdmin 
       ? this.catService.getAllCats() 
       : this.catService.getAvailableCats();
@@ -42,6 +49,16 @@ export class CatListComponent implements OnInit {
       next: (data) => {
         this.cats = data;
         this.loading = false;
+
+        // Se è admin, recupera le richieste di adozione per ciascun gatto
+        if (this.isAdmin) {
+          this.cats.forEach(cat => {
+            if (cat.idCat) {
+              this.loadRequestsForCat(cat.idCat);
+            }
+          });
+        }
+
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -53,14 +70,89 @@ export class CatListComponent implements OnInit {
     });
   }
 
+  loadRequestsForCat(catId: number): void {
+    this.adoptionService.getAdoptionsByCat(catId).subscribe({
+      next: (requests) => {
+        this.catAdoptions[catId] = requests;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error(`Errore nel caricamento adozioni per il gatto ${catId}`, err);
+      }
+    });
+  }
+
+  // Metodo per gestire l'aggiornamento dello stato della richiesta tramite il menu a tendina
+updateAdoptionStatus(catId: number, req: any, event: any): void {
+  // Stampa la lista esatta di tutte le chiavi disponibili nell'oggetto ricevuto
+  console.log('Tutte le chiavi disponibili in req:', Object.keys(req));
+  console.log('Oggetto req completo:', req);
+
+  const newStatus = event.target.value;
+
+  // Cerchiamo l'ID tra tutte le varianti possibili
+  const resolvedAdoptionId = req.adoptionID || req.idAdoption || req.adoptionId || req.id || req.id_adoption;
+
+  if (!resolvedAdoptionId) {
+    console.error('ATTENZIONE: Nessun ID trovato nell\'oggetto richiesta!');
+    alert('Errore critico: L\'oggetto della richiesta non contiene un ID valido. Controlla il DTO restituito dal backend.');
+    return;
+  }
+
+  const updatePayload = {
+    ...req,
+    adoptionID: resolvedAdoptionId,
+    requestStatus: newStatus
+  };
+
+  this.adoptionService.updateAdoptionStatus(updatePayload).subscribe({
+    next: () => {
+      console.log('Stato richiesta aggiornato con successo');
+      this.loadRequestsForCat(catId);
+    },
+    error: (err) => {
+      console.error('Errore dettagliato dal server:', err);
+      alert('Impossibile aggiornare lo stato della richiesta.');
+    }
+  });
+}
+
+  // Metodo per l'Admin per cambiare lo stato di adozione del gatto
+  toggleAdoptedStatus(cat: Cat): void {
+    if (!this.isAdmin) return;
+
+    const newAdoptedState = !cat.adopted;
+
+    const updatePayload = {
+      idCat: cat.idCat,
+      name: cat.name,
+      birthYear: cat.birthYear,
+      gender: cat.gender,
+      shelterEntryYear: cat.shelterEntryYear,
+      sterilized: cat.sterilized,
+      imageUrl: cat.imageUrl,
+      description: cat.description,
+      adopted: newAdoptedState
+    };
+
+    this.catService.updateCat(updatePayload).subscribe({
+      next: () => {
+        cat.adopted = newAdoptedState;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Errore durante l\'aggiornamento dello stato:', err);
+        alert('Impossibile aggiornare lo stato di adozione.');
+      }
+    });
+  }
+
   openAdoptionDialog(cat: Cat): void {
-    // 1. Verifica se l'utente è loggato usando il Signal isLogged() dell'AuthService
     if (!this.authService.isLogged()) {
       alert('Devi effettuare il login per poter inviare una richiesta di adozione!');
       return;
     }
 
-    // 2. Recupera l'ID dell'utente loggato usando la proprietà idUser definita in LoginResponse
     const user = this.authService.currentUser();
     const currentUserId = user?.idUser;
 
@@ -69,7 +161,11 @@ export class CatListComponent implements OnInit {
       return;
     }
 
-    // 3. Apre il modale passando catID e userID corretti al backend
+    if (!cat.idCat) {
+      alert('Errore: ID del gatto non valido.');
+      return;
+    }
+
     const dialogRef = this.dialog.open(AdoptionDialogComponent, {
       width: '500px',
       data: { 
@@ -80,7 +176,7 @@ export class CatListComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.loadCats(); // Ricarica la lista dopo il successo dell'adozione
+        this.loadCats();
       }
     });
   }

@@ -1,10 +1,10 @@
-import { Component, Inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { CatService } from '../../services/cat';
+import { CatService } from '../../services/cat-service'; // Verifica che il percorso sia corretto
 
 @Component({
   selector: 'app-adoption-dialog',
@@ -25,12 +25,14 @@ export class AdoptionDialogComponent {
   errorMessage = '';
   successMessage = '';
 
-  constructor(
-    private fb: FormBuilder,
-    private catService: CatService,
-    private dialogRef: MatDialogRef<AdoptionDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { catId: number; userId: number }
-  ) {
+  private readonly fb = inject(FormBuilder);
+  private readonly catService = inject(CatService);
+  private readonly dialogRef = inject(MatDialogRef<AdoptionDialogComponent>);
+  private readonly cdr = inject(ChangeDetectorRef);
+  
+  public data = inject(MAT_DIALOG_DATA) as { catId: number; userId: number };
+
+  constructor() {
     this.adoptionForm = this.fb.group({
       applicantFirstName: ['', Validators.required],
       applicantLastName: ['', Validators.required],
@@ -41,11 +43,12 @@ export class AdoptionDialogComponent {
   }
 
   onSubmit(): void {
-    if (this.adoptionForm.valid) {
+    if (this.adoptionForm.valid && !this.submitting) {
       this.submitting = true;
       this.errorMessage = '';
+      this.cdr.detectChanges(); // Aggiorna la UI per mostrare "Invio in corso..."
 
-      // Mappatura esatta con i campi richiesti dal backend (catID e userID)
+      // Struttura della richiesta basata sul DTO del backend (AdoptionReq)
       const adoptionRequest = {
         catID: this.data.catId,
         userID: this.data.userId,
@@ -55,12 +58,19 @@ export class AdoptionDialogComponent {
       this.catService.submitAdoptionRequest(adoptionRequest).subscribe({
         next: (response) => {
           this.submitting = false;
-          this.successMessage = 'Richiesta inviata con successo!';
-          setTimeout(() => this.dialogRef.close(true), 2000);
+          this.successMessage = 'Richiesta di adozione inviata con successo!';
+          this.cdr.detectChanges();
+          
+          // Chiude il modale dopo 1.5 secondi
+          setTimeout(() => {
+            this.dialogRef.close(true);
+          }, 1500);
         },
         error: (err) => {
-          this.submitting = false;
-          this.errorMessage = err.error?.message || 'Errore durante l\'invio della richiesta.';
+          console.error('Errore durante l\'invio della richiesta:', err);
+          this.submitting = false; // Sblocca immediatamente il pulsante in caso di errore
+          this.errorMessage = err.error?.msg || 'Errore durante l\'invio della richiesta. Riprova.';
+          this.cdr.detectChanges(); // Aggiorna la vista per mostrare l'errore
         }
       });
     }

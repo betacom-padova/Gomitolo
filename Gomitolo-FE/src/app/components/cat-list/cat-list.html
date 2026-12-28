@@ -1,6 +1,9 @@
 <div class="products-tab">
   <div class="panel">
-    <h2>Gatti in cerca di casa <span class="paw-icon">🐾</span></h2>
+    <h2>
+      {{ isAdmin ? 'Gestione Tutti i Gatti (Admin)' : 'Gatti in cerca di casa' }} 
+      <span class="paw-icon">🐾</span>
+    </h2>
 
     <!-- Stato di caricamento -->
     @if (loading) {
@@ -20,10 +23,13 @@
     @if (!loading && cats.length > 0) {
       <div class="grid">
         @for (cat of cats; track cat.idCat) {
-          <div class="cat-card">
+          <div class="cat-card" [class.adopted-card]="cat.adopted">
             <!-- Contenitore immagine quadrato con zoom -->
             <div class="image-container">
               <img [src]="cat.imageUrl" [alt]="cat.name">
+              @if (cat.adopted) {
+                <div class="adopted-badge">Adottato 🏠</div>
+              }
             </div>
             
             <div class="cat-info">
@@ -38,9 +44,78 @@
               </p>
 
               <p class="cat-description">{{ cat.description }}</p>
+
+              <!-- Sezione visibile solo all'Admin per le richieste di adozione con menu a tendina per gli stati -->
+              @if (isAdmin) {
+                <div class="admin-requests-box">
+                  <h4>
+                    <span>Richieste ricevute</span>
+                    <span>({{ (catAdoptions[cat.idCat!] || []).length }})</span>
+                  </h4>
+                  
+                  @if (catAdoptions[cat.idCat!] && catAdoptions[cat.idCat!].length > 0) {
+                    <ul class="requests-list">
+                      @for (req of catAdoptions[cat.idCat!]; track req.adoptionID) {
+                        <li class="request-item">
+                          <div class="request-info">
+                            <!-- Nome utente con tooltip nativo per nome e cognome -->
+                            <span class="username-tooltip" [title]="'Richiedente: ' + req.applicantFirstName + ' ' + req.applicantLastName">
+                              👤 <strong>{{ req.username }}</strong> 
+                              <span class="real-name">({{ req.applicantFirstName }} {{ req.applicantLastName }})</span>
+                            </span>
+                          </div>
+                          
+                          <!-- Menu a tendina per gestire/aggiornare lo stato della richiesta -->
+                          <select 
+                            class="status-select" 
+                            [value]="req.requestStatus || req.status"
+                            (change)="updateAdoptionStatus(cat.idCat!, req, $event)">
+                            <option value="SUBMITTED">Inviata (SUBMITTED)</option>
+                            <option value="UNDER_REVIEW">In revisione (UNDER_REVIEW)</option>
+                            <option value="APPROVED">Approvata (APPROVED)</option>
+                            <option value="REJECTED">Rifiutata (REJECTED)</option>
+                          </select>
+
+                          <!-- Box espandibile per il messaggio -->
+                          @if (req.message) {
+                            <div class="message-section">
+                              <button type="button" class="toggle-message-btn" (click)="req.showDetails = !req.showDetails">
+                                {{ req.showDetails ? '▲ Nascondi messaggio' : '▼ Visualizza messaggio' }}
+                              </button>
+
+                              @if (req.showDetails) {
+                                <div class="expandable-message-box">
+                                  <p class="message-content">"{{ req.message }}"</p>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="no-requests">Nessuna richiesta per questo micio.</p>
+                  }
+                </div>
+              }
             </div>
 
-            <button type="button" (click)="openAdoptionDialog(cat)">ADOTTA</button>
+            <!-- Pulsanti e controlli in base al ruolo -->
+            <div class="card-footer">
+              @if (isAdmin) {
+                <!-- Pulsante per l'Admin per cambiare lo stato del gatto -->
+                <button type="button" class="admin-status-btn" (click)="toggleAdoptedStatus(cat)">
+                  {{ cat.adopted ? 'Segna come Disponibile' : 'Segna come Adottato' }}
+                </button>
+              } @else {
+                <!-- Pulsante per il Customer -->
+                @if (!cat.adopted) {
+                  <button type="button" class="adopt-btn" (click)="openAdoptionDialog(cat)">ADOTTA</button>
+                } @else {
+                  <button type="button" class="disabled-btn" disabled>GIÀ ADOTTATO</button>
+                }
+              }
+            </div>
           </div>
         }
       </div>
@@ -49,7 +124,7 @@
     <!-- Nessun gatto trovato -->
     @if (!loading && cats.length === 0 && !errorMessage) {
       <div class="empty-state">
-        Nessun gatto in cerca di casa al momento.
+        Nessun gatto trovato al momento.
       </div>
     }
   </div>

@@ -76,10 +76,18 @@ export const routes: Routes = [
       },
 
 
-      // Cat Component
-      { path: 'gatti', 
-        component: CatListComponent },
+          
+      //  Vista pubblica / catalogo per i Customer
+      { 
+        path: 'gatti', 
+        component: CatListComponent 
+      },
 
+      //  Vista di gestione amministrativa per gli Admin
+      { 
+        path: 'manage-cats', 
+        component: CatListComponent 
+      },
     ],
   },
 ];
