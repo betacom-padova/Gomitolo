@@ -7,6 +7,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
+import com.gomitolo.be.security.password.PasswordPolicyService;
+import com.gomitolo.be.security.ratelimit.LoginRateLimitService;
 
 import com.gomitolo.be.dto.input.ChangePasswordReq;
 import com.gomitolo.be.dto.input.DeleteAccountReq;
@@ -25,6 +27,8 @@ import com.gomitolo.be.security.authentication.AuthenticatedUserService;
 import com.gomitolo.be.security.jwt.JwtService;
 import com.gomitolo.be.services.interfaces.ICartServices;
 import com.gomitolo.be.services.interfaces.IUserServices;
+import org.springframework.security.oauth2.jwt.Jwt;
+import com.gomitolo.be.security.jwt.TokenRevocationService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,17 +43,26 @@ public class UserImpl implements IUserServices {
 	private final PasswordEncoder passwordEncoder;
 
 	private final ICartServices cartS;
-	
+
 	// Service responsible for generating JWT access tokens
-    private final JwtService jwtService;
-    
-    private final AuthenticatedUserService authenticatedUserService;
+	private final JwtService jwtService;
+
+	private final AuthenticatedUserService authenticatedUserService;
+
+	private final TokenRevocationService tokenRevocationService;
+
+	private final PasswordPolicyService passwordPolicyService;
+
+	private final LoginRateLimitService loginRateLimitService;
 
 	@Transactional
 	@Override
 	public void create(UserReq req) throws Exception {
 
 		log.debug("create {}", req);
+
+		// Validate the password against the security policy
+		passwordPolicyService.validateNewPassword(req.getPassword());
 
 		if (usrR.existsByUsername(req.getUsername()))
 			throw new GomitoloException("usrn-exists");
@@ -76,7 +89,7 @@ public class UserImpl implements IUserServices {
 
 	@Override
 	public List<UserDTO> list() {
-		requireAdmin();
+		authenticatedUserService.requireAdmin();
 		log.debug("list");
 		List<User> lU = usrR.findAll();
 		return UserMap.buildUserDTO(lU);
@@ -97,8 +110,8 @@ public class UserImpl implements IUserServices {
 	@Override
 	public UserDTO getByUsername(String username) throws Exception {
 
-		requireAdmin();
-		
+		authenticatedUserService.requireAdmin();
+
 		log.debug("get user by username {}", username);
 
 		// Retrieve the user by username
@@ -113,76 +126,91 @@ public class UserImpl implements IUserServices {
 	// ==============================
 
 	@Override
-	@Transactional(
-		    rollbackFor = Exception.class,
-		    isolation = Isolation.SERIALIZABLE
-		)
+	@Transactional(rollbackFor = Exception.class, isolation = Isolation.SERIALIZABLE)
 	public void deleteUser(Integer idUser) throws Exception {
 
-	    // Verify administrator privileges
-	    requireAdmin();
+		// Verify administrator privileges
+		authenticatedUserService.requireAdmin();
 
-	    // Retrieve the authenticated administrator's ID
-	    Integer currentUserId =
-	            authenticatedUserService.getCurrentUserId();
+		// Retrieve the authenticated administrator's ID
+		Integer currentUserId = authenticatedUserService.getCurrentUserId();
 
-	    // Prevent administrators from deleting themselves
-	    if (currentUserId.equals(idUser)) {
+		// Prevent administrators from deleting themselves
+		if (currentUserId.equals(idUser)) {
 
-	        throw new AccessDeniedException(
-	                "Administrators cannot delete their own account through this operation"
-	        );
-	    }
+			throw new AccessDeniedException("Administrators cannot delete their own account through this operation");
+		}
 
-	    // Retrieve the target user
-	    User user = usrR.findById(idUser)
-	            .orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
+		// Retrieve the target user
+		User user = usrR.findById(idUser).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Prevent deletion of the last administrator
-	    ensureAdminRemains(user);
+		// Prevent deletion of the last administrator
+		ensureAdminRemains(user);
 
-	    // Delete the target user
-	    usrR.delete(user);
+		// Delete the target user
+		usrR.delete(user);
 	}
 
+	// ==============================
+	// LOGIN
+	// ==============================
+
 	@Override
-	public LoginDTO login(LoginReq req) throws Exception {
+	public LoginDTO login(LoginReq req, String ipAddress) throws Exception {
 
-		log.debug("login user {}", req.getUsername());
+		String username = req.getUsername();
 
-	    // Retrieve the user from the database
-	    User user = usrR.findByUsername(req.getUsername())
-	            .orElseThrow(() -> new GomitoloException("user-ntfnd"));
+		// Verify that the client is allowed to attempt authentication
+		loginRateLimitService.checkAllowed(username, ipAddress);
 
-	    // Verify the provided password against the stored password hash
-	    if (!passwordEncoder.matches(
-	            req.getPassword(), user.getPassword())) {
+		// Validate BCrypt compatibility
+		try {
 
-	        throw new GomitoloException("user-ntfnd");
-	    }
+			passwordPolicyService.validateBcryptLength(req.getPassword());
 
-	    // Generate a signed JWT only after successful authentication
-	    String accessToken = jwtService.generateAccessToken(user);
+		} catch (GomitoloException e) {
 
-	    // Return the authenticated user information and access token
-	    return LoginDTO.builder()
-	            .idUser(user.getIdUser())
-	            .username(user.getUsername())
-	            .role(user.getRole().name())
-	            .msg("login successful")
-	            .accessToken(accessToken)
-	            // Bearer is the auth scheme used to transmit the JWT to HTTP requests
-	            .tokenType("Bearer")
-	            .expiresIn(
-	                    jwtService.getAccessTokenExpirationInSeconds())
-	            .build();
+			loginRateLimitService.registerFailure(username, ipAddress);
+
+			throw new GomitoloException("user-ntfnd");
+		}
+
+		// Retrieve the user from the database
+		User user = usrR.findByUsername(username).orElse(null);
+
+		// Reject unknown users
+		if (user == null) {
+
+			loginRateLimitService.registerFailure(username, ipAddress);
+
+			throw new GomitoloException("user-ntfnd");
+		}
+
+		// Verify the provided password
+		if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+
+			loginRateLimitService.registerFailure(username, ipAddress);
+
+			throw new GomitoloException("user-ntfnd");
+		}
+
+		// Generate a signed JWT after successful authentication
+		String accessToken = jwtService.generateAccessToken(user);
+
+		// Reset the account-specific failed attempt counter
+		loginRateLimitService.registerSuccess(username, ipAddress);
+
+		// Return the authenticated user information and access token
+		return LoginDTO.builder().idUser(user.getIdUser()).username(user.getUsername()).role(user.getRole().name())
+				.msg("login successful").accessToken(accessToken).tokenType("Bearer")
+				.expiresIn(jwtService.getAccessTokenExpirationInSeconds()).build();
 	}
 
 	@Override
 	public List<UserDTO> searchByUsername(String username) throws Exception {
 
-		requireAdmin();
-		
+		authenticatedUserService.requireAdmin();
+
 		log.debug("search users by username {}", username);
 
 		// Retrieve all users matching the partial username
@@ -194,6 +222,20 @@ public class UserImpl implements IUserServices {
 	}
 
 	// ==============================
+	// LOGOUT
+	// ==============================
+
+	@Override
+	public void logout() throws Exception {
+
+		// Retrieve the currently authenticated JWT
+		Jwt jwt = authenticatedUserService.getCurrentJwt();
+
+		// Revoke the current access token
+		tokenRevocationService.revokeToken(jwt);
+	}
+
+	// ==============================
 	// CHANGE CURRENT USER PASSWORD
 	// ==============================
 
@@ -201,36 +243,45 @@ public class UserImpl implements IUserServices {
 	@Transactional(rollbackFor = Exception.class)
 	public void changePassword(ChangePasswordReq req) throws Exception {
 
-	    // Retrieve the authenticated user's ID
-	    Integer idUser = authenticatedUserService.getCurrentUserId();
+		// Retrieve the authenticated user's ID
+		Integer idUser = authenticatedUserService.getCurrentUserId();
 
-	    // Retrieve the authenticated user
-	    User user = usrR.findById(idUser)
-	            .orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
+		// Retrieve the authenticated user
+		User user = usrR.findById(idUser).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Verify the current password
-	    if (!passwordEncoder.matches(
-	            req.getCurrentPassword(),
-	            user.getPassword())) {
+		// Validate the current password input
+		try {
 
-	        throw new GomitoloException("current-pwd-invalid");
-	    }
+			passwordPolicyService.validateBcryptLength(req.getCurrentPassword());
 
-	    // Prevent reuse of the current password
-	    if (passwordEncoder.matches(
-	            req.getNewPassword(),
-	            user.getPassword())) {
+		} catch (GomitoloException e) {
 
-	        throw new GomitoloException("new-pwd-same");
-	    }
+			throw new GomitoloException("current-pwd-invalid");
+		}
 
-	    // Encode the new password
-	    user.setPassword(
-	            passwordEncoder.encode(req.getNewPassword())
-	    );
+		// Verify the current password
+		if (!passwordEncoder.matches(req.getCurrentPassword(), user.getPassword())) {
 
-	    // Save the updated user
-	    usrR.save(user);
+			throw new GomitoloException("current-pwd-invalid");
+		}
+
+		// Validate the new password against the security policy
+		passwordPolicyService.validateNewPassword(req.getNewPassword());
+
+		// Prevent reuse of the current password
+		if (passwordEncoder.matches(req.getNewPassword(), user.getPassword())) {
+
+			throw new GomitoloException("new-pwd-same");
+		}
+
+		// Encode the new password
+		user.setPassword(passwordEncoder.encode(req.getNewPassword()));
+
+		// Invalidate all previously issued JWT tokens
+		user.setTokenVersion(Math.incrementExact(user.getTokenVersion()));
+
+		// Save the updated user
+		usrR.save(user);
 	}
 
 	// ==============================
@@ -238,48 +289,38 @@ public class UserImpl implements IUserServices {
 	// ==============================
 
 	@Override
-	@Transactional(
-		    rollbackFor = Exception.class,
-		    isolation = Isolation.SERIALIZABLE
-		)
+	@Transactional(rollbackFor = Exception.class, isolation = Isolation.SERIALIZABLE)
 	public void deleteAccount(DeleteAccountReq req) throws Exception {
 
-	    // Retrieve the authenticated user's ID
-	    Integer idUser = authenticatedUserService.getCurrentUserId();
+		// Retrieve the authenticated user's ID
+		Integer idUser = authenticatedUserService.getCurrentUserId();
 
-	    // Retrieve the authenticated user
-	    User user = usrR.findById(idUser)
-	            .orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
+		// Retrieve the authenticated user
+		User user = usrR.findById(idUser).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Verify the user's password
-	    if (!passwordEncoder.matches(
-	            req.getPassword(),
-	            user.getPassword())) {
+		// Validate the password input before BCrypt verification
+		try {
 
-	        throw new GomitoloException("current-pwd-invalid");
-	    }
+			passwordPolicyService.validateBcryptLength(req.getPassword());
 
-	    // Prevent deletion of the last administrator
-	    ensureAdminRemains(user);
+		} catch (GomitoloException e) {
 
-	    // Delete the authenticated user
-	    usrR.delete(user);
+			throw new GomitoloException("current-pwd-invalid");
+		}
+
+		// Verify the user's password
+		if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+
+			throw new GomitoloException("current-pwd-invalid");
+		}
+
+		// Prevent deletion of the last administrator
+		ensureAdminRemains(user);
+
+		// Delete the authenticated user
+		usrR.delete(user);
 	}
-	
-	// ==============================
-	// GET CURRENT AUTHENTICATED USER
-	// ==============================
 
-	@Override
-	public UserDTO getCurrentUser() throws Exception {
-
-	    // Retrieve the authenticated user's ID
-	    Integer idUser = authenticatedUserService.getCurrentUserId();
-
-	    // Retrieve and return the user details
-	    return getById(idUser);
-	}
-	
 	// ==============================
 	// UPDATE CURRENT USER PROFILE
 	// ==============================
@@ -288,134 +329,125 @@ public class UserImpl implements IUserServices {
 	@Transactional(rollbackFor = Exception.class)
 	public void updateProfile(UpdateProfileReq req) throws Exception {
 
-	    // Retrieve the authenticated user's ID
-	    Integer idUser = authenticatedUserService.getCurrentUserId();
+		// Retrieve the authenticated user's ID
+		Integer idUser = authenticatedUserService.getCurrentUserId();
 
-	    // Retrieve the authenticated user
-	    User user = usrR.findById(idUser)
-	            .orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
+		// Retrieve the authenticated user
+		User user = usrR.findById(idUser).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Update username
-	    if (req.getUsername() != null) {
+		// Update username
+		if (req.getUsername() != null) {
 
-	        String username = req.getUsername().trim();
+			String username = req.getUsername().trim();
 
-	        if (!username.equals(user.getUsername())) {
+			if (!username.equals(user.getUsername())) {
 
-	            if (usrR.existsByUsername(username)) {
-	                throw new GomitoloException("usrn-exists");
-	            }
+				if (usrR.existsByUsername(username)) {
+					throw new GomitoloException("usrn-exists");
+				}
 
-	            user.setUsername(username);
-	        }
-	    }
+				user.setUsername(username);
+			}
+		}
 
-	    // Update email
-	    if (req.getEmail() != null) {
+		// Update email
+		if (req.getEmail() != null) {
 
-	        String email = req.getEmail().trim();
+			String email = req.getEmail().trim();
 
-	        if (!email.equals(user.getEmail())) {
+			if (!email.equals(user.getEmail())) {
 
-	            if (usrR.existsByEmail(email)) {
-	                throw new GomitoloException("email-exists");
-	            }
+				if (usrR.existsByEmail(email)) {
+					throw new GomitoloException("email-exists");
+				}
 
-	            user.setEmail(email);
-	        }
-	    }
+				user.setEmail(email);
+			}
+		}
 
-	    // Update phone number
-	    if (req.getPhoneNumber() != null) {
+		// Update phone number
+		if (req.getPhoneNumber() != null) {
 
-	        String phoneNumber = req.getPhoneNumber().trim();
+			String phoneNumber = req.getPhoneNumber().trim();
 
-	        if (!phoneNumber.equals(user.getPhoneNumber())) {
+			if (!phoneNumber.equals(user.getPhoneNumber())) {
 
-	            if (usrR.existsByPhoneNumber(phoneNumber)) {
-	                throw new GomitoloException("phone-exists");
-	            }
+				if (usrR.existsByPhoneNumber(phoneNumber)) {
+					throw new GomitoloException("phone-exists");
+				}
 
-	            user.setPhoneNumber(phoneNumber);
-	        }
-	    }
+				user.setPhoneNumber(phoneNumber);
+			}
+		}
 
-	    // Save the updated user
-	    usrR.save(user);
+		// Save the updated user
+		usrR.save(user);
 	}
-	
+
 	// ==============================
 	// ADMINISTRATIVE ROLE UPDATE
 	// ==============================
 
 	@Override
-	@Transactional(
-		    rollbackFor = Exception.class,
-		    isolation = Isolation.SERIALIZABLE
-		)
+	@Transactional(rollbackFor = Exception.class, isolation = Isolation.SERIALIZABLE)
 	public void updateRole(UpdateRoleReq req) throws Exception {
 
-	    // Verify administrator privileges
-	    requireAdmin();
+		// Verify administrator privileges
+		authenticatedUserService.requireAdmin();
 
-	    // Retrieve the authenticated administrator's ID
-	    Integer currentUserId =
-	            authenticatedUserService.getCurrentUserId();
+		// Retrieve the authenticated administrator's ID
+		Integer currentUserId = authenticatedUserService.getCurrentUserId();
 
-	    // Prevent administrators from modifying their own role
-	    if (currentUserId.equals(req.getIdUser())) {
+		// Prevent administrators from modifying their own role
+		if (currentUserId.equals(req.getIdUser())) {
 
-	        throw new AccessDeniedException(
-	                "Administrators cannot modify their own role"
-	        );
-	    }
+			throw new AccessDeniedException("Administrators cannot modify their own role");
+		}
 
-	    // Retrieve the target user
-	    User user = usrR.findById(req.getIdUser())
-	            .orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
+		// Retrieve the target user
+		User user = usrR.findById(req.getIdUser()).orElseThrow(() -> new GomitoloException("usrn-ntfnd"));
 
-	    // Prevent demotion of the last administrator
-	    if (user.getRole() == UserRole.ADMIN
-	            && req.getRole() == UserRole.CUSTOMER) {
+		// Prevent demotion of the last administrator
+		if (user.getRole() == UserRole.ADMIN && req.getRole() == UserRole.CUSTOMER) {
 
-	        ensureAdminRemains(user);
-	    }
+			ensureAdminRemains(user);
+		}
 
-	    // Update the user's role
-	    user.setRole(req.getRole());
+		// Update the user's role
+		user.setRole(req.getRole());
 
-	    usrR.save(user);
+		usrR.save(user);
 	}
-	
-	// ==============================
-	// ADMINISTRATOR PRIVILEGES CHECK
-	// ==============================
 
-	private void requireAdmin() {
-
-	    if (!authenticatedUserService.isAdmin()) {
-
-	        throw new AccessDeniedException(
-	                "Administrator privileges required"
-	        );
-	    }
-	}
-	
 	// ==============================
 	// LAST ADMINISTRATOR PROTECTION
 	// ==============================
 
 	private void ensureAdminRemains(User user) throws Exception {
 
-	    // Customers do not affect the administrator count
-	    if (user.getRole() != UserRole.ADMIN) {
-	        return;
-	    }
+		// Customers do not affect the administrator count
+		if (user.getRole() != UserRole.ADMIN) {
+			return;
+		}
 
-	    // Prevent removal of the last administrator
-	    if (usrR.countByRole(UserRole.ADMIN) <= 1) {
+		// Prevent removal of the last administrator
+		if (usrR.countByRole(UserRole.ADMIN) <= 1) {
 
-	        throw new GomitoloException("last-admin");
-	    }
+			throw new GomitoloException("last-admin");
+		}
+	}
+
+	// ==============================
+	// GET CURRENT AUTHENTICATED USER
+	// ==============================
+
+	@Override
+	public UserDTO getCurrentUser() throws Exception {
+
+		// Retrieve the authenticated user's ID
+		Integer idUser = authenticatedUserService.getCurrentUserId();
+
+		// Retrieve and return the user details
+		return getById(idUser);
 	}
 }

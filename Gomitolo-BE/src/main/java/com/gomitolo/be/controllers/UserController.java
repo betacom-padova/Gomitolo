@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.servlet.http.HttpServletRequest;
 
 import com.gomitolo.be.dto.input.UpdateProfileReq;
 import com.gomitolo.be.dto.input.UpdateRoleReq;
@@ -70,17 +71,11 @@ public class UserController {
 
 	@DeleteMapping("/delete/{idUser}")
 	@SecurityRequirement(name = "bearerAuth")
-	public ResponseEntity<ResponseDTO> deleteUser(
-	        @PathVariable("idUser") Integer idUser)
-	        throws Exception {
+	public ResponseEntity<ResponseDTO> deleteUser(@PathVariable("idUser") Integer idUser) throws Exception {
 
-	    usrS.deleteUser(idUser);
+		usrS.deleteUser(idUser);
 
-	    return ResponseEntity.ok(
-	            ResponseDTO.builder()
-	                .msg("delete successful")
-	                .build()
-	    );
+		return ResponseEntity.ok(ResponseDTO.builder().msg("delete successful").build());
 	}
 
 	// ==============================
@@ -88,10 +83,29 @@ public class UserController {
 	// ==============================
 
 	@PostMapping("/login")
-	public ResponseEntity<LoginDTO> login(@Validated(ValidationGroup.Create.class) @RequestBody LoginReq req)
-			throws Exception {
+	public ResponseEntity<LoginDTO> login(@Validated(ValidationGroup.Create.class) @RequestBody LoginReq req,
+			HttpServletRequest request) throws Exception {
 
-		return ResponseEntity.ok(usrS.login(req));
+		// Retrieve the client IP address
+		String ipAddress = request.getRemoteAddr();
+
+		// Authenticate the user with rate limiting
+		return ResponseEntity.ok(usrS.login(req, ipAddress));
+	}
+
+	// ==============================
+	// LOGOUT
+	// ==============================
+
+	@SecurityRequirement(name = "bearerAuth")
+	@PostMapping("/logout")
+	public ResponseEntity<Object> logout() throws Exception {
+
+		// Revoke the currently authenticated access token
+		usrS.logout();
+
+		// Return a successful logout response
+		return ResponseEntity.ok(ResponseDTO.builder().msg("logout successful").build());
 	}
 
 	// ==============================
@@ -131,17 +145,11 @@ public class UserController {
 
 	@PatchMapping("/me/changePassword")
 	@SecurityRequirement(name = "bearerAuth")
-	public ResponseEntity<ResponseDTO> changePassword(
-	        @Valid @RequestBody ChangePasswordReq req)
-	        throws Exception {
+	public ResponseEntity<ResponseDTO> changePassword(@Valid @RequestBody ChangePasswordReq req) throws Exception {
 
-	    usrS.changePassword(req);
+		usrS.changePassword(req);
 
-	    return ResponseEntity.ok(
-	            ResponseDTO.builder()
-	                .msg("password update successful")
-	                .build()
-	    );
+		return ResponseEntity.ok(ResponseDTO.builder().msg("password update successful").build());
 	}
 
 	// ==============================
@@ -150,19 +158,13 @@ public class UserController {
 
 	@PostMapping("/me/deleteAccount")
 	@SecurityRequirement(name = "bearerAuth")
-	public ResponseEntity<ResponseDTO> deleteAccount(
-	        @Valid @RequestBody DeleteAccountReq req)
-	        throws Exception {
+	public ResponseEntity<ResponseDTO> deleteAccount(@Valid @RequestBody DeleteAccountReq req) throws Exception {
 
-	    usrS.deleteAccount(req);
+		usrS.deleteAccount(req);
 
-	    return ResponseEntity.ok(
-	            ResponseDTO.builder()
-	                .msg("account delete successful")
-	                .build()
-	    );
+		return ResponseEntity.ok(ResponseDTO.builder().msg("account delete successful").build());
 	}
-	
+
 	// ==============================
 	// GET CURRENT AUTHENTICATED USER
 	// ==============================
@@ -171,45 +173,33 @@ public class UserController {
 	@SecurityRequirement(name = "bearerAuth")
 	public ResponseEntity<UserDTO> getCurrentUser() throws Exception {
 
-	    return ResponseEntity.ok(usrS.getCurrentUser());
+		return ResponseEntity.ok(usrS.getCurrentUser());
 	}
-	
+
 	// ==============================
 	// UPDATE CURRENT USER PROFILE
 	// ==============================
 
 	@PatchMapping("/me/update")
 	@SecurityRequirement(name = "bearerAuth")
-	public ResponseEntity<ResponseDTO> updateProfile(
-	        @Valid @RequestBody UpdateProfileReq req)
-	        throws Exception {
+	public ResponseEntity<ResponseDTO> updateProfile(@Valid @RequestBody UpdateProfileReq req) throws Exception {
 
-	    usrS.updateProfile(req);
+		usrS.updateProfile(req);
 
-	    return ResponseEntity.ok(
-	            ResponseDTO.builder()
-	                .msg("profile update successful")
-	                .build()
-	    );
+		return ResponseEntity.ok(ResponseDTO.builder().msg("profile update successful").build());
 	}
-	
+
 	// ==============================
 	// UPDATE USER ROLE
 	// ==============================
 
 	@PatchMapping("/updateRole")
 	@SecurityRequirement(name = "bearerAuth")
-	public ResponseEntity<ResponseDTO> updateRole(
-	        @Valid @RequestBody UpdateRoleReq req)
-	        throws Exception {
+	public ResponseEntity<ResponseDTO> updateRole(@Valid @RequestBody UpdateRoleReq req) throws Exception {
 
-	    usrS.updateRole(req);
+		usrS.updateRole(req);
 
-	    return ResponseEntity.ok(
-	            ResponseDTO.builder()
-	                .msg("role update successful")
-	                .build()
-	    );
+		return ResponseEntity.ok(ResponseDTO.builder().msg("role update successful").build());
 	}
 
 }

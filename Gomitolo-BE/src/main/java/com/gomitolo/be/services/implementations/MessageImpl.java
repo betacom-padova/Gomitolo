@@ -17,22 +17,50 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Service
 public class MessageImpl implements IMessageServices {
-	
+
 	private final IMessageRepository msgR;
-	
+
 	@Value("${lang}")
 	private String lang;
 
 	@Override
 	public String get(String code) {
-		log.debug(" get {}",code);
 		String r = null;
 		Optional<Messages> m = msgR.findById(new MessagesID(lang, code));
 		if (m.isEmpty())
-			r=code;
+			r = code;
 		else
-			r=m.get().getMessage();
-		
+			r = m.get().getMessage();
+
 		return r;
 	}
+
+	// ==============================
+	// SAFE MESSAGE LOCALIZATION
+	// ==============================
+
+	@Override
+	public String getSafe(String code, String fallback) {
+
+		// Reject missing or invalid application error codes
+		if (code == null || code.isBlank() || !code.matches("[a-zA-Z0-9-]{1,50}")) {
+
+			return fallback;
+		}
+
+		try {
+
+			// Retrieve the localized message
+			return msgR.findById(new MessagesID(lang, code)).map(Messages::getMessage)
+					.filter(message -> !message.isBlank()).orElse(fallback);
+
+		} catch (RuntimeException e) {
+
+			// Avoid exposing database or exception details
+			log.warn("Message localization failed: {}", e.getClass().getSimpleName());
+
+			return fallback;
+		}
+	}
+
 }

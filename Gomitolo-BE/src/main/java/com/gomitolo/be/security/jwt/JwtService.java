@@ -2,6 +2,7 @@ package com.gomitolo.be.security.jwt;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -25,7 +26,7 @@ public class JwtService {
 
     // ==============================
     // GENERATE ACCESS TOKEN
-    // ==============================
+    // ============================== 
 
     public String generateAccessToken(User user) {
 
@@ -43,7 +44,9 @@ public class JwtService {
                 .audience(List.of(jwtProperties.getAudience()))
                 .issuedAt(now)
                 .expiresAt(expiration)
+                .id(UUID.randomUUID().toString())
                 .claim("role", user.getRole().name())
+                .claim("tokenVersion", user.getTokenVersion())
                 .build();
 
         // Configure the JWT signing algorithm

@@ -20,7 +20,7 @@ public interface IUserServices {
 	UserDTO getByUsername(String username) throws Exception;
 	UserDTO getById(Integer idUser) throws Exception;
 	
-	LoginDTO login(LoginReq req) throws Exception;
+	LoginDTO login(LoginReq req, String ipAddress) throws Exception;
 	
 	// Search users by partial username
 	List<UserDTO> searchByUsername(String username) throws Exception;
@@ -36,4 +36,6 @@ public interface IUserServices {
 	void updateProfile(UpdateProfileReq req) throws Exception;
 
 	void updateRole(UpdateRoleReq req) throws Exception;
+	
+	void logout() throws Exception;
 }
