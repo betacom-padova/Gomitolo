@@ -69,12 +69,22 @@ public class CartImpl implements ICartServices {
 	}
 
 	@Override
+	@Transactional
 	public void updateItem(CartItemReq req) throws Exception {
-		log.debug("update cartItemID {}", req.getId());
-		CartItem ci = ciR.findById(req.getId())
-				.orElseThrow(() -> new GomitoloException("cart-item-not-exist"));
-		ci.setQuantity(req.getQuantity());
-		ciR.save(ci);
+	    log.debug("update cartItemID {}", req.getId());
+
+	    CartItem ci = ciR.findById(req.getId())
+	            .orElseThrow(() -> new GomitoloException("cart-item-not-exist"));
+
+	    Cart cart = cartR.findById(req.getCartID())
+	            .orElseThrow(() -> new GomitoloException("cart-no-id"));
+
+	    if (!ci.getCart().getId().equals(cart.getId())) {
+	        throw new GomitoloException("cart-item-not-exist");
+	    }
+
+	    ci.setQuantity(req.getQuantity());
+	    ciR.save(ci);
 	}
 	
 	@Override

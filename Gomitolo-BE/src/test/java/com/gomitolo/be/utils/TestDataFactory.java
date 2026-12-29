@@ -40,7 +40,7 @@ import com.gomitolo.be.services.interfaces.IUserServices;
 
 @Component
 public class TestDataFactory {
-	
+
 	private final ICartRepository ICartRepository;
 	@Autowired
 	private IUserServices uS;
@@ -48,39 +48,37 @@ public class TestDataFactory {
 	private IFoodServices foodS;
 	@Autowired
 	private IFoodRepository foodR;
-	
+
 	@Autowired
 	private IAccessoryServices accessoryS;
 	@Autowired
 	private IAccessoryRepository accessoryR;
-	
-	
+
 	@Autowired
 	private IUserRepository usrR;
 	@Autowired
 	private UserController uC;
-	
+
 	@Autowired
 	private CartController cartC;
 	@Autowired
 	private ICartServices cartS;
 	@Autowired
 	private ICartRepository cartR;
-	
+
 	@Autowired
 	private ICartItemRepository cartItemR;
-	
+
 	@Autowired
 	private IProductTypeServices productTypeS;
 	@Autowired
 	private IProductTypeRepository productTypeR;
-	
+
 	@Autowired
 	private OrdersController ordersC;
 	@Autowired
 	private IOrdersRepository ordersR;
-	
-	
+
 	@Autowired
 	private FoodController foodC;
 	@Autowired
@@ -89,9 +87,9 @@ public class TestDataFactory {
 	TestDataFactory(ICartRepository ICartRepository) {
 		this.ICartRepository = ICartRepository;
 	}
-	
+
 	public User createUser() throws Exception {
-		
+
 		User user = new User();
 
 		user.setUsername("user1");
@@ -99,60 +97,61 @@ public class TestDataFactory {
 		user.setEmail("user1@gmail.com");
 		user.setPhoneNumber("1111111111");
 		user.setRole(UserRole.CUSTOMER);
-		
+
 		usrR.save(user);
 
 		cartS.create(user.getIdUser());
 		return user;
 	}
-	
+
 	public Food createProduct() throws Exception {
 		if (productTypeR.findByDescriptionIgnoreCase("FOOD").isEmpty()) {
 			ProductTypeReq pt = new ProductTypeReq();
 			pt.setDescription("FOOD");
 			productTypeS.create(pt);
 		}
-		
+
 		FoodReq food = new FoodReq();
-		
+
 		food.setCode("F100");
 		food.setName("Crocchette pollo");
 		food.setDescription("Crocchette per gatti");
 		food.setPrice(new BigDecimal("10.00"));
-		
+
 		food.setFoodType("DRY");
 		food.setExpirationDate(LocalDate.of(2027, 6, 30));
 		food.setWeight(new BigDecimal("1.5"));
 		food.setAgeCategory("ADULT");
-		
+
 		foodS.create(food);
-		
+
 		return foodR.findByCode("F100");
 	}
-	
+
 	public Accessory createAccessory() throws Exception {
 		if (productTypeR.findByDescriptionIgnoreCase("ACCESSORY").isEmpty()) {
 			ProductTypeReq pt = new ProductTypeReq();
 			pt.setDescription("ACCESSORY");
 			productTypeS.create(pt);
 		}
-		
+
 		AccessoryReq accessory = new AccessoryReq();
-		
+
 		accessory.setCode("A100");
 		accessory.setName("Tiragraffi JUMBO");
 		accessory.setDescription("Tiragraffi per gatti");
 		accessory.setPrice(new BigDecimal("10.00"));
-		
+
 		accessory.setMaterial("acciaio");
 		accessory.setAccessoryType("TOY");
 		accessory.setSize("LARGE");
 		accessory.setColor("blue");
-		
+
 		accessoryS.create(accessory);
-		
+
 		return accessoryR.findByCode("A100");
 	}
+
 	public CartItem createCartItem1(Integer cartId, Integer prodID, Integer quantity) throws Exception {
 		CartItemReq req = new CartItemReq();
 		req.setCartID(cartId);
@@ -160,9 +159,9 @@ public class TestDataFactory {
 		req.setQuantity(quantity);
 		cartC.updateItem(req);
 		return cartItemR.findByCart_IdAndProduct_Id(cartId, prodID);
-		
+
 	}
-	
+
 	public Orders createOrder(Integer userID, String payMethod, String shippingAddress) throws Exception {
 		OrdersReq req = new OrdersReq();
 		req.setUserID(userID);
@@ -171,10 +170,10 @@ public class TestDataFactory {
 		ordersC.create(req);
 		return ordersR.findById(1).get();
 	}
-	
+
 	public Cart findCartByUser(User u) {
-		
+
 		return cartR.findByUser_IdUser(u.getIdUser()).get();
 	}
-	
+
 }
