@@ -97,15 +97,6 @@ public class UserControllerTest {
 		return req;
 	}
 
-	// Create an update request using the existing user ID
-	private UserReq createUpdateRequest() {
-
-		UserReq req = new UserReq();
-		req.setIdUser(userId);
-
-		return req;
-	}
-
 	// Create a login request with the provided credentials
 	private LoginReq createLoginRequest(String username, String password) {
 

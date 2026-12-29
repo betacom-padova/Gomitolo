@@ -4,6 +4,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
@@ -16,6 +17,12 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.gomitolo.be.enums.AccessorySize;
+import com.gomitolo.be.enums.AccessoryType;
+import com.gomitolo.be.enums.AgeCategory;
+import com.gomitolo.be.enums.FoodType;
+import com.gomitolo.be.models.Accessory;
+import com.gomitolo.be.models.Food;
 import com.gomitolo.be.models.Product;
 import com.gomitolo.be.models.ProductType;
 import com.gomitolo.be.repositories.IProductRepository;
@@ -59,21 +66,38 @@ public class ProductControllerTest {
         accessoryType.setDescription("ACCESSORY");
         accessoryType = productTypeR.save(accessoryType);
 
-        p1 = new Product();
-        p1.setCode("P001");
-        p1.setName("Crocchette Salmone");
-        p1.setDescription("Cibo secco");                  
-        p1.setPrice(BigDecimal.valueOf(19.99));           
-        p1.setProductType(foodType);
-        p1 = productR.save(p1);
+        // ---------- FOOD
+        Food food = new Food();
+        food.setCode("P001");
+        food.setName("Crocchette Salmone");
+        food.setDescription("Cibo secco");
+        food.setPrice(BigDecimal.valueOf(19.99));
+        food.setProductType(foodType);
 
-        p2 = new Product();
-        p2.setCode("P002");
-        p2.setName("Collare Cuoio");
-        p2.setDescription("Accessorio");                  
-        p2.setPrice(BigDecimal.valueOf(14.50));         
-        p2.setProductType(accessoryType);
-        p2 = productR.save(p2);
+        // Campi specifici Food
+        food.setFoodType(FoodType.DRY);
+        food.setExpirationDate(LocalDate.of(2027, 12, 31));
+        food.setWeight(BigDecimal.valueOf(2.00));
+        food.setBrand("Royal Canin");
+        food.setAgeCategory(AgeCategory.ADULT);
+
+        p1 = productR.save(food);
+
+        // ---------- ACCESSORY
+        Accessory accessory = new Accessory();
+        accessory.setCode("P002");
+        accessory.setName("Collare Cuoio");
+        accessory.setDescription("Accessorio");
+        accessory.setPrice(BigDecimal.valueOf(14.50));
+        accessory.setProductType(accessoryType);
+
+        // Campi specifici Accessory
+        accessory.setMaterial("Cuoio");
+        accessory.setAccessoryType(AccessoryType.COLLAR);
+        accessory.setSize(AccessorySize.MEDIUM);
+        accessory.setColor("Marrone");
+
+        p2 = productR.save(accessory);
     }
 
     // ---------- LIST
