@@ -530,6 +530,172 @@ LISTA GATTI
 }
 
 
+/* =========================================
+   FORM IN-PAGE ADMIN (CREAZIONE / MODIFICA)
+========================================= */
+
+.admin-top-actions {
+  margin-bottom: 24px;
+}
+
+.add-cat-main-btn {
+  background: #212529;
+  color: #FFF8F1 !important;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(123, 45, 20, 0.2);
+  transition: all 0.2s ease;
+}
+
+.add-cat-main-btn:hover {
+  background: #A9573D;
+}
+
+.cat-inline-form-container {
+  background: #ffffff;
+  border: 2px solid #7B2D14;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 28px;
+  box-shadow: 0 6px 20px rgba(80, 45, 25, 0.1);
+}
+
+.cat-inline-form-container h3 {
+  margin-top: 0;
+  color: #7B2D14;
+  font-size: 1.25rem;
+  margin-bottom: 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group.full-width {
+  grid-column: span 2;
+}
+
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #7B2D14;
+}
+
+.field-error {
+  color: #dc3545;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Anteprima Live Immagine */
+.image-preview-wrapper {
+  margin-top: 8px;
+  padding: 10px;
+  background: #FFF8F1;
+  border: 1px dashed rgba(123, 45, 20, 0.3);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #7B2D14;
+  margin: 0;
+}
+
+.live-preview-img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(123, 45, 20, 0.2);
+}
+
+/* Pulsanti Modifica su Card */
+.admin-card-actions {
+  margin-bottom: 12px;
+}
+
+.edit-cat-btn {
+  width: 100%;
+  background-color: #FFF8F1;
+  color: #7B2D14;
+  border: 1px dashed #7B2D14;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.edit-cat-btn:hover {
+  background-color: #7B2D14;
+  color: #FFF8F1;
+}
+
+/* Azioni Form (Salva / Annulla) */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  grid-column: span 2;
+}
+
+.cancel-form-btn {
+  background: #E5D5C5;
+  color: #35251F;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.save-form-btn {
+  background: #7B2D14;
+  color: #FFF8F1;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 24px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.save-form-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-group.full-width {
+    grid-column: span 1;
+  }
+  .form-actions {
+    grid-column: span 1;
+  }
+}
 
 /* =========================================
    RESPONSIVE

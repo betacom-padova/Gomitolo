@@ -1,25 +1,126 @@
 <div class="products-tab">
   <div class="panel">
+    
+    <!-- TITOLO PRINCIPALE: Cambia a seconda che l'utente sia Admin o Cliente -->
     <h2>
-      {{ isAdmin ? 'Gestione Tutti i Gatti (Admin)' : 'Gatti in cerca di casa' }} 
+      {{ isAdmin ? 'Gestione Gatti (Admin)' : 'Gatti in cerca di casa' }} 
       <span class="paw-icon">🐾</span>
     </h2>
 
-    <!-- BARRA DEI FILTRI ADMIN -->
+    <!-- BARRA DELLE AZIONI ADMIN: Pulsante visibile solo all'admin quando il form non è aperto -->
+    @if (isAdmin && !showCatForm) {
+      <div class="admin-top-actions">
+        <button type="button" class="add-cat-main-btn" (click)="openCreateCatForm()">
+          ➕ Aggiungi Nuovo Micio
+        </button>
+      </div>
+    }
+
+    <!-- FORM IN-PAGE PER CREAZIONE / MODIFICA GATTO: Visibile solo se l'admin attiva la creazione/modifica -->
+    @if (isAdmin && showCatForm) {
+      <div class="cat-inline-form-container">
+        <h3>{{ isEditing ? '✏️ Modifica Micio' : '🐾 Inserisci Nuovo Micio' }}</h3>
+        
+        <form [formGroup]="catForm" (ngSubmit)="saveCat()" class="inline-form">
+          <div class="form-grid">
+            
+            <!-- CAMPO: Nome del gatto -->
+            <div class="form-group">
+              <label>Nome del gatto *</label>
+              <input type="text" formControlName="name" placeholder="es. Romeo" class="filter-input">
+              @if (catForm.get('name')?.touched && catForm.get('name')?.invalid) {
+                <small class="field-error">Nome obbligatorio (min 2 caratteri).</small>
+              }
+            </div>
+
+            <!-- CAMPO: Data di nascita (Input nativo di tipo date per il salvataggio corretto) -->
+            <div class="form-group">
+              <label>Data di nascita *</label>
+              <input type="date" formControlName="birthYear" class="filter-input">
+              @if (catForm.get('birthYear')?.touched && catForm.get('birthYear')?.invalid) {
+                <small class="field-error">Seleziona una data valida.</small>
+              }
+            </div>
+
+            <!-- CAMPO: Sesso del gatto (Maschio / Femmina) -->
+            <div class="form-group">
+              <label>Sesso *</label>
+              <select formControlName="gender" class="filter-select">
+                <option [ngValue]="true">Maschio ♂</option>
+                <option [ngValue]="false">Femmina ♀</option>
+              </select>
+            </div>
+
+            <!-- CAMPO: Anno di ingresso in rifugio -->
+            <div class="form-group">
+              <label>Anno ingresso in rifugio *</label>
+              <input type="number" formControlName="shelterEntryYear" class="filter-input">
+            </div>
+
+            <!-- CAMPO: Stato di sterilizzazione -->
+            <div class="form-group">
+              <label>Sterilizzato/a *</label>
+              <select formControlName="sterilized" class="filter-select">
+                <option [ngValue]="true">Sì</option>
+                <option [ngValue]="false">No</option>
+              </select>
+            </div>
+
+            <!-- CAMPO: URL Immagine con anteprima live -->
+            <div class="form-group full-width">
+              <label>URL Immagine *</label>
+              <input type="text" formControlName="imageUrl" placeholder="https://esempio.com/foto.jpg" class="filter-input">
+              @if (catForm.get('imageUrl')?.touched && catForm.get('imageUrl')?.invalid) {
+                <small class="field-error">Inserisci un URL valido.</small>
+              }
+
+              <!-- ANTEPRIMA LIVE DELL'IMMAGINE: Mostra l'immagine se il campo è compilato -->
+              @if (catForm.get('imageUrl')?.value && catForm.get('imageUrl')?.valid) {
+                <div class="image-preview-wrapper">
+                  <p class="preview-label">Anteprima immagine:</p>
+                  <img [src]="catForm.get('imageUrl')?.value" 
+                       (error)="onImageError()" 
+                       (load)="onImageLoad()" 
+                       alt="Anteprima micio" 
+                       class="live-preview-img">
+                  @if (imagePreviewError) {
+                    <small class="field-error">Impossibile caricare l'immagine dall'URL fornito (verifica che sia raggiungibile).</small>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- CAMPO: Descrizione dettagliata -->
+            <div class="form-group full-width">
+              <label>Descrizione *</label>
+              <textarea formControlName="description" rows="3" placeholder="Carattere, abitudini..." class="filter-input"></textarea>
+              @if (catForm.get('description')?.touched && catForm.get('description')?.invalid) {
+                <small class="field-error">La descrizione deve essere di almeno 10 caratteri.</small>
+              }
+            </div>
+
+          </div>
+
+          <!-- PULSANTI DI AZIONE DEL FORM: Annulla e Salva/Crea -->
+          <div class="form-actions">
+            <button type="button" class="cancel-form-btn" (click)="cancelCatForm()">Annulla</button>
+            <button type="submit" class="save-form-btn" [disabled]="catForm.invalid || submittingCat || imagePreviewError">
+              {{ submittingCat ? 'Salvataggio...' : (isEditing ? 'Salva Modifiche' : 'Crea Micio') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
+    <!-- BARRA DEI FILTRI ADMIN: Filtri di ricerca e stato visibili solo per l'amministratore -->
     @if (isAdmin) {
       <div class="admin-filters-bar">
-        <!-- Cerca micio -->
+        <!-- Cerca per nome micio -->
         <div class="filter-group">
           <label for="searchCat">Cerca micio:</label>
-          <input 
-            id="searchCat" 
-            type="text" 
-            class="filter-input" 
-            placeholder="Nome del gatto..." 
-            [(ngModel)]="searchCatName">
+          <input id="searchCat" type="text" class="filter-input" placeholder="Nome del gatto..." [(ngModel)]="searchCatName">
         </div>
-
-        <!-- Filtro Adottato / Disponibile -->
+        <!-- Filtra per stato di adozione del gatto -->
         <div class="filter-group">
           <label for="adoptionFilter">Stato micio:</label>
           <select id="adoptionFilter" class="filter-select" [(ngModel)]="selectedAdoptionStatusFilter">
@@ -28,8 +129,7 @@
             <option value="ADOPTED">Già adottati</option>
           </select>
         </div>
-
-        <!-- Filtro Stato Richiesta -->
+        <!-- Filtra per stato delle richieste di adozione -->
         <div class="filter-group">
           <label for="statusFilter">Stato richiesta:</label>
           <select id="statusFilter" class="filter-select" [(ngModel)]="selectedStatusFilter">
@@ -41,71 +141,52 @@
           </select>
         </div>
       </div>
-
-      <!-- ESTRATTO / RIEPILOGO FILTRI ATTIVI -->
-      @if (searchCatName || selectedAdoptionStatusFilter !== 'ALL' || selectedStatusFilter !== 'ALL') {
-        <div class="filter-summary-bar">
-          <span>🔍 Filtri attivi:</span>
-          @if (searchCatName) {
-            <span class="badge-filter">Gatto: "<strong>{{ searchCatName }}</strong>"</span>
-          }
-          @if (selectedAdoptionStatusFilter === 'AVAILABLE') {
-            <span class="badge-filter">Stato micio: <strong>Disponibili</strong></span>
-          }
-          @if (selectedAdoptionStatusFilter === 'ADOPTED') {
-            <span class="badge-filter">Stato micio: <strong>Adottati</strong></span>
-          }
-          @if (selectedStatusFilter !== 'ALL') {
-            <span class="badge-filter">Stato richiesta: "<strong>{{ selectedStatusFilter }}</strong>"</span>
-          }
-          <button type="button" class="reset-filters-btn" (click)="searchCatName = ''; selectedAdoptionStatusFilter = 'ALL'; selectedStatusFilter = 'ALL'">
-            ✕ Resetta filtri
-          </button>
-        </div>
-      }
     }
 
-    <!-- Stato di caricamento -->
-    @if (loading) {
-      <div class="loading">
-        Caricamento in corso...
-      </div>
+    <!-- STATO DI CARICAMENTO: Mostrato durante il recupero dei dati dal server -->
+    @if (loading) { 
+      <div class="loading">Caricamento in corso...</div> 
     }
 
-    <!-- Messaggio di errore -->
-    @if (errorMessage) {
-      <div class="error">
-        {{ errorMessage }}
-      </div>
+    <!-- MESSAGGIO DI ERRORE: Mostrato in caso di problemi di rete o server -->
+    @if (errorMessage) { 
+      <div class="error">{{ errorMessage }}</div> 
     }
 
-    <!-- Griglia dei gatti (3 colonne) -->
+    <!-- GRIGLIA DEI GATTI: Mostra le card dei gatti filtrati -->
     @if (!loading && filteredCats.length > 0) {
       <div class="grid">
         @for (cat of filteredCats; track cat.idCat) {
           <div class="cat-card" [class.adopted-card]="cat.adopted">
-            <!-- Contenitore immagine quadrato con zoom -->
+            
+            <!-- IMMAGINE DEL GATTO CON EVENTUALE BADGE "ADOTTATO" -->
             <div class="image-container">
               <img [src]="cat.imageUrl" [alt]="cat.name">
-              @if (cat.adopted) {
-                <div class="adopted-badge">Adottato 🏠</div>
+              @if (cat.adopted) { 
+                <div class="adopted-badge">Adottato 🏠</div> 
               }
             </div>
             
+            <!-- INFORMAZIONI E DETTAGLI ANAGRAFICI DEL MICIO -->
             <div class="cat-info">
               <h3>{{ cat.name }}</h3>
-              
-              <!-- Dettagli anagrafici -->
               <p class="cat-details">
                 <span><strong>Sesso:</strong> {{ cat.gender ? 'Maschio ♂' : 'Femmina ♀' }}</span>
+                <!-- FORMATTAZIONE DATA: Visualizza la data in formato Giorno/Mese/Anno (es. 21/01/2022) -->
                 <span><strong>Nascita:</strong> {{ cat.birthYear | date:'dd/MM/yyyy' }}</span>
                 <span><strong>In rifugio dal:</strong> {{ cat.shelterEntryYear }}</span>
                 <span><strong>Sterilizzato/a:</strong> {{ cat.sterilized ? 'Sì' : 'No' }}</span>
               </p>
-
               <p class="cat-description">{{ cat.description }}</p>
 
-              <!-- Sezione visibile solo all'Admin per le richieste di adozione con menu a tendina per gli stati -->
+              <!-- PULSANTE MODIFICA RAPIDA: Visibile solo all'admin sulla singola card -->
+              @if (isAdmin) {
+                <div class="admin-card-actions">
+                  <button type="button" class="edit-cat-btn" (click)="openEditCatForm(cat)">✏️ Modifica Dati</button>
+                </div>
+              }
+
+              <!-- SEZIONE RICHIESTE DI ADOZIONE RICEVUTE: Visibile solo all'admin -->
               @if (isAdmin) {
                 <div class="admin-requests-box">
                   <h4>
@@ -118,37 +199,32 @@
                       @for (req of getFilteredRequests(cat.idCat!); track req.adoptionID) {
                         <li class="request-item">
                           <div class="request-info">
-                            <!-- Nome utente con tooltip nativo per nome e cognome -->
                             <span class="username-tooltip" [title]="'Richiedente: ' + req.applicantFirstName + ' ' + req.applicantLastName">
                               👤 <strong>{{ req.username }}</strong> 
                               <span class="real-name">({{ req.applicantFirstName }} {{ req.applicantLastName }})</span>
                             </span>
                           </div>
                           
-                          <!-- Menu a tendina per gestire/aggiornare lo stato della richiesta -->
-                          <select 
-                            class="status-select" 
-                            [value]="req.requestStatus || req.status"
-                            (change)="updateAdoptionStatus(cat.idCat!, req, $event)">
+                          <!-- MENU A TENDINA: Per cambiare lo stato della singola richiesta -->
+                          <select class="status-select" [value]="req.requestStatus || req.status" (change)="updateAdoptionStatus(cat.idCat!, req, $event)">
                             <option value="SUBMITTED">Inviata (SUBMITTED)</option>
                             <option value="UNDER_REVIEW">In revisione (UNDER_REVIEW)</option>
                             <option value="APPROVED">Approvata (APPROVED)</option>
                             <option value="REJECTED">Rifiutata (REJECTED)</option>
                           </select>
 
-                          <!-- Box espandibile compatto per contatti e messaggio -->
+                          <!-- SEZIONE DETTAGLI CONTATTI E MESSAGGIO (ESPANDIBILE) -->
                           <div class="message-section">
                             <button type="button" class="toggle-message-btn" (click)="req.showDetails = !req.showDetails">
                               {{ req.showDetails ? '▲ Chiudi dettagli' : 'ℹ️ Visualizza contatti e messaggio' }}
                             </button>
-
+                            
                             @if (req.showDetails) {
                               <div class="expandable-message-box">
                                 <div class="contact-details">
                                   <span><strong>📧</strong> <a [href]="'mailto:' + req.applicantEmail">{{ req.applicantEmail }}</a></span>
                                   <span><strong>📞</strong> <a [href]="'tel:' + req.applicantPhoneNumber">{{ req.applicantPhoneNumber }}</a></span>
                                 </div>
-                                
                                 @if (req.message) {
                                   <div class="message-divider"></div>
                                   <p class="message-content">"{{ req.message }}"</p>
@@ -166,15 +242,13 @@
               }
             </div>
 
-            <!-- Pulsanti e controlli in base al ruolo -->
+            <!-- FOOTER DELLA CARD: Controlli specifici per Admin (Cambia stato adozione) o Customer (Pulsante Adotta) -->
             <div class="card-footer">
               @if (isAdmin) {
-                <!-- Pulsante per l'Admin per cambiare lo stato del gatto -->
                 <button type="button" class="admin-status-btn" (click)="toggleAdoptedStatus(cat)">
                   {{ cat.adopted ? 'Segna come Disponibile' : 'Segna come Adottato' }}
                 </button>
               } @else {
-                <!-- Pulsante per il Customer -->
                 @if (!cat.adopted) {
                   <button type="button" class="adopt-btn" (click)="openAdoptionDialog(cat)">ADOTTA</button>
                 } @else {
@@ -182,16 +256,16 @@
                 }
               }
             </div>
+
           </div>
         }
       </div>
     }
 
-    <!-- Nessun gatto trovato -->
+    <!-- STATO VUOTO: Mostrato se nessun gatto corrisponde alla ricerca o ai filtri correnti -->
     @if (!loading && filteredCats.length === 0 && !errorMessage) {
-      <div class="empty-state">
-        Nessun gatto trovato con i criteri di ricerca attuali.
-      </div>
+      <div class="empty-state">Nessun gatto trovato con i criteri di ricerca attuali.</div>
     }
+
   </div>
 </div>
