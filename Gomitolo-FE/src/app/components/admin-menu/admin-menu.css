@@ -1,3 +1,4 @@
+
 nav {
   width: 100%;
   min-height: 70px;
@@ -28,6 +29,7 @@ li {
 }
 
 .nav-item {
+  display: inline-block;
   text-decoration: none;
   color: #555555;
   font-size: 14px;
@@ -41,8 +43,30 @@ li {
     color 0.2s;
 }
 
+/* Hover */
 .nav-item:hover,
-.nav-item.active,
 .dropdown-toggle:hover {
-  color: #e36b02;
+  color: #a64d00;
+  text-decoration: underline;
+}
+
+/* Elemento attivo */
+.nav-item.active {
+  color: #a64d00;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Focus da tastiera */
+.nav-item:focus-visible {
+  outline: 3px solid #005fcc;
+  outline-offset: 3px;
+  text-decoration: underline;
+}
+
+/* Rispetto delle preferenze di movimento */
+@media (prefers-reduced-motion: reduce) {
+  .nav-item {
+    transition: none;
+  }
 }
