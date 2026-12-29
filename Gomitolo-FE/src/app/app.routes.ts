@@ -15,6 +15,8 @@ import { CartComponent } from './components/cart-component/cart-component';
 
 // Import cat component
 import { CatListComponent } from './components/cat-list/cat-list';
+import { ManageOrders } from './components/manage-orders/manage-orders';
+// import { ManageShop } from './components/manage-shop/manage-shop';
 
 export const routes: Routes = [
   {
@@ -88,6 +90,15 @@ export const routes: Routes = [
         path: 'manage-cats', 
         component: CatListComponent 
       },
+      {
+        path: 'manage-orders',
+        component: ManageOrders,
+      }
+
+      // {
+      //   path: 'manage-shop',
+      //   component: ManageShop,
+      // }
     ],
   },
 ];
