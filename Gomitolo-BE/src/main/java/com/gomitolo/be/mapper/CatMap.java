@@ -14,6 +14,7 @@ public class CatMap {
 	
 	public static CatDTO buildCatDTO(Cat c) {
 		return CatDTO.builder()
+				.idCat(c.getIdCat()) // <--- AGGIUNTO
 				.name(c.getName())
 				.birthYear(c.getBirthYear())
 				.gender(c.getGender())
