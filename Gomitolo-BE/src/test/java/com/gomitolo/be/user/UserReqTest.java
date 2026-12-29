@@ -247,6 +247,91 @@ public class UserReqTest {
 
         assertTrue(violations.isEmpty());
     }
+    
+    @Test
+    void createWithoutRequiredFields() {
+
+        UserReq emptyReq = new UserReq();
+
+        var violations = validator.validate(
+                emptyReq,
+                ValidationGroup.Create.class
+        );
+
+        // Verify that all required fields are validated
+        assertEquals(3, violations.size());
+
+        assertViolation(
+                violations,
+                "username",
+                "usrn-ntfnd"
+        );
+
+        assertViolation(
+                violations,
+                "password",
+                "pwd-ntfnd"
+        );
+
+        assertViolation(
+                violations,
+                "email",
+                "email-ntfnd"
+        );
+    }
+    
+    @Test
+    void createWithAdminRole() {
+
+        req.setRole("ADMIN");
+
+        var violations = validator.validate(
+                req,
+                ValidationGroup.Create.class
+        );
+
+        // Role assignment is handled by the service
+        assertTrue(violations.isEmpty());
+    }
+    
+    @Test
+    void createWithOnlyRequiredFields() {
+
+        UserReq minimalReq = new UserReq();
+
+        minimalReq.setUsername("testUser");
+        minimalReq.setPassword("testPassword");
+        minimalReq.setEmail("testuser@example.com");
+
+        var violations = validator.validate(
+                minimalReq,
+                ValidationGroup.Create.class
+        );
+
+        // Optional fields must not be required
+        assertTrue(violations.isEmpty());
+    }
+    
+    @Test
+    void registrationValidationUsesCreateGroup() {
+
+        UserReq emptyReq = new UserReq();
+
+        // Validate using the default group
+        var defaultViolations = validator.validate(emptyReq);
+
+        assertTrue(defaultViolations.isEmpty());
+
+        // Validate using the Create group
+        var createViolations = validator.validate(
+                emptyReq,
+                ValidationGroup.Create.class
+        );
+
+        assertEquals(3, createViolations.size());
+    }
+    
+    
 
     // =========================================================
     // UPDATE VALIDATION TESTS

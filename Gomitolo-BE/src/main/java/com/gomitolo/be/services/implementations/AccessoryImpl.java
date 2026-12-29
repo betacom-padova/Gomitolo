@@ -102,4 +102,15 @@ public class AccessoryImpl implements IAccessoryServices {
         return AccessoryMap.buildAccessoryDTO(lA);
     }
 
+    // for the "Materiale"/"Colore" filter dropdowns, see jpa-named-queries.properties
+    @Override
+    public List<String> distinctMaterials() throws Exception {
+        return accessoryR.distinctMaterials();
+    }
+
+    @Override
+    public List<String> distinctColors() throws Exception {
+        return accessoryR.distinctColors();
+    }
+
 }

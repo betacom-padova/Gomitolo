@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.gomitolo.be.enums.AccessorySize;
 import com.gomitolo.be.enums.AccessoryType;
 import com.gomitolo.be.enums.AgeCategory;
 import com.gomitolo.be.enums.FoodType;
@@ -19,9 +20,10 @@ public interface IProductRepository extends JpaRepository<Product, Integer> {
     // Find all products linked to a given ProductType id
     List<Product> findByProductTypeId(Integer productTypeId);
 
-    // Search by partial name (e.g. "croccantini", "tiragraffi")
+    // Search by partial name (es: "croccantini", "tiragraffi")
     List<Product> findByNameContainingIgnoreCase(String name);
     
+    // Shop search: every param is optional, null means "don't filter on this field"
     @Query(name="product.filter")
     List<Product> filter(
         @Param("name") String name,
@@ -30,7 +32,10 @@ public interface IProductRepository extends JpaRepository<Product, Integer> {
         @Param("accessoryType") AccessoryType accessoryType,
         @Param("foodType") FoodType foodType,
         @Param("brand") String brand,
-        @Param("ageCategory") AgeCategory ageCategory
+        @Param("ageCategory") AgeCategory ageCategory,
+        @Param("size") AccessorySize size,
+        @Param("material") String material,
+        @Param("color") String color
     );
 
 }

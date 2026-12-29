@@ -48,15 +48,16 @@ public class CartImpl implements ICartServices {
 
 		cartR.save(c);
 	}
-
+	
 	@Override
-	public void updateItem(CartItemReq req) throws Exception {
+	@Transactional
+	public void createItem(CartItemReq req) throws Exception {
 		log.debug("add cartItem {}", req);
 		Integer cartID = req.getCartID();
 		Integer prodID = req.getProductID();
 		CartItem ci = new CartItem();
 		if(ciR.existsByCart_IdAndProduct_Id(cartID, prodID)) {
-			ci = ciR.findByCart_IdAndProduct_Id(cartID, prodID);
+			throw new GomitoloException("cart-item-exist");
 		}else {
 			ci.setCart(cR.findById(cartID)
 					.orElseThrow(() -> new GomitoloException("cart-no-id")));
@@ -65,6 +66,25 @@ public class CartImpl implements ICartServices {
 		}
 		ci.setQuantity(req.getQuantity());
 		ciR.save(ci);
+	}
+
+	@Override
+	@Transactional
+	public void updateItem(CartItemReq req) throws Exception {
+	    log.debug("update cartItemID {}", req.getId());
+
+	    CartItem ci = ciR.findById(req.getId())
+	            .orElseThrow(() -> new GomitoloException("cart-item-not-exist"));
+
+	    Cart cart = cartR.findById(req.getCartID())
+	            .orElseThrow(() -> new GomitoloException("cart-no-id"));
+
+	    if (!ci.getCart().getId().equals(cart.getId())) {
+	        throw new GomitoloException("cart-item-not-exist");
+	    }
+
+	    ci.setQuantity(req.getQuantity());
+	    ciR.save(ci);
 	}
 	
 	@Override

@@ -13,4 +13,8 @@ public interface IAccessoryServices {
 
     List<AccessoryDTO> list() throws Exception;
 
+    List<String> distinctMaterials() throws Exception;
+
+    List<String> distinctColors() throws Exception;
+
 }

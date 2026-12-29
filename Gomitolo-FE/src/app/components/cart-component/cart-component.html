@@ -1,22 +1,92 @@
-<h2>Il mio Cart</h2>
-@if (loading()) {
-    <p>Caricamento del carrello...</p>
-} @else if(error()){
-    <p>{{error()}} </p>
-} @else if(cart(); as currentCart){
-    @if(currentCart.items.length > 0){
-        @for (item of currentCart.items; track item.id) {
-            <div class="cart-item">
-                <img [src]="item.product.imageUrl" [alt]="item.product.name" width="100">
-                <h3>{{item.product.name}} </h3>
-                <p>Prezzo: {{item.product.price | currency:'EUR'}} </p>
-                <p>Quantità:é{{item.quantity}} </p>
-                <p>Subtotale: {{item.product.price * item.quantity | currency: 'EUR'}} </p>
+<section class="cart-container">
+<h2>Il mio carrello </h2>
+@if (currentUser(); as user) {
+    <h3>Benvenuto {{user.username}} </h3>
+    @if (cart(); as currentCart) {
+        @if(currentCart.items.length > 0){
+            <div class="cart-header">
+                <span>{{currentCart.items.length}} items</span>
             </div>
-            <hr>
+            <div class="cart-list">
+            @for (item of currentCart.items; track item.id) {
+                <article class="cart-item">
+                <div class="product-info">
+                    <img [src]="item.product.imageUrl" [alt]="item.product.name" width="100"/>
+                    <div class="product-details">
+                        <h3>{{item.product.name}} </h3>
+                        <p class="product-code">Code: {{item.product.code}} </p>
+                        <p>{{item.product.description}} </p>
+                        <p>Prezzo: {{item.product.price | currency:'EUR'}} </p>
+
+                        <div class="quantity-controls">
+                            <span>Quantità:</span>
+                            <button type="button" 
+                                (click)="changeQuantity(item, -1)" 
+                                [disabled]="item.quantity <= 1 || itemsToDelete().has(item.id)"
+                                aria-label="Diminuisci quantità">
+                                -
+                            </button>   
+                            <strong>{{item.quantity}} </strong>
+                            <button type="button" 
+                                (click)="changeQuantity(item, 1)"
+                                [disabled]=" itemsToDelete().has(item.id)"
+                                aria-label="Aumenta quantità">
+                                +
+                            </button>
+                        </div>
+                        
+                    </div>
+                    
+                    
+                </div>
+                <div class="item-subtotal">
+                    <button
+                        type="button"
+                        class="delete-button"
+                        (click)="removeItem(item)"
+                        [disabled]=" itemsToDelete().has(item.id)"
+                        [attr.aria-label]="'Elimina'+item.product.name+' dal carrello'"
+                        title="Rimuovi dal carrello"
+                        >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M3 6h18"/>
+                            <path d="M8 6V4h8v2"/>
+                            <path d="M19 6l-1 14H6L5 6"/>
+                            <path d="M10 11v6"/>
+                            <path d="M14 11v6"/>
+                        </svg>
+                    </button>
+                    <strong>{{subtotal(item)  | currency: 'EUR'}} </strong>
+                </div>
+                </article>
+            }
+            </div>
+            <div class="cart-summary">
+                <div class="total-row">
+                    <span>Totale Ordine</span>
+                    <strong>{{total() | currency: 'EUR'}} </strong>
+                </div>
+            </div>
+        }@else {
+            <P>Il carrello è vuoto.</P>
         }
-        <h3> Totale: {{total() | currency: 'EUR'}} </h3>
-    }@else {
-        <P>Il carrello è vuoto.</P>
     }
+    @else{
+        <p class="error">{{error()}} </p>
+        <button type="button" (click)="loadCart(user.idUser)">
+            Carrello non trovato.
+        </button>
+    }
+}@else{
+    <p>Usuario non trovato. {{currentUser()?.idUser}} :: </p>
 }
+</section>

@@ -63,4 +63,11 @@ public class FoodController {
 		return ResponseEntity.ok(foodS.list());
 	}
 
+	// used to fill the "Marca" filter dropdown in the shop,
+	// only returns the brands that actually exist on a saved food item
+	@GetMapping("/brands")
+	public ResponseEntity<Object> brands() throws Exception {
+		return ResponseEntity.ok(foodS.distinctBrands());
+	}
+
 }

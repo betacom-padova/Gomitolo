@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.gomitolo.be.dto.input.ProductReq;
 import com.gomitolo.be.dto.output.ProductDTO;
+import com.gomitolo.be.enums.AccessorySize;
 import com.gomitolo.be.enums.AccessoryType;
 import com.gomitolo.be.enums.AgeCategory;
 import com.gomitolo.be.enums.FoodType;
@@ -122,20 +123,29 @@ public class ProductImpl implements IProductServices {
         return ProductMap.buildProductDTO(filtered);
     }
 
+	// Converts the String query params to their enum type before delegating to the named query
 	@Override
 	public List<ProductDTO> filter(
 		    String name,
 		    String code,
 		    String productType,
-		    AccessoryType accessoryType,
-		    FoodType foodType,
+		    String accessoryType,
+		    String foodType,
 		    String brand,
-		    AgeCategory ageCategory
+		    String ageCategory,
+		    String size,
+		    String material,
+		    String color
 		) {
 		    return ProductMap.buildProductDTO(
 		        productR.filter(
-		            name, code, productType, accessoryType,
-		            foodType, brand, ageCategory
+		            name, code, productType,
+		            accessoryType == null ? null : AccessoryType.valueOf(accessoryType.toUpperCase()),
+		            foodType == null ? null : FoodType.valueOf(foodType.toUpperCase()),
+		            brand,
+		            ageCategory == null ? null : AgeCategory.valueOf(ageCategory.toUpperCase()),
+		            size == null ? null : AccessorySize.valueOf(size.toUpperCase()),
+		            material, color
 		        )
 		    );
 		}

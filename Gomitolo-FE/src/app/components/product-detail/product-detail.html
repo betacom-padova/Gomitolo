@@ -1,0 +1,88 @@
+
+<div class="product-detail-wrapper">
+  <div class="product-detail-panel">
+
+    <!-- TAB -->
+    <div class="detail-tabs">
+      <button
+        type="button"
+        [class.active]="activeTab() === 'cibo'"
+        (click)="selectTab('cibo')">
+        CIBO
+      </button>
+
+      <button
+        type="button"
+        [class.active]="activeTab() === 'accessori'"
+        (click)="selectTab('accessori')">
+        ACCESSORI
+      </button>
+    </div>
+
+    <!-- PRODOTTO -->
+    @if (product; as p) {
+      <div class="product-detail">
+
+        <img [src]="p.imageUrl" [alt]="p.name" />
+
+        <div class="info">
+          <h2>{{ p.name }}</h2>
+
+          @if (isFood(p)) {
+            <p class="brand">{{ p.brand }}</p>
+          } @else {
+            <p class="brand">{{ p.material }}</p>
+          }
+
+          <div class="price-row">
+            <span class="price">
+              {{ p.price | number: '1.2-2' }}&euro;
+            </span>
+
+            @if (isFood(p)) {
+              <span class="weight">{{ p.weight }} kg</span>
+              <span class="age-badge">{{ p.ageCategory }}</span>
+            } @else {
+              <span class="weight">{{ p.size }}</span>
+              <span class="age-badge">{{ p.color }}</span>
+            }
+          </div>
+
+          <p class="description">{{ p.description }}</p>
+
+          @if (isFood(p)) {
+            <p class="expiry">
+              DA CONSUMARSI PREFERIBILMENTE ENTRO
+              {{ p.expirationDate | date: 'dd/MM/yyyy' }}
+            </p>
+          }
+
+          <p class="code">cod. {{ p.code }}</p>
+
+          <div class="qty-control">
+            <button mat-icon-button type="button" (click)="decrement()">
+              <mat-icon>remove</mat-icon>
+            </button>
+
+            <span class="qty-value">{{ quantity() }}</span>
+
+            <button mat-icon-button type="button" (click)="increment()">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="add-to-cart-btn"
+            (click)="onAddToCart()">
+            AGGIUNGI AL CARRELLO
+          </button>
+        </div>
+
+      </div>
+    } @else {
+      <p class="not-found">Prodotto non trovato.</p>
+    }
+
+  </div>
+</div>

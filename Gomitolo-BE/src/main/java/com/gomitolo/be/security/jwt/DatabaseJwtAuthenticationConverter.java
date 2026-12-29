@@ -16,6 +16,8 @@ import com.gomitolo.be.repositories.IUserRepository;
 
 import lombok.RequiredArgsConstructor;
 
+// after token validation gets user from DB by subject and assigns role based on current role
+
 @Component
 @RequiredArgsConstructor
 public class DatabaseJwtAuthenticationConverter

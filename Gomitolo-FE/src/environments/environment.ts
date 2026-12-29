@@ -4,6 +4,9 @@ export const environment = {
   production: false,
 
   // Base URL of the Spring Boot REST API
-  apiUrl: 'http://localhost:9090/rest'
+  apiUrl: 'http://localhost:9090/rest',
+
+  //Authentication configuration
+  withCredentials:false,
 
 };

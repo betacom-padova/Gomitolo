@@ -104,4 +104,9 @@ public class FoodImpl implements IFoodServices {
         return FoodMap.buildFoodDTO(lF);
     }
 
+    @Override
+    public List<String> distinctBrands() throws Exception {
+        return foodR.distinctBrands();
+    }
+
 }

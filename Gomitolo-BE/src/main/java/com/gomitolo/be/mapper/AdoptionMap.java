@@ -14,6 +14,7 @@ public class AdoptionMap {
 	
 	public static AdoptionDTO buildAdoptionDTO(Adoption adoption) {
 		return AdoptionDTO.builder()
+				.adoptionID(adoption.getIdAdoption()) //aggiunto ID
 				.username(adoption.getUser().getUsername())
 				.catname(adoption.getCat().getName())
 				.applicantFirstName(adoption.getApplicantFirstName())
