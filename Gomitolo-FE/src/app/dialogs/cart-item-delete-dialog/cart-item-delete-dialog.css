@@ -1,0 +1,26 @@
+mat-dialog-content{
+    padding-top: 10px;
+}
+
+mat-dialog-content p{
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.warning-message{
+    font-size: 0.85rem;
+    color: #777;
+}
+
+.confirm-button{
+    background-color: #c62828;
+    color: white;
+}
+
+.confirm-button:hover{
+    background-color: #a51d1d;
+}
+
+
+
+
