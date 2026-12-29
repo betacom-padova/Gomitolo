@@ -13,6 +13,9 @@ import { UserManagement } from './components/user-management/user-management';
 import { Cart } from './models/cart';
 import { CartComponent } from './components/cart-component/cart-component';
 
+// Import cat component
+import { CatListComponent } from './components/cat-list/cat-list';
+
 export const routes: Routes = [
   {
     path: '',
@@ -70,6 +73,20 @@ export const routes: Routes = [
       {
         path: 'manage-users',
         component: UserManagement,
+      },
+
+
+          
+      //  Vista pubblica / catalogo per i Customer
+      { 
+        path: 'gatti', 
+        component: CatListComponent 
+      },
+
+      //  Vista di gestione amministrativa per gli Admin
+      { 
+        path: 'manage-cats', 
+        component: CatListComponent 
       },
     ],
   },

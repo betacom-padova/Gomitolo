@@ -14,7 +14,7 @@ import lombok.ToString;
 @Builder
 @ToString
 public class AdoptionDTO {
-	
+	private Integer adoptionID; //AGGIUNTO
 	private String username;
 	private String catname;
 	private String applicantFirstName;
