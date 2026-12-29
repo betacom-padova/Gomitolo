@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { catchError, finalize, of, switchMap } from 'rxjs';
 import { Location } from '@angular/common';
 
 import { AuthService } from '../../services/auth-service';
 import { LoginRequest } from '../../models/login-request';
+import { CartService } from '../../services/cart-service';
 
 @Component({
   selector: 'app-login',
@@ -20,6 +21,7 @@ export class Login {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+  private readonly cartService = inject(CartService);
 
   // COMPONENT STATE
 

@@ -84,6 +84,7 @@ public class AccessoryControllerTest {
 		req.setMaterial("sisal");
 		req.setAccessoryType("SCRATCHING_POST");
 		req.setSize("MEDIUM");
+		req.setColor("blue");
 
 		log.debug("case createAccessory: {}", req);
 

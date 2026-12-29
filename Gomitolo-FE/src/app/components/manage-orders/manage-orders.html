@@ -1,0 +1,93 @@
+<div class="orders-container">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h1>Gestione ordini</h1>
+      <p>Visualizza e aggiorna gli ordini dei clienti</p>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- STATISTICS -->
+  <div class="stats-grid">
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <span class="stat-label">Ordini totali</span>
+        <h2>{{ totalOrders }}</h2>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card pending">
+      <mat-card-content>
+        <span class="stat-label">In attesa</span>
+        <h2>{{ pendingOrders }}</h2>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card processing">
+      <mat-card-content>
+        <span class="stat-label">In corso</span>
+        <h2>{{ processingOrders }}</h2>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card delivered">
+      <mat-card-content>
+        <span class="stat-label">Spediti</span>
+        <h2>{{ deliveredOrders }}</h2>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters-container">
+
+    <mat-form-field appearance="outline">
+      <mat-label>Cerca un ordine</mat-label>
+
+      <input
+        matInput
+        type="number"
+        placeholder="Enter order ID"
+        [(ngModel)]="searchText"
+        (ngModelChange)="onSearchChange()"
+      />
+
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Filter by status</mat-label>
+
+      <mat-select
+        [(ngModel)]="selectedStatus"
+        (selectionChange)="onStatusChange()"
+      >
+        <mat-option value="ALL">All statuses</mat-option>
+
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">
+            {{ status }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+  </div>
+
+  <!-- ORDERS -->
+  
+
+  <!-- ORDER DETAILS -->
+  
+
+</div>
